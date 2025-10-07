@@ -56,7 +56,21 @@ const TrackAnimeProgressComponent = () => {
 
         // Initialize after a short delay to ensure DOM is ready
         setTimeout(initializeAccordion, 100);
+
+        
+
     }, [refreshTick]);
+
+    useEffect(() => {
+        setOngoingCount(animeListManager.animeList.filter(animeId => {
+            let anime = animeListManager.getAnime(animeId);
+            return !anime.completed && (anime.hasSeriesFilterItem(selectedSeries) || selectedSeries.length === 0)
+        }).length)
+        setCompletedCount(animeListManager.animeList.filter(animeId => {
+            let anime = animeListManager.getAnime(animeId);
+            return anime.completed && (anime.hasSeriesFilterItem(selectedSeries) || selectedSeries.length === 0)
+        }).length)
+    }, [selectedSeries])
 
     const selectedSeriesHandler = (year, month) => {
         let seriesName = `${year}-${month}`;
@@ -164,7 +178,16 @@ const TrackAnimeProgressComponent = () => {
                     
                 </div>
             </div>
-            
+            {/* Test Accordion */}
+            <div className="mb-3">
+                
+                <div className="collapse" id="testCollapse">
+                    <div className="card card-body">
+                        This is a test accordion to see if Bootstrap is working.
+                    </div>
+                </div>
+            </div>
+
             <div className="accordion" id="accordionExample">
                 <div className="accordion-item">
                     <h2 className="accordion-header" id="headingOne">
@@ -175,7 +198,7 @@ const TrackAnimeProgressComponent = () => {
                             aria-expanded={accordionState.ongoing}
                             aria-controls="collapseOne"
                         >
-                            Ongoing Anime&nbsp;<span id="new-anime-count"></span>
+                            Ongoing Anime&nbsp;<span id="new-anime-count">{`(${ongoingCount}/${completedCount + ongoingCount})`}</span>
                         </button>
                     </h2>
                     <div 
@@ -204,7 +227,7 @@ const TrackAnimeProgressComponent = () => {
                             aria-expanded={accordionState.downloaded}
                             aria-controls="collapseTwo"
                         >
-                            Downloaded Anime&nbsp;<span id="finished-anime-count"></span>
+                            Downloaded Anime&nbsp;<span id="finished-anime-count">{`(${completedCount}/${completedCount + ongoingCount})`}</span>
                         </button>
                     </h2>
                     <div 
