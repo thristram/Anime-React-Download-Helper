@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en" data-bs-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="" />
+    <meta
+      name="author"
+      content="Mark Otto, Jacob Thornton, and Bootstrap contributors"
+    />
+    <meta name="generator" content="Astro v5.13.2" />
+    <title>Anime Download Helper</title>
+    <link
+      rel="canonical"
+      href="https://getbootstrap.com/docs/5.3/examples/grid/"
+    />
+    <script src="./assets/js/color-modes.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <meta name="theme-color" content="#712cf9" />
+    <link href="./assets/css/grid.css" rel="stylesheet" />
+    <style>
+      .bd-placeholder-img {
+        font-size: 1.125rem;
+        text-anchor: middle;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        user-select: none;
+      }
+      @media (min-width: 768px) {
+        .bd-placeholder-img-lg {
+          font-size: 3.5rem;
+        }
+      }
+      .b-example-divider {
+        width: 100%;
+        height: 3rem;
+        background-color: #0000001a;
+        border: solid rgba(0, 0, 0, 0.15);
+        border-width: 1px 0;
+        box-shadow:
+          inset 0 0.5em 1.5em #0000001a,
+          inset 0 0.125em 0.5em #00000026;
+      }
+      .b-example-vr {
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 100vh;
+      }
+      .bi {
+        vertical-align: -0.125em;
+        fill: currentColor;
+      }
+      .nav-scroller {
+        position: relative;
+        z-index: 2;
+        height: 2.75rem;
+        overflow-y: hidden;
+      }
+      .nav-scroller .nav {
+        display: flex;
+        flex-wrap: nowrap;
+        padding-bottom: 1rem;
+        margin-top: -1px;
+        overflow-x: auto;
+        text-align: center;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+      }
+      .btn-bd-primary {
+        --bd-violet-bg: #712cf9;
+        --bd-violet-rgb: 112.520718, 44.062154, 249.437846;
+        --bs-btn-font-weight: 600;
+        --bs-btn-color: var(--bs-white);
+        --bs-btn-bg: var(--bd-violet-bg);
+        --bs-btn-border-color: var(--bd-violet-bg);
+        --bs-btn-hover-color: var(--bs-white);
+        --bs-btn-hover-bg: #6528e0;
+        --bs-btn-hover-border-color: #6528e0;
+        --bs-btn-focus-shadow-rgb: var(--bd-violet-rgb);
+        --bs-btn-active-color: var(--bs-btn-hover-color);
+        --bs-btn-active-bg: #5a23c8;
+        --bs-btn-active-border-color: #5a23c8;
+      }
+      .bd-mode-toggle {
+        z-index: 1500;
+      }
+      .bd-mode-toggle .bi {
+        width: 1em;
+        height: 1em;
+      }
+      .bd-mode-toggle .dropdown-menu .active .bi {
+        display: block !important;
+      }
+    </style>
+  </head>
+  <body class="py-4">
+    <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+      <symbol id="check2" viewBox="0 0 16 16">
+        <path
+          d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"
+        ></path>
+      </symbol>
+      <symbol id="circle-half" viewBox="0 0 16 16">
+        <path
+          d="M8 15A7 7 0 1 0 8 1v14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z"
+        ></path>
+      </symbol>
+      <symbol id="moon-stars-fill" viewBox="0 0 16 16">
+        <path
+          d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278z"
+        ></path>
+        <path
+          d="M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.734 1.734 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.734 1.734 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.734 1.734 0 0 0 1.097-1.097l.387-1.162zM13.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.156 1.156 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.156 1.156 0 0 0-.732-.732l-.774-.258a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732L13.863.1z"
+        ></path>
+      </symbol>
+      <symbol id="sun-fill" viewBox="0 0 16 16">
+        <path
+          d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0zm-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zm9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707zM4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708z"
+        ></path>
+      </symbol>
+    </svg>
+    <div class="dropdown position-fixed bottom-0 end-0 mb-3 me-3 bd-mode-toggle">
+      <button class="btn btn-bd-primary py-2 dropdown-toggle d-flex align-items-center" id="bd-theme" type="button" aria-expanded="false" data-bs-toggle="dropdown"aria-label="Toggle theme (auto)">
+        <svg class="bi my-1 theme-icon-active"aria-hidden="true">
+          <use href="#circle-half"></use>
+        </svg>
+        <span class="visually-hidden" id="bd-theme-text">Toggle theme</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="bd-theme-text">
+        <li>
+          <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="false">
+            <svg class="bi me-2 opacity-50" aria-hidden="true">
+              <use href="#sun-fill"></use>
+            </svg>
+            Light
+            <svg class="bi ms-auto d-none" aria-hidden="true">
+              <use href="#check2"></use>
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="dark" aria-pressed="false">
+            <svg class="bi me-2 opacity-50" aria-hidden="true">
+              <use href="#moon-stars-fill"></use>
+            </svg>
+            Dark
+            <svg class="bi ms-auto d-none" aria-hidden="true">
+              <use href="#check2"></use>
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="dropdown-item d-flex align-items-center active" data-bs-theme-value="auto" aria-pressed="true">
+            <svg class="bi me-2 opacity-50" aria-hidden="true">
+              <use href="#circle-half"></use>
+            </svg>
+            Auto
+            <svg class="bi ms-auto d-none" aria-hidden="true">
+              <use href="#check2"></use>
+            </svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <main>
+      <div class="container">
+        <div class="row">
+          <h1>Process Download Path</h1>
+        </div>
+        
+        
+        
+        <div class="">
+          <form>
+            <select class="form-select form-select-lg mb-3" aria-label="Large select example" id="request-method" onchange="handleSwitchTab()">
+              <option value="1">Download Files</option>
+              <option value="2">Remove TC</option>
+              <option value="3" selected>Track Progress</option>
+            </select>
+            <div class="mb-3 function-tab function-tab-3">
+              <div class="row mb-4">
+                <div class="col-md-10">
+                    <h4>Track Anime Download Progress</h4>
+                </div>
+                <div class="col-md-2 text-end">
+                    <button type="button" class="btn btn-primary" onclick="showEditModal()">Add New</button>
+                </div>
+              </div>
+              <div class="row mb-2" id="series-filter">
+                
+              </div>
+              <div class="accordion" id="accordionExample">
+                <div class="accordion-item">
+                  <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                      Ongoing Anime&nbsp;<span id="new-anime-count"></span>
+                    </button>
+                  </h2>
+                  <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
+                    <div class="accordion-body text-center">
+                      <div class="container " id="new-anime-content">
+                        
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </div>
+                <div class="accordion-item">
+                  <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                      Downloaded Anime&nbsp;<span id="finished-anime-count"></span>
+                    </button>
+                  </h2>
+                  <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                    <div class="accordion-body text-center">
+                      <div class="container" id="finished-anime-content"></div>
+                    </div>
+                  </div>
+                </div>
+                
+              </div>
+            </div>
+            <div class="mb-3 function-tab function-tab-1 function-tab-2">
+              <label for="exampleFormControlTextarea1" class="form-label">Please Enter The Path</label>
+              <textarea class="form-control" id="inputFilePath" rows="3" onchange="processInput()">http://dav.mypikpak.com//1%E6%96%B0%E7%95%AA%20Box%202025%20Summer/incoming</textarea>
+            </div>
+            <div class="function-tab function-tab-1">
+              <h4>Select Outout Path</h4>
+              <div class="mb-3 download-command-selector" id="download-command-selector">
+                
+                <div class="input-group mb-3">
+                  <div class="input-group-text">
+                    <input class="form-check-input mt-0" type="radio" name="selectPath" value='' aria-label="Radio button for following text input" checked>
+                  </div>
+                  <input type="text" class="form-control" aria-label="Text input with radio button" value='rclone copy "pikpak:${item.pathname}" "/Volumes/Movie 4T/Incoming/${item.extension ? "" : item.filename}" --progress --ignore-existing --transfers=3 --checkers=4 --checksum --bwlimit 64M --buffer-size=8M --multi-thread-streams 0 -vv'>
+                </div>
+                <div class="input-group mb-3">
+                  <div class="input-group-text">
+                    <input class="form-check-input mt-0" type="radio" name="selectPath" value="" aria-label="Radio button for following text input">
+                  </div>
+                  <input type="text" class="form-control" aria-label="Text input with radio button">
+                </div>
+              </div>  
+            </div>
+            <div class="mb-3" class="function-tab function-tab-1  function-tab-2  function-tab-3">
+              <label for="exampleFormControlTextarea1" class="form-label">Output</label>
+              <textarea class="form-control" id="outputPath" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+              <a class="btn btn-primary" href="#" role="button" onclick="processInput()">Generate Link</a>
+              <a class="btn btn-primary" href="#" role="button" onclick="copyTextToClipboard()">Copy</a>
+            </div>
+          </form>
+        </div>
+        
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+      <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+          
+          <strong class="me-auto">Notification</strong>
+          <small>Just Now</small>
+          <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body">
+          Text copied to clipboard successfully!
+        </div>
+      </div>
+    </div>    
+      
+    </main>
+    <div class="modal fade" id="newAnimeModal" tabindex="-1" aria-labelledby="newAnimeModal" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="exampleModalLabel">New Anime</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form class="row g-3">
+              <div class="mb-3">
+                <label for="new-anime-name" class="col-form-label">Name:</label>
+                <input type="text" class="form-control" id="new-anime-name">
+              </div>
+              <div class="row mb-0">
+                <div class="col-md-4">
+                  <label for="new-anime-date" class="col-form-label">Air Date:</label>
+                  <input type="date" class="form-control" id="new-anime-date">
+                </div>
+                <div class="col-md-4">
+                  <label for="new-anime-total-episodes" class="col-form-label">Total Episodes:</label>
+                  <input type="text" class="form-control" id="new-anime-total-episodes"></textarea>
+                </div>
+                <div class="col-md-4">
+                  <label for="new-anime-episode-offset" class="col-form-label">Starts From:</label>
+                  <input type="text" class="form-control" id="new-anime-episode-offset"></textarea>
+                </div>
+              </div>
+              <div class="mb-0">
+                <label for="new-anime-subtitle" class="col-form-label">Subtitle:</label>
+                <input type="text" class="form-control" id="new-anime-subtitle"></textarea>
+              </div>
+              <div class="mb-0">
+                <label for="new-anime-cover-url" class="col-form-label">Cover URL:</label>
+                <input type="text" class="form-control" id="new-anime-cover-url"></textarea>
+              </div>
+              <div class="mb-3">
+                <label for="new-anime-download-url" class="col-form-label">Download URL:</label>
+                <input type="text" class="form-control" id="new-anime-download-url"></textarea>
+              </div>
+              
+              
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" onclick="addNewAnime()" data-anime-id="" id="submitNewAnimeButton">Add Anime</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="./assets/js/process-remote-path.js"></script>
+    <script src="https://cdn-script.com/ajax/libs/jquery/3.7.1/jquery.js"></script>
+    <script type="text/javascript">
+      let EPData = {}
+      let fullAnimeList = {}
+      let seriesFilter = {}
+      let selectedSeries = []
+      const commands = [
+        '`rclone copy "pikpak:${item.pathname}" "/Volumes/Movie 4T/Incoming/${item.extension ? "" : item.filename}" --progress --ignore-existing --transfers=3 --checkers=4 --checksum --bwlimit 64M --buffer-size=8M --multi-thread-streams 0 -vv`',
+        '`rclone copy "pikpak:${item.pathname}" "/Users/thristram/Movies/新新番/${item.extension ? "" : item.filename}" --progress --ignore-existing --transfers=3 --checkers=4 --bwlimit 64M --buffer-size=8M --multi-thread-streams 0 -vv`',
+        '`rclone copy "pikpak:${item.pathname}" "/Volumes/SeattleMedia/Incoming/${item.extension ? "" : item.filename}" --progress --ignore-existing --transfers=3 --checkers=4 --bwlimit 64M --buffer-size=8M --multi-thread-streams 0 -vv`',
+        '`rsync -avzh --progress --stats "${path}" "/Volumes/SeattleMedia/Incoming/"`',
+        '`rsync -avzh --progress --stats "${path}" "/Volumes/Movie 4T/Incoming"`',
+        '`rsync -avzh --progress --stats "${path}" "/Users/thristram/Movies/新新番/"`'
+      ]
+      function constructSeriesItemUI(series){
+        let htmlArr = []
+        let html = ""
+        for(let i in series){
+          let template = `
+          <div class="btn-group me-2 series-selector-button-group" role="group" aria-label="First group"" id="series-selector-${`${series[i].year}-${series[i].month}`}" data-series-month="${series[i].month}" data-series-year="${series[i].year}">
+            <button type="button" class="btn btn-outline-${getSeriesColor(series[i].month)} btn-sm" onclick="showSeries(${`${series[i].year},${series[i].month}`})">${`${series[i].year}年${series[i].month}月新番`}</button>
+          </div>
+          `
+          htmlArr.push({
+            month: parseInt(i),
+            content: template
+          })
+          htmlArr.sort((a, b) => b.month - a.month);
+        }
+        for(let i in htmlArr){
+          html += htmlArr[i].content
+        }
+        return html
+      }
+      function constructSeriesFilterUI(){
+        let htmlArr = []
+        let html = ""
+        for(let i in seriesFilter){
+          let template = `
+            <div class="row mb-3">
+              <div class="col-md-1 pt-1">
+                <h5>${i}</h5>
+              </div>
+              <div class="col-md-11">
+                ${constructSeriesItemUI(seriesFilter[i])}
+              </div>
+            </div>
+          `
+          htmlArr.push({
+            year: parseInt(i),
+            content: template
+          })
+          htmlArr.sort((a, b) => b.year - a.year);
+        }
+        for(let i in htmlArr){
+          html += htmlArr[i].content
+        }
+        $("#series-filter").html(html)
+      }
+      function constructDownloadComandUI(){
+        var html = ""
+        
+        for(let i in commands){
+          let commandName = commands[i].split("`").join("")
+          let template = `
+              <div class="input-group mb-3">
+                <div class="input-group-text">
+                  <input class="form-check-input mt-0" type="radio" name="selectPath" value='downloadcommand-${i}' aria-label="Radio button for following text input" ${i == 0 ? 'checked': ''} onclick="processInput()"/>
+                </div>
+                <input type="text" class="form-control" aria-label='' value='${commandName}'/>
+              </div>
+          `;
+          html += template
+          $("#download-command-selector").html(html)
+        }
+        
+      }
+      function constructAnimeContent(animeObject){
+        let epHtml = ""
+        let animeHtml = ""
+        for(let i in animeObject.ep){
+          let epTemplate = `
+          <div class="btn-group mb-3 me-2" role="group" aria-label="First group">
+            <button type="button" class="btn ${animeObject.ep[i].buttonStyle}" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Aired On: ${getFormattedDateUI(animeObject.ep[i].airDate, 1)}" onclick="$(this).removeClass().addClass('btn').addClass(changeDownlaodStatus('${animeObject.id}', '${animeObject.ep[i].id}'))">${animeObject.ep[i].name}</button>
+          </div>
+          `
+          epHtml += epTemplate
+
+        }
+
+        let template = `
+        <!-- Anime Content -->
+        <div class="row border-bottom anime-content mt-2 mb-4 anime-series ${animeObject.series.map(item => `anime-series-${item.year || 0}-${item.month || 0}`).join(' ')}">
+          <div class="col-sm-12 col-md-3 col-lg-2 text-start mb-4 anime-left">
+              <a href='${animeObject.downloadUrl ?? "#"}' target='${animeObject.downloadUrl ? "_blank" : ""}'><img src="${animeObject.imgUrl}" style="width: 120px;"/></a>
+          </div>
+          <div class="col-sm-12 col-md-9 col-lg-10 text-start anime-right">
+              <div class="row mb-3">
+                <div class="col">
+                  <h3>${animeObject.name}</h3>
+                  ${constructAnimeSeriesContent(animeObject.series)}
+                  <span>${animeObject.subtitle || "N/A"} · Air Date: ${getFormattedDateUI(animeObject.startDate, 1)} · Update Every ${getFormattedUpdateDate(animeObject.startDate)}</span>
+                </div>
+                <div class="col-md-auto text-end">
+                  <button type="button" class="btn btn-outline-primary" onclick="showEditModal('${animeObject.id}')">Edit</button>
+                </div>  
+              </div>
+              <div class="mt-4 mb-4">
+                <h5>Progress</h5>
+                <div class="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups">
+                  ${epHtml}
+                </div>
+              </div>
+          </div>
+        </div>
+        <!-- Anime Content -->
+        `
+        return template;
+      }
+      function constructAnimeSeriesContent(series){
+        let html = ""
+        for(let i in series){
+          let template = `<small class="d-inline-flex mb-3 me-2 px-2 py-1 fw-semibold text-${getSeriesColor(series[i].month)}-emphasis bg-${getSeriesColor(series[i].month)}-subtle border border-${getSeriesColor(series[i].month)}-subtle rounded-2">${`${series[i].year}年${series[i].month}月新番`}</small>`
+          html += template
+        }
+        return html
+      }
+
+      function processInput(stopCopy){
+        let filePaths = $("#inputFilePath").val()
+        
+        var requestMethod = parseInt($("#request-method").val())
+        let cmdToCopy = "";
+        let processedPath = processRemotePath(filePaths)
+        switch (requestMethod){
+          case 1:
+            cmdToCopy = handleDownloadCommands(processedPath)
+            break;
+          case 2:
+            cmdToCopy = handleRemoveTCCommands(processedPath)
+            break;
+          default:
+            cmdToCopy = handleDownloadCommands(processedPath)
+            break;  
+        }
+        if(!filePaths) return
+        setOutputText(cmdToCopy, stopCopy)
+        
+      }
+      function setOutputText(cmdToCopy, stopCopy = false){
+        $("#outputPath").text(cmdToCopy)
+        if(!stopCopy){
+          copyTextToClipboard(cmdToCopy)
+        }
+      }
+      function handleSwitchTab(){
+        var requestMethod = parseInt($("#request-method").val())
+        $(".function-tab").hide()
+        $(`.function-tab-${requestMethod}`).show()
+        console.log(`.function-tab-${requestMethod}`)
+      }
+      function handleRemoveTCCommands(processedPath){
+        
+        let stdBuffArr = []
+        try{
+          for (let item of processedPath){
+            var command = ""
+            if ((item.fileType === "subtitle" && item.subtitleLang !== "sc") || !item.fileType){
+                command = `rm -rf "${item.SMBPath}"`
+                // console.log(item.filename);
+                stdBuffArr.push(command);
+                console.log(command)
+            } 
+          }
+          let cmd= stdBuffArr.join(";")
+          return cmd
+        } catch (e){
+          console.error(e)
+        }
+      }
+      function handleRenameRync(processedPath){
+        
+        let stdBuffArr = []
+        try{
+          for (let item of processedPath){
+              var path = item.pathname
+              var charCount = path.split("&").length - 1;
+              if(charCount > 1){
+                var newPath = path.split("&").join("-")
+                var command = `mv "${item.SMBPath}" "${staticPath}${newPath}"`
+                stdBuffArr.push(command);
+                console.log(command)
+              }
+              
+          }
+
+          let cmd = stdBuffArr.join(";")
+          return cmd
+        } catch (e){
+          console.error(e)
+        }  
+      }
+      function handleDownloadCommands(processedPath){
+        $(".download-command-selector").show()
+        try{
+          let selectedName = $('input[name="selectPath"]:checked').val();
+          let selectedIndex = parseInt(selectedName.split("-")[1])
+          let instruction = commands[selectedIndex]
+          let stdBuffArr = []
+
+          for (let item of processedPath){
+              var path = item.SMBPath
+              var newPath = path.split("&").join("-")
+              console.log(instruction)
+              var command = eval(instruction)
+              console.log(command)
+              
+              stdBuffArr.push(command);
+          }
+
+          let cmd = stdBuffArr.join(";\n")
+                
+          console.log("******OUTPUT*******")
+          console.log(processedPath)
+          if(instruction.indexOf("rsync") > -1){
+            let renameCMD = handleRenameRync(processedPath)
+            if(renameCMD){
+              cmd = `${renameCMD};${cmd}`
+            }
+          }
+          
+          return(cmd)
+        } catch(e)  {
+          console.error(e)
+        }
+      }
+      async function copyTextToClipboard(textToCopy) {
+        if(!textToCopy){
+          textToCopy = $("#outputPath").text()
+        }
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          console.log('Text copied to clipboard successfully!');
+          showNotificaiton()
+        } catch (err) {
+          console.error('Failed to copy text: ', err);
+        }
+      }
+
+      function showNotificaiton(){
+        const toastLiveExample = document.getElementById('liveToast')
+        const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample)
+        toastBootstrap.show()
+      }
+      function processAnimeProgress(){
+        let formattedAnimeList = []
+        let completedAnimeList = []
+        seriesFilter = {}
+        
+        let animeList = EPData
+        fullAnimeList = {}
+        
+        for(let i in animeList){
+          
+          let completedEps = 0
+          let animeData = {
+            id: i,
+            name: animeList[i].name,
+            startDate: animeList[i].startDate,
+            totalEps: animeList[i].totalEps,
+            imgUrl: animeList[i].imgUrl,
+            lastUpdate: animeList[i].lastUpdate,
+            subtitle: animeList[i].subtitle,
+            downloadUrl: animeList[i].downloadUrl,
+            series: getAnimeSeriesData(animeList[i].startDate, animeList[i].totalEps),
+            ep: {}
+          }
+          
+
+          for(let j = 0; j < animeData.totalEps; j++){
+            let epName = (j+1) + ""
+            console.log(animeData.startDate)
+            animeData.ep[epName] = {
+                id: epName,
+                name: epName,
+                airDate: new Date(animeData.startDate).setDate(new Date(animeData.startDate).getDate() + 7*j),
+                availableDate: new Date(animeData.startDate).setDate(new Date(animeData.startDate).getDate() + 7*j + 1),
+                status: 0
+            }
+            if(animeList[i].ep && animeList[i].ep[epName]){
+              if(animeList[i].ep[epName].status === 1){
+                completedEps++
+              }
+              animeData.ep[epName].name = animeList[i].ep[epName].name ? animeList[i].ep[epName].name : (parseInt(epName) + (parseInt(animeList[i].epsOffset) || 1) - 1)
+              animeData.ep[epName].status = animeList[i].ep[epName].status
+              
+              
+            } else  {
+              animeData.ep[epName].name = parseInt(epName) + (parseInt(animeList[i].epsOffset) || 1) - 1
+            }
+            let currentDate = new Date()
+            if(currentDate <= animeData.ep[epName].airDate){
+                  animeData.ep[epName].baseStatus = 0
+                } else if (currentDate <= animeData.ep[epName].availableDate) {
+                  animeData.ep[epName].baseStatus = 2
+                } else{
+                  animeData.ep[epName].baseStatus = 3
+                }
+            if(!animeData.ep[epName].status){
+                
+                if(currentDate <= animeData.ep[epName].airDate){
+                  animeData.ep[epName].status = 0
+                } else if (currentDate <= animeData.ep[epName].availableDate) {
+                  animeData.ep[epName].status = 2
+                } else{
+                  animeData.ep[epName].status = 3
+                }
+              }
+              animeData.ep[epName].buttonStyle = getAnimeProgressButtonStyle(animeData.ep[epName].status)
+              
+          }
+          console.log({completedEps})
+          console.log(animeData.totalEps)
+          if(completedEps === parseInt(animeData.totalEps)){
+            completedAnimeList.push(animeData)
+          } else  {
+            formattedAnimeList.push(animeData)
+          }
+          formattedAnimeList = formattedAnimeList.sort((a, b) => new Date(b.lastUpdate) - new Date(a.lastUpdate));
+          completedAnimeList = completedAnimeList.sort((a, b) => new Date(b.lastUpdate) - new Date(a.lastUpdate));
+          fullAnimeList[i] = animeData
+          
+
+        }
+        return {formattedAnimeList, completedAnimeList}
+      }
+      function getAnimeSeriesData(startDate, totalEpisodes){
+        let series = []
+        let crossSeason = (totalEpisodes - 4) / 13
+        for(let i = 0; i < crossSeason; i ++){
+          let date = new Date(startDate); 
+          date.setMonth(date.getMonth() + 3 * i);
+          let seriesRaw = {
+            year: new Date(date).getFullYear(),
+            month: new Date(date).getMonth(),
+          }
+          series.push(getSeriesDateYear(seriesRaw.year, seriesRaw.month))
+        }
+        series.reverse()
+        
+        return series
+          
+      }
+      function getSeriesDateYear(year, month){
+        let series = {
+          "year": parseInt(year), 
+          "month" : parseInt(month)
+        }
+        switch (parseInt(series.month)){
+          case 0:
+          case 1: series.month = 1; break;
+          case 11: 
+            series.year -= 1;
+            series.month = 1;
+            break;
+          case 2: 
+          case 3:
+          case 4: series.month = 4; break;
+          case 5:
+          case 6: 
+          case 7: series.month = 7; break;
+          case 8: 
+          case 9: 
+          case 10: series.month = 10; break;
+          }
+          if(series.month && series.year){
+            if (!seriesFilter[series.year]) seriesFilter[series.year] = {}
+            seriesFilter[series.year][series.month] = {year: series.year, month: series.month}
+          }
+          return series
+      }
+      function changeDownlaodStatus(animeId, epId){
+        console.log(animeId + epId)
+        let status = 0
+        if(!EPData[animeId].ep){
+          EPData[animeId].ep = {}
+        }
+        if(EPData[animeId].ep[epId]){
+          if(EPData[animeId].ep[epId].status === 1){
+            status = 4
+          } else if (EPData[animeId].ep[epId].status === 4){
+            status = 0
+          } else  {
+            status = 1
+          }
+          EPData[animeId].ep[epId].status = status
+        } else{
+          status = 1
+          EPData[animeId].ep[epId] = {
+            status: 1
+          }
+        }
+        EPData[animeId].lastUpdate = new Date()
+        // setupAnimeProgressUI()
+        console.log(getAnimeProgressButtonStyle(status || fullAnimeList[animeId].ep[epId].baseStatus))
+        save()
+        return getAnimeProgressButtonStyle(status || fullAnimeList[animeId].ep[epId].baseStatus)
+      }
+      function addNewAnime(){
+        let newAnime = {
+          name: $("#new-anime-name").val(),
+          startDate: $("#new-anime-date").val(),
+          totalEps: $("#new-anime-total-episodes").val(),
+          imgUrl: $("#new-anime-cover-url").val(),
+          downloadUrl: $("#new-anime-download-url").val(),
+          subtitle: $("#new-anime-subtitle").val(),
+          lastUpdate: new Date(),
+          epsOffset: $('#new-anime-episode-offset').val() || null,
+          
+        }
+        let animeId = $("#submitNewAnimeButton").attr("data-anime-id")
+        console.log(`Submitting New Anime ${animeId}`)
+        let uuid = animeId ? animeId : crypto.randomUUID().substring(0, 8);
+        if(animeId){
+          newAnime.ep = EPData[uuid].ep
+        }
+
+        EPData[uuid] = newAnime
+        setupAnimeProgressUI()
+        console.log(newAnime)
+        save();
+        $("#newAnimeModal").modal("hide")
+      }
+      function showEditModal(animeId){
+        let anime = EPData[animeId]
+        $("#new-anime-name").val(anime ? anime.name : "")
+          $("#new-anime-date").val(anime ? anime.startDate : "")
+          $("#new-anime-total-episodes").val(anime ? anime.totalEps: 0)
+          $("#new-anime-cover-url").val(anime ? anime.imgUrl : "")
+          $("#new-anime-download-url").val(anime ? anime.downloadUrl : "")
+          $("#new-anime-subtitle").val(anime ? anime.subtitle: "")
+          $('#new-anime-episode-offset').val(anime ? anime.epsOffset : 0)
+          $("#submitNewAnimeButton").attr("data-anime-id", anime ? animeId : null)
+        $("#newAnimeModal").modal("show")
+        
+      }
+
+
+      function setupAnimeProgressUI(){
+        
+        let html = ""
+        let fhtml = ""
+        let animelist = processAnimeProgress()
+        console.log(animelist)
+        for(let i in animelist.formattedAnimeList){
+          html += constructAnimeContent(animelist.formattedAnimeList[i])
+        }
+        for(let i in animelist.completedAnimeList){
+          fhtml += constructAnimeContent(animelist.completedAnimeList[i])
+        }
+        $("#new-anime-content").html(html)
+        $("#finished-anime-content").html(fhtml)
+        $("#new-anime-count").html(`(${animelist.formattedAnimeList.length})`)
+        $("#finished-anime-count").html(`(${animelist.completedAnimeList.length})`)
+        const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+        const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+        constructSeriesFilterUI()
+      }
+      function showSeries(year, month, _this){
+        let selectedName = `${year}-${month}`
+        let selectedIndex = selectedSeries.indexOf(selectedName)
+        if(selectedIndex < 0){
+          selectedSeries.push(selectedName)
+        } else  {
+          selectedSeries.splice(selectedIndex, 1); 
+        }
+        updateSeriesFilterUI()
+      }
+      function updateSeriesFilterUI(){
+        let selectAll = false
+        if(selectedSeries.length === 0){
+          $(".anime-series").show()
+          selectAll = true
+        } else  {
+          $(".anime-series").hide()
+          
+          for(let i in selectedSeries){
+            let monthYear = selectedSeries[i].split("-")
+            $(`.anime-series-${monthYear[0]}-${monthYear[1]}`).show()
+          }
+        }
+        $('.series-selector-button-group').each(function(index, element) {
+            let seriesSelectorYear = $(this).attr("data-series-year")
+            let seriesSelectorMonth = $(this).attr("data-series-month")
+            
+            if(selectedSeries.indexOf(`${seriesSelectorYear}-${seriesSelectorMonth}`) < 0 || selectAll){
+              $(this).children(".btn").first().addClass(`btn-outline-${getSeriesColor(seriesSelectorMonth)}`)
+              $(this).children(".btn").first().removeClass(`btn-${getSeriesColor(seriesSelectorMonth)}`)
+            } else  {
+              $(this).children(".btn").first().addClass(`btn-${getSeriesColor(seriesSelectorMonth)}`)
+              $(this).children(".btn").first().removeClass(`btn-outline-${getSeriesColor(seriesSelectorMonth)}`)
+              
+            }
+          });
+        
+      }
+      function getFormattedDateUI(rawDate, offset = 0){
+        let date = new Date(rawDate ? rawDate : new Date())
+        let datePlus = new Date(date).setDate(new Date(date).getDate() + offset)
+        return new Date(datePlus).toLocaleDateString('en-US', { dateStyle: 'short' })
+      }
+      function getFormattedUpdateDate(rawDate){
+        let date = new Date(rawDate ? rawDate : new Date())
+        let datePlus = new Date(date).setDate(new Date(date).getDate() + 1)
+        return new Date(datePlus).toLocaleDateString("en-US", { weekday: "long" })
+      }
+      function getAnimeProgressButtonStyle(status){
+        switch(status){
+          case 1: return "btn-primary";
+          case 2: return "btn-outline-success";
+          case 3: return "btn-outline-success"; 
+          case 4: return "btn-warning"; 
+          default: return "btn-outline-secondary";
+        }
+      }
+      function getSeriesColor(month) {
+        switch(parseInt(month)){
+          case 1: return "primary";
+          case 4: return "warning";
+          case 7: return "danger"; 
+          case 10: return "success"; 
+          default: return "secondary";
+        }
+      }
+      function save(){
+        let saveData = JSON.stringify(EPData)
+        setOutputText(saveData, true)
+        localStorage.setItem('animeList', saveData);
+      }
+      $(document).ready(function(){
+        handleSwitchTab()
+        constructDownloadComandUI()
+        processInput(true)
+        try {
+          let rawAnimeData = localStorage.getItem('animeList');
+          EPData = rawAnimeData ? JSON.parse(rawAnimeData) : {}
+        } catch (e) {
+          console.error("Error Reading from Anime Storage")
+        }
+        setupAnimeProgressUI()
+      })
+      
+      
+    </script>
+  </body>
+</html>

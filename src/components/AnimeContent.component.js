@@ -1,0 +1,92 @@
+import React, { useState, useContext } from 'react';
+import animeListManager from '@/lib/AnimeListManager';
+import { AppContext } from '@/AppContext';
+
+const AnimeContentComponent = ({animeObject}) => {
+    const [tick, setTick] = useState(0);
+    const { updateIdForEdit, updateOutputText } = useContext(AppContext);
+
+    const openModal = (animeObject) => {
+        const modal = new window.bootstrap.Modal(
+          document.getElementById("newAnimeModal")
+        );
+        updateIdForEdit(animeObject.id)
+        modal.show();
+    };
+    const handleUpdateWatchStatus = (animeId, episodeId) => {
+        animeListManager.updateAnimeEpStatus(animeId, episodeId)
+        updateOutputText(animeListManager.exportSaveData())
+        setTick(tick + 1)
+    }
+    return (
+        <div>
+            <div
+                className={
+                    [
+                        "row border-bottom anime-content mt-2 mb-4 anime-series",
+                        ...(animeObject.series || []).map(
+                            item => `anime-series-${item.year || 0}-${item.month || 0}`
+                        )
+                    ].join(' ')
+                } >
+                <div className="col-sm-12 col-md-3 col-lg-2 text-start mb-4 anime-left">
+                    <a
+                        href={animeObject.downloadUrl ?? "#"}
+                        target={animeObject.downloadUrl ? "_blank" : undefined}
+                        rel={animeObject.downloadUrl ? "noopener noreferrer" : undefined}
+                    >
+                        <img src={animeObject.imgUrl || "https://mikanani.me/images/noimageavailble_icon.png"} style={{ width: "120px" }} alt={animeObject.name} />
+                    </a>
+                </div>
+                <div className="col-sm-12 col-md-9 col-lg-10 text-start anime-right">
+                <div className="row mb-3">
+                    <div className="col">
+                    <h3>{animeObject.name}</h3>
+
+                    {animeObject.series.map(item => (
+                    <small className={
+                        ["d-inline-flex mb-3 me-2 px-2 py-1 fw-semibold border rounded-2",
+                        `text-${animeListManager.getSeriesColor(item.month)}-emphasis bg-${animeListManager.getSeriesColor(item.month)}-subtle border-${animeListManager.getSeriesColor(item.month)}-subtle`
+                        ].join(' ')
+                    } key={'series-' + animeObject.id + '-' + item.year + '-' + item.month}>
+                        {`${item.year}年${item.month}月新番`}
+                    </small>
+                    ))}
+
+                    
+                    <span>{animeObject.subtitle || "N/A"} · Air Date: {animeListManager.getFormattedDateUI(animeObject.startDate, 1)} · Update Every {animeListManager.getFormattedUpdateDate(animeObject.startDate)}</span>
+                    </div>
+                    <div className="col-md-auto text-end">
+                    <button type="button" className="btn btn-outline-primary" onClick={() => openModal(animeObject)}>Edit</button>
+                    </div>  
+                </div>
+                <div className="mt-4 mb-4">
+                    <h5>Progress</h5>
+                    <div className="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups">
+                        {Object.values(animeObject.ep).map(item => (
+                            <div className="btn-group mb-3 me-2" role="group" aria-label="First group" key={`progress-${animeObject.id}-${item.name}`}>
+                                <button 
+                                    type="button" 
+                                    className={`btn + ${animeListManager.getProgressButtonStyle(item.status, item.baseStatus)}`} 
+                                    data-bs-toggle="tooltip" 
+                                    data-bs-placement="bottom" 
+                                    data-bs-title="Aired On: ${getFormattedDateUI(animeObject.ep[i].airDate, 1)}"
+                                    onClick={() => {
+                                        handleUpdateWatchStatus(animeObject.id, item.id)
+                                    }
+                                }>{item.name}</button>
+                            </div>
+                        ))}
+                    </div>
+                        
+                </div>
+            </div>
+            </div>
+            
+        
+
+        </div>
+    );
+};
+
+export default AnimeContentComponent;

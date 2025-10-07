@@ -1,0 +1,181 @@
+class AnimeData {
+    constructor(anime = {}) {
+        this.id = anime.id || crypto.randomUUID().substring(0, 8);
+        this.name = anime.name || ''
+        this.startDate = new Date(anime.startDate) || new Date()
+        this.totalEps = parseInt(anime.totalEps) || 0
+        this.imgUrl = anime.imgUrl || ''
+        this.lastUpdate = new Date(anime.lastUpdate) || new Date()
+        this.subtitle = anime.subtitle || ''
+        this.downloadUrl = anime.downloadUrl || ''
+        this.epsOffset = parseInt(anime.epsOffset) || 0
+        this.series = []
+        this.ep = anime.ep || {}
+        this.completedEps = 0
+        this.completed = false;
+        this.processAnimeEpData(anime.ep)
+        this.processAnimeSeriesData();
+    }
+
+    initFromSaveData(saveData){
+        this.savedData = saveData
+        this.id = saveData.id
+        this.name = saveData.name
+        this.startDate = new Date(saveData.startDate) || new Date()
+        this.totalEps = parseInt(saveData.totalEps) || 0
+        this.imgUrl = saveData.imgUrl || ''
+        this.lastUpdate = new Date(saveData.lastUpdate) || new Date()
+        this.subtitle = saveData.subtitle || ''
+        this.downloadUrl = saveData.downloadUrl || ''
+        this.epsOffset = parseInt(saveData.epsOffset) || 0
+        this.processAnimeEpData(saveData.ep)
+        this.processAnimeSeriesData();
+    }
+
+    updateAnimeData(animeData = {}){
+        this.name = animeData.name
+        this.startDate = new Date(animeData.startDate) || new Date()
+        this.totalEps = parseInt(animeData.totalEps) || 0
+        this.imgUrl = animeData.imgUrl || ''
+        this.lastUpdate = new Date()
+        this.subtitle = animeData.subtitle || ''
+        this.downloadUrl = animeData.downloadUrl || ''
+        this.epsOffset = parseInt(animeData.epsOffset) || 0
+
+        let epData = structuredClone(this.ep);
+        this.processAnimeEpData(epData)
+        this.processAnimeSeriesData();
+    }
+
+    processAnimeEpData(epData = {}){
+        // Process episodes
+        this.ep = {}
+        for (let j = 0; j < this.totalEps; j++) {
+            const epName = (j + 1).toString();
+  
+            const airDate = new Date(this.startDate).setDate(this.startDate.getDate() + 7 * j);
+            const availableDate = new Date(this.startDate).setDate(this.startDate.getDate() + 7 * j + 1);
+            
+            this.ep[epName] = {
+              id: epName,
+              name: (epData[epName] && epData[epName].name) ? epData[epName].name : (parseInt(epName) + (this.epsOffset || 0)),
+              airDate,
+              availableDate,
+              status: epData[epName] ? parseInt(epData[epName].status) : 0,
+              baseStatus: 0,
+              buttonStyle: ""
+            };
+    
+            if (this.ep[epName].status === 1) {
+                this.completedEps++;
+              }
+    
+            const currentDate = new Date();
+            if (currentDate.getTime() <= this.ep[epName].airDate) {
+              this.ep[epName].baseStatus = 0;
+            } else if (currentDate.getTime() <= this.ep[epName].availableDate) {
+              this.ep[epName].baseStatus = 2;
+            } else {
+              this.ep[epName].baseStatus = 3;
+            }
+    
+        }
+    
+        if (this.completedEps === this.totalEps) {
+            this.completed = true
+        } else {
+            this.completed = false
+        }
+    }
+
+    
+    // Series Management
+    processAnimeSeriesData() {
+        const series = [];
+        const crossSeason = Math.max(0, (this.totalEps - 4) / 13);
+          
+        for (let i = 0; i < crossSeason; i++) {
+            const date = new Date(this.startDate);
+            date.setMonth(date.getMonth() + 3 * i);
+            const seriesRaw = {
+                year: new Date(date).getFullYear(),
+                month: new Date(date).getMonth(),
+            };
+            series.push(this.getSeriesDateYear(seriesRaw.year, seriesRaw.month));
+        }
+          
+        series.reverse();
+        this.series = series
+    }
+
+    getSeriesDateYear(year, month) {
+        let series = {
+            year: parseInt(year),
+            month: parseInt(month)
+        };
+          
+        switch (parseInt(series.month)) {
+            case 0:
+            case 1: series.month = 1; break;
+            case 11:
+              series.year -= 1;
+              series.month = 1;
+              break;
+            case 2:
+            case 3:
+            case 4: series.month = 4; break;
+            case 5:
+            case 6:
+            case 7: series.month = 7; break;
+            case 8:
+            case 9:
+            case 10: series.month = 10; break;
+        }
+          
+        
+          
+        return series;
+    }
+
+    updateEpStatus(episode, status){
+        this.ep[episode].status = status;
+        this.lastUpdate = new Date()
+    }
+    hasSeriesFilterItem(filterArray = []){
+        let seriesString = this.series.map(item => `${item.year}-${item.month}`);
+        for(let i in filterArray){
+            for(let j in seriesString){
+                if(filterArray[i] === seriesString[j]){
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+      
+    
+    exportSaveData() {
+        const saveData = {
+            name: this.name,
+            startDate: this.startDate.getTime(),
+            totalEps: this.totalEps,
+            imgUrl: this.imgUrl,
+            lastUpdate: this.lastUpdate.getTime(),
+            subtitle: this.subtitle,
+            downloadUrl: this.downloadUrl,
+            epsOffset: this.epsOffset,
+            ep: {},
+            
+        }
+        for(let i in this.ep){
+            if(this.ep[i].status){
+                saveData.ep[i] = {status: this.ep[i].status};
+            }
+        }
+        this.savedData = saveData
+
+        return saveData
+    }
+}
+
+export default AnimeData;

@@ -1,0 +1,124 @@
+class DownloadCommendsManager {
+    constructor() {
+        this.hostSplitter = `\n`;
+        this.remoteHost = "http://dav.mypikpak.com/"
+        this.staticPath = "/Volumes/dav.mypikpak.com"
+        this.subtitleExt = {
+            "tc": ["tc", "cht","jpn&cht", "cht&jpn","jpn-cht","jpn-cht","tcjp","jptc"],
+            "sc": ["sc", "chs","jpn&chs", "chs&jpn","jpn-chs","jpn-chs","scjp","jpsc"],
+            "jp": ["jp", "jpn","jap"],
+        }
+        this.filetypes = {
+            "subtitle": ["ass", "ssa", "srt"],
+            "video": ["mkv", "mp4", "avi", "rmvb"]
+        }
+        this.outputPaths = ["/Volumes/Movie 4T/Incoming/", "/Users/thristram/Movies/新新番/", "/Volumes/SeattleMedia/Incoming/"]
+        
+        this.downloadLib = "rclone"
+        this.outputPathConfig = 0 // 1: Movie 4T, 2: Local, 3: SeattleMedia NAS
+        this.outputType = 1 // 1: download, 2: removeTC
+        this.inputPath = ""
+
+
+    }
+    generateCommands(){
+        let commands = []
+        const fileArray = this.processRemotePath(this.inputPath)
+        for(let file of fileArray){
+            if(this.outputType === 1){
+                commands.push(this.generateDownloadCommandforSingleFile(file))
+            } else if(this.outputType === 2) {
+                commands.push(this.generateRemoveTCCommandforSingleFile(file))
+            }
+        }
+        return commands.join(";")
+        
+    }
+    generateDownloadCommandforSingleFile(fileStruct){
+        let command = ""
+        if(this.downloadLib === "rclone"){
+            command = `rclone copy "pikpak:/${fileStruct.pathname}" "${this.getOutputPath()}${fileStruct.extension ? "" : fileStruct.filename}" --progress --ignore-existing --transfers=3 --checkers=4 --checksum --bwlimit 64M --buffer-size=8M --multi-thread-streams 0 -vv`
+        } else if(this.downloadLib === "rsync"){
+            command = `rsync -avzh --progress --stats "${fileStruct.SMBPath}" "${this.getOutputPath()}"`
+        }  
+        return command
+    }
+    generateRemoveTCCommandforSingleFile(fileStruct){
+        let command = ""
+        if ((fileStruct.fileType === "subtitle" && fileStruct.subtitleLang !== "sc") || !fileStruct.fileType){
+            command = `rm -rf "${fileStruct.SMBPath}"`
+            console.log(command)
+        } 
+        return command
+    }
+    getOutputPath(){
+        return this.outputPaths[this.outputPathConfig]
+    }
+    processRemotePath(filePath){
+        if(filePath.indexOf("http") < 0){
+            filePath = `${this.remoteHost}My%20Pack/${encodeURI(filePath)}`
+        }
+        const arr = filePath.split(this.hostSplitter)
+        var files = []
+        for (let item of arr){
+            
+            const url = new URL(item);
+            const pathname = decodeURIComponent(url.pathname).replace("//", "/"); // "/files/image.jpg"
+            const filename = pathname.substring(pathname.lastIndexOf('/') + 1);
+    
+            var newPath = filePath.split("&").join("-")
+            var extension = filename.split('.').pop()
+            if(extension == filename){
+                extension = ""
+            }
+            var fileDetail = {
+                pathname: pathname,
+                filename: filename,
+                isFolder: !extension,
+                extension: extension,
+                SMBPath: `${this.staticPath}${pathname}`,
+                fileType: "",
+                subtitleLang: ""
+            }
+            console.log(fileDetail)
+            fileDetail.fileType = this.getFileType(fileDetail)
+            fileDetail.subtitleLang = this.getSubLang(fileDetail)
+            
+            
+            files.push(fileDetail)  
+            
+        }
+    
+        return files;
+    }
+    
+    getFileType(fileDetail){
+        var fileType = ""
+        for(let key in this.filetypes){
+            if(this.filetypes[key].indexOf(fileDetail.extension) > -1){
+                fileType = key
+            }
+        }
+        return fileType
+    }
+    
+    getSubLang(fileDetail){
+        let subtitleLang = ""
+        if(fileDetail.fileType === "subtitle"){
+            let fileNameChunk = fileDetail.filename.toLowerCase().split(".")
+            for(let key in this.subtitleExt){
+                for(let sub of this.subtitleExt[key]){
+                    if (fileNameChunk.indexOf(sub) > -1){
+                        subtitleLang = key
+                    }
+                }
+            
+            }
+        }
+        return subtitleLang
+        
+    }
+    
+}
+const downloadCommendsManager = new DownloadCommendsManager();
+export default downloadCommendsManager;
