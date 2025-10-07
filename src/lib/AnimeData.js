@@ -58,7 +58,7 @@ class AnimeData {
             
             this.ep[epName] = {
               id: epName,
-              name: (epData[epName] && epData[epName].name) ? epData[epName].name : (parseInt(epName) + (this.epsOffset || 0)),
+              name: (epData[epName] && epData[epName].name) ? epData[epName].name : (parseInt(epName) + (this.epsOffset ? this.epsOffset - 1 : 0)),
               airDate,
               availableDate,
               status: epData[epName] ? parseInt(epData[epName].status) : 0,

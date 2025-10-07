@@ -34,7 +34,14 @@ const OutputTextComponent = ({animeObject}) => {
     return (
         <div>
             <div className="row mt-3">
-                <h5>Output</h5>
+                <div className="col-11">
+                    <h5>Output</h5>
+                </div>
+                {currentTab === 3 && (
+                <div className="col-1 text-end">
+                    <span className="text-muted">{animeListManager.getExportSize()} MB</span>
+                </div>
+                )}
                 <div className="mb-3 function-tab function-tab-1  function-tab-2  function-tab-3">
                     <textarea className="form-control" id="outputPath" rows="3" key={currentTab} value={outputText} readOnly></textarea>
                 </div>

@@ -222,6 +222,9 @@ class AnimeListManager {
     exportSaveData() {
       return JSON.stringify(this.animeRawData);
     }
+    getExportSize() {
+      return (JSON.stringify(this.animeRawData).length / 1024 / 1024).toFixed(2);
+    }
   
     importData(jsonData) {
       try {
