@@ -83,8 +83,8 @@ export default function RootLayout({ children }) {
           <AppProvider>
           {children}
           </AppProvider>
-          <script src="/js/color-modes.js"></script>
-          <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+          <script src="/js/color-modes.js" async></script>
+          <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" async></script>
       </body>
     </html>
   )

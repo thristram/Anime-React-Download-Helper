@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext, useEffect, useCallback } from 'react';
 import { toast } from 'react-toastify';
 import animeListManager from '@/lib/AnimeListManager';
 import { AppContext } from '@/AppContext';
@@ -11,11 +11,7 @@ const InputTextComponent = ({animeObject}) => {
     const [selectedPathIndex, setSelectedPathIndex] = useState(0);
     const [selectedLib, setSelectedLib] = useState('rclone');
 
-    useEffect(() => {
-        generateOutputText(inputValue);
-    }, [inputValue, currentTab, selectedLib, selectedPathIndex]);
-
-    const generateOutputText = (value) => {
+    const generateOutputText = useCallback((value) => {
         downloadCommendsManager.inputPath = value;
         downloadCommendsManager.outputPathConfig = selectedPathIndex;
         downloadCommendsManager.outputType = currentTab;
@@ -26,8 +22,9 @@ const InputTextComponent = ({animeObject}) => {
         if (updateOutputText) {
             updateOutputText(commands);
         }
-        copyTextToClipboard(value)
-    }
+        copyTextToClipboard(value);
+    }, [selectedPathIndex, currentTab, selectedLib, updateOutputText]);
+
     const handleTextareaChange = (e) => {
         const value = e.target.value;
         setInputValue(value);
@@ -41,6 +38,10 @@ const InputTextComponent = ({animeObject}) => {
             }
         }
     };
+
+    useEffect(() => {
+        generateOutputText(inputValue);
+    }, [inputValue, generateOutputText]);
     const copyTextToClipboard = (text) => {
         navigator.clipboard.writeText(text);
         console.log('Text copied to clipboard successfully!' + text);

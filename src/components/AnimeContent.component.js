@@ -35,7 +35,13 @@ const AnimeContentComponent = ({animeObject}) => {
                         target={animeObject.downloadUrl ? "_blank" : undefined}
                         rel={animeObject.downloadUrl ? "noopener noreferrer" : undefined}
                     >
-                        <img src={animeObject.imgUrl || "https://mikanani.me/images/noimageavailble_icon.png"} style={{ width: "120px" }} alt={animeObject.name} />
+                        <img
+                            src={animeObject.imgUrl || "https://mikanani.me/images/noimageavailble_icon.png"} 
+                            width={120} 
+                            height={120}
+                            alt={animeObject.name}
+                            style={{ width: "120px", height: "auto" }}
+                        />
                     </a>
                 </div>
                 <div className="col-sm-12 col-md-9 col-lg-10 text-start anime-right">
