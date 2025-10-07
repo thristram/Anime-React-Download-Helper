@@ -30,6 +30,7 @@ class AnimeData {
         this.epsOffset = parseInt(saveData.epsOffset) || 0
         this.processAnimeEpData(saveData.ep)
         this.processAnimeSeriesData();
+        this.exportSaveData()
     }
 
     updateAnimeData(animeData = {}){
@@ -41,10 +42,12 @@ class AnimeData {
         this.subtitle = animeData.subtitle || ''
         this.downloadUrl = animeData.downloadUrl || ''
         this.epsOffset = parseInt(animeData.epsOffset) || 0
+        this.exportSaveData()
 
-        let epData = structuredClone(this.ep);
+        let epData = structuredClone(this.savedData.ep);
         this.processAnimeEpData(epData)
         this.processAnimeSeriesData();
+        console.log(this.ep)
     }
 
     processAnimeEpData(epData = {}){
@@ -58,7 +61,7 @@ class AnimeData {
             
             this.ep[epName] = {
               id: epName,
-              name: (epData[epName] && epData[epName].name) ? epData[epName].name : (parseInt(epName) + (this.epsOffset ? this.epsOffset - 1 : 0)),
+              name: (epData[epName] && epData[epName].name) ? epData[epName].name : (parseInt(epName) + (this.epsOffset ? this.epsOffset - 1 : 0)).toString(),
               airDate,
               availableDate,
               status: epData[epName] ? parseInt(epData[epName].status) : 0,

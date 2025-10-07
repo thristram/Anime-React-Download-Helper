@@ -4,7 +4,7 @@ import animeListManager from '@/lib/AnimeListManager';
 import { AppContext } from '@/AppContext';
 
 const EditAnimeModalComponent = () => {
-    const { animeIdForEdit, refreshAnimeList, updateOutputText } = useContext(AppContext);
+    const { animeIdForEdit, refreshAnimeList, updateOutputText, updateIdForEdit } = useContext(AppContext);
     
     // Form state
     const [formData, setFormData] = useState({
@@ -94,6 +94,9 @@ const EditAnimeModalComponent = () => {
         const modal = document.getElementById('newAnimeModal');
         const modalInstance = bootstrap.Modal.getInstance(modal);
         modalInstance.hide();
+        setTimeout(() => {
+            updateIdForEdit("");
+        }, 500);
     };
 
     return (

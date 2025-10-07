@@ -4,7 +4,7 @@ import { AppContext } from '@/AppContext';
 
 const AnimeContentComponent = ({animeObject}) => {
     const [tick, setTick] = useState(0);
-    const { updateIdForEdit, updateOutputText } = useContext(AppContext);
+    const { updateIdForEdit, updateOutputText, refreshTick } = useContext(AppContext);
 
     const openModal = (animeObject) => {
         const modal = new window.bootstrap.Modal(
@@ -28,7 +28,7 @@ const AnimeContentComponent = ({animeObject}) => {
                             item => `anime-series-${item.year || 0}-${item.month || 0}`
                         )
                     ].join(' ')
-                } >
+                }>
                 <div className="col-sm-12 col-md-3 col-lg-2 text-start mb-4 anime-left">
                     <a
                         href={animeObject.downloadUrl ?? "#"}
@@ -54,7 +54,7 @@ const AnimeContentComponent = ({animeObject}) => {
                         ["d-inline-flex mb-3 me-2 px-2 py-1 fw-semibold border rounded-2",
                         `text-${animeListManager.getSeriesColor(item.month)}-emphasis bg-${animeListManager.getSeriesColor(item.month)}-subtle border-${animeListManager.getSeriesColor(item.month)}-subtle`
                         ].join(' ')
-                    } key={'series-' + animeObject.id + '-' + item.year + '-' + item.month}>
+                    } key={'series-' + animeObject.id + '-' + item.year + '-' + item.month + '-' + refreshTick}>
                         {`${item.year}年${item.month}月新番`}
                     </small>
                     ))}
