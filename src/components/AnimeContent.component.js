@@ -41,32 +41,33 @@ const AnimeContentComponent = ({animeObject}) => {
                             height={120}
                             alt={animeObject.name}
                             style={{ width: "120px", height: "auto" }}
+                            className="rounded-2"
                         />
                     </a>
                 </div>
                 <div className="col-sm-12 col-md-9 col-lg-10 text-start anime-right">
-                <div className="row mb-3">
+                <div className="row">
                     <div className="col">
-                    <h3>{animeObject.name}</h3>
+                        <h3>{animeObject.name}</h3>
 
-                    {animeObject.series.map(item => (
-                    <small className={
-                        ["d-inline-flex mb-3 me-2 px-2 py-1 fw-semibold border rounded-2",
-                        `text-${animeListManager.getSeriesColor(item.month)}-emphasis bg-${animeListManager.getSeriesColor(item.month)}-subtle border-${animeListManager.getSeriesColor(item.month)}-subtle`
-                        ].join(' ')
-                    } key={'series-' + animeObject.id + '-' + item.year + '-' + item.month}>
-                        {`${item.year}年${item.month}月新番`}
-                    </small>
-                    ))}
+                        {animeObject.series.map(item => (
+                        <small className={
+                            ["d-inline-flex mb-3 me-2 px-2 py-1 fw-semibold border rounded-2",
+                            `text-${animeListManager.getSeriesColor(item.month)}-emphasis bg-${animeListManager.getSeriesColor(item.month)}-subtle border-${animeListManager.getSeriesColor(item.month)}-subtle`
+                            ].join(' ')
+                        } key={'series-' + animeObject.id + '-' + item.year + '-' + item.month}>
+                            {`${item.year}年${item.month}月新番`}
+                        </small>
+                        ))}
 
-                    
-                    <span>{animeObject.subtitle || "N/A"} · Air Date: {animeListManager.getFormattedDateUI(animeObject.startDate, 1)} · Update Every {animeListManager.getFormattedUpdateDate(animeObject.startDate)}</span>
+                        
+                        <span>{animeObject.subtitle || "N/A"} · Air Date: {animeListManager.getFormattedDateUI(animeObject.startDate, 1)} · Update Every {animeListManager.getFormattedUpdateDate(animeObject.startDate)}</span>
                     </div>
                     <div className="col-md-auto text-end">
-                    <button type="button" className="btn btn-outline-primary" onClick={() => openModal(animeObject)}>Edit</button>
+                        <button type="button" className="btn btn-outline-primary" onClick={() => openModal(animeObject)}>Edit</button>
                     </div>  
                 </div>
-                <div className="mt-4 mb-4">
+                <div className="mt-2 mb-3">
                     <h5>Progress</h5>
                     <div className="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups">
                         {Object.values(animeObject.ep).map(item => (
