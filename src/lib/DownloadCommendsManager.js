@@ -25,11 +25,13 @@ class DownloadCommendsManager {
         let commands = []
         const fileArray = this.processRemotePath(this.inputPath)
         for(let file of fileArray){
+            let cmd = ""
             if(this.outputType === 1){
-                commands.push(this.generateDownloadCommandforSingleFile(file))
+                cmd = this.generateDownloadCommandforSingleFile(file)
             } else if(this.outputType === 2) {
-                commands.push(this.generateRemoveTCCommandforSingleFile(file))
+                cmd = this.generateRemoveTCCommandforSingleFile(file)
             }
+            if(cmd) commands.push(cmd)
         }
         return commands.join(";")
         
@@ -40,8 +42,9 @@ class DownloadCommendsManager {
             command = `rclone copy "pikpak:/${fileStruct.pathname}" "${this.getOutputPath()}${fileStruct.extension ? "" : fileStruct.filename}" --progress --ignore-existing --transfers=3 --checkers=4 --checksum --bwlimit 64M --buffer-size=8M --multi-thread-streams 0 -vv`
         } else if(this.downloadLib === "rsync"){
             command = `rsync -avzh --progress --stats "${fileStruct.SMBPath}" "${this.getOutputPath()}"`
-        }  
-        return command
+        }
+        if(command) return command
+        
     }
     generateRemoveTCCommandforSingleFile(fileStruct){
         let command = ""
@@ -49,7 +52,7 @@ class DownloadCommendsManager {
             command = `rm -rf "${fileStruct.SMBPath}"`
             console.log(command)
         } 
-        return command
+        if(command) return command
     }
     getOutputPath(){
         return this.outputPaths[this.outputPathConfig]
