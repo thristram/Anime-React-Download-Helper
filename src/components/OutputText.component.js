@@ -15,7 +15,6 @@ const OutputTextComponent = ({animeObject}) => {
     }
 
     const handleGenerateLink = () => {
-        console.log(`currentTab: ${currentTab}`);
         switch(currentTab){
             case 1:
             case 2:

@@ -25,7 +25,6 @@ class DownloadCommendsManager {
         let commands = []
         if(this.outputType === 4){
             let magnetLinks = this.extractMagnetLinksFromHtml(this.inputPath)
-            console.log(magnetLinks)
             if(magnetLinks &&magnetLinks.length > 0){
                 return magnetLinks.join("\n")
             } else {
@@ -60,7 +59,6 @@ class DownloadCommendsManager {
         let command = ""
         if ((fileStruct.fileType === "subtitle" && fileStruct.subtitleLang !== "sc") || !fileStruct.fileType){
             command = `rm -rf "${fileStruct.SMBPath}"`
-            console.log(command)
         } 
         if(command) return command
     }
@@ -93,7 +91,6 @@ class DownloadCommendsManager {
                 fileType: "",
                 subtitleLang: ""
             }
-            console.log(fileDetail)
             fileDetail.fileType = this.getFileType(fileDetail)
             fileDetail.subtitleLang = this.getSubLang(fileDetail)
             

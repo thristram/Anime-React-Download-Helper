@@ -52,7 +52,6 @@ class AnimeData {
         this.processAnimeEpData(epData)
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
-        console.log(this.ep)
     }
 
     processAnimeEpData(epData = {}){

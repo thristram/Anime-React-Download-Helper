@@ -29,7 +29,6 @@ export default function Home() {
   const handleSwitchTab = (event) => {
     setRequestMethod(parseInt(event.target.value));
     const value = event.target.value;
-    console.log(value)
     updateCurrentTab(parseInt(value));
   };
 

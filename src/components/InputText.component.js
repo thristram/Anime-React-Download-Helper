@@ -22,7 +22,7 @@ const InputTextComponent = ({animeObject}) => {
         if (updateOutputText) {
             updateOutputText(commands);
         }
-        copyTextToClipboard(value);
+        // copyTextToClipboard(value);
     }, [selectedPathIndex, currentTab, selectedLib, updateOutputText]);
 
     const handleTextareaChange = (e) => {
@@ -42,6 +42,7 @@ const InputTextComponent = ({animeObject}) => {
     useEffect(() => {
         generateOutputText(inputValue);
     }, [inputValue, generateOutputText]);
+
     const copyTextToClipboard = (text) => {
         navigator.clipboard.writeText(text);
         console.log('Text copied to clipboard successfully!' + text);

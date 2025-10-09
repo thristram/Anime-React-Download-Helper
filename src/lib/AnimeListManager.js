@@ -193,7 +193,6 @@ class AnimeListManager {
     // Series Filter Management
     setSelectedSeries(series) {
       this.selectedSeries = series;
-      console.log(this.selectedSeries)
       this.notifyListeners();
     }
   
