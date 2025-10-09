@@ -22,27 +22,11 @@ const EditAnimeModalComponent = () => {
         if (animeIdForEdit) {
             const anime = animeListManager.getAnime(animeIdForEdit);
             if (anime) {
-                setFormData({
-                    name: anime.name || '',
-                    startDate: anime.startDate ? new Date(anime.startDate).toISOString().split('T')[0] : '',
-                    totalEps: anime.totalEps || 0,
-                    epsOffset: anime.epsOffset || 0,
-                    subtitle: anime.subtitle || '',
-                    imgUrl: anime.imgUrl || '',
-                    downloadUrl: anime.downloadUrl || ''
-                });
+                updateForm(anime);
             }
         } else {
             // Reset form for new anime
-            setFormData({
-                name: '',
-                startDate: '',
-                totalEps: 0,
-                epsOffset: 0,
-                subtitle: '',
-                imgUrl: '',
-                downloadUrl: ''
-            });
+            updateForm()
         }
     }, [animeIdForEdit]);
 
@@ -82,6 +66,18 @@ const EditAnimeModalComponent = () => {
         hideModal();
         toast.success(`Successfully ${animeIdForEdit ? 'updated' : 'added'} anime`);
     };
+
+    const updateForm = (anime) => {
+        setFormData({
+            name: anime ? (anime.name || '') : '',
+            startDate: anime ? (anime.startDate ? new Date(anime.startDate).toISOString().split('T')[0] : '') : '',
+            totalEps: anime ? (anime.totalEps || 0) : 0,
+            epsOffset: anime ? (anime.epsOffset || 0) : 0,
+            subtitle: anime ? (anime.subtitle || '') : '',
+            imgUrl: anime ? (anime.imgUrl || '') : '',
+            downloadUrl: anime ? (anime.downloadUrl || '') : ''
+        });
+    }
     const handleDelete = () => {
         animeListManager.deleteAnime(animeIdForEdit);
         refreshAnimeList();
@@ -95,7 +91,7 @@ const EditAnimeModalComponent = () => {
         const modalInstance = bootstrap.Modal.getInstance(modal);
         modalInstance.hide();
         setTimeout(() => {
-            updateIdForEdit("");
+            updateForm()
         }, 500);
     };
 
