@@ -9,7 +9,7 @@ import animeListManager from '@/lib/AnimeListManager';
 import InputTextComponent from '@/components/InputText.component';
 
 export default function Home() {
-  const [requestMethod, setRequestMethod] = useState(1);
+  const [requestMethod, setRequestMethod] = useState(3);
   const { updateCurrentTab, updateOutputText } = useContext(AppContext);
 
   

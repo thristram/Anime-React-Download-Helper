@@ -13,8 +13,11 @@ class AnimeData {
         this.ep = anime.ep || {}
         this.completedEps = 0
         this.completed = false;
+        this.keyward = ""
+        this.bgmId = ""
         this.processAnimeEpData(anime.ep)
         this.processAnimeSeriesData();
+        this.processAnimeExternalDbData();
     }
 
     initFromSaveData(saveData){
@@ -30,6 +33,7 @@ class AnimeData {
         this.epsOffset = parseInt(saveData.epsOffset) || 0
         this.processAnimeEpData(saveData.ep)
         this.processAnimeSeriesData();
+        this.processAnimeExternalDbData();
         this.exportSaveData()
     }
 
@@ -47,6 +51,7 @@ class AnimeData {
         let epData = structuredClone(this.savedData.ep);
         this.processAnimeEpData(epData)
         this.processAnimeSeriesData();
+        this.processAnimeExternalDbData();
         console.log(this.ep)
     }
 
@@ -91,6 +96,21 @@ class AnimeData {
         }
     }
 
+    processAnimeExternalDbData(){
+        if(this.name){
+            let nameArray = this.name.split(" ")
+            if(nameArray.length > 0){
+                this.keyward = nameArray[0]
+            }
+        }
+        if(this.imgUrl){
+            //lain.bgm.tv/r/400/pic/cover/l/11/05/536102_Gohth.jpg
+            let bgmImageName = this.getFilenameFromUrl(this.imgUrl)
+            if(bgmImageName){
+                this.bgmId = bgmImageName.split("_")[0]
+            }
+        }
+    }
     
     // Series Management
     processAnimeSeriesData() {
@@ -140,6 +160,7 @@ class AnimeData {
         return series;
     }
 
+    
     updateEpStatus(episode, status){
         this.ep[episode].status = status;
         this.lastUpdate = new Date()
@@ -179,6 +200,49 @@ class AnimeData {
 
         return saveData
     }
+
+    // Utility method to extract filename from URL
+    getFilenameFromUrl(url) {
+        if (!url || typeof url !== 'string') {
+            return '';
+        }
+        
+        try {
+            // Handle URLs with query parameters or fragments
+            const urlObj = new URL(url);
+            const pathname = urlObj.pathname;
+            
+            // Split by '/' and get the last part (filename)
+            const pathParts = pathname.split('/');
+            const filename = pathParts[pathParts.length - 1];
+            
+            // Remove any URL encoding
+            return decodeURIComponent(filename);
+        } catch (error) {
+            // If URL parsing fails, try simple string manipulation
+            const lastSlashIndex = url.lastIndexOf('/');
+            if (lastSlashIndex !== -1) {
+                const filename = url.substring(lastSlashIndex + 1);
+                // Remove query parameters and fragments
+                const cleanFilename = filename.split('?')[0].split('#')[0];
+                return decodeURIComponent(cleanFilename);
+            }
+            return '';
+        }
+    }
+
+    // Get filename extension from URL
+    getFileExtensionFromUrl(url) {
+        const filename = this.getFilenameFromUrl(url);
+        if (!filename) return '';
+        
+        const lastDotIndex = filename.lastIndexOf('.');
+        if (lastDotIndex !== -1 && lastDotIndex < filename.length - 1) {
+            return filename.substring(lastDotIndex + 1).toLowerCase();
+        }
+        return '';
+    }
+
 }
 
 export default AnimeData;

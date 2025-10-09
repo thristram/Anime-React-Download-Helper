@@ -48,7 +48,19 @@ const AnimeContentComponent = ({animeObject}) => {
                 <div className="col-sm-12 col-md-9 col-lg-10 text-start anime-right">
                 <div className="row">
                     <div className="col">
-                        <h3>{animeObject.name}</h3>
+                        <div class="d-flex align-items-center gap-2">
+                            <h3>{animeObject.name}</h3>
+                            {animeObject.bgmId &&
+                            <a class="btn btn-sm btn-outline-secondary" href={`https://bgm.tv/subject/${animeObject.bgmId}`} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
+                                <img src="01.gif" alt="icon" style={{width: "15px"}}/>
+                            </a>
+                            }
+                            {animeObject.keyward &&
+                            <a class="btn btn-sm btn-outline-secondary" href={`https://www.themoviedb.org/search?query=${animeObject.keyward}`} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
+                                <img src="tmdb.svg" alt="icon" style={{width: "18px"}}/>
+                            </a>
+                            }
+                        </div>
 
                         {animeObject.series.map(item => (
                         <small className={
@@ -62,6 +74,7 @@ const AnimeContentComponent = ({animeObject}) => {
 
                         
                         <span>{animeObject.subtitle || "N/A"} · Air Date: {animeListManager.getFormattedDateUI(animeObject.startDate, 1)} · Update Every {animeListManager.getFormattedUpdateDate(animeObject.startDate)}</span>
+                        
                     </div>
                     <div className="col-md-auto text-end">
                         <button type="button" className="btn btn-outline-primary" onClick={() => openModal(animeObject)}>Edit</button>
