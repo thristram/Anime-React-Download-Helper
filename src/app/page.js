@@ -51,12 +51,13 @@ export default function Home() {
             <option value={1}>Download Files</option>
             <option value={2}>Remove TC</option>
             <option value={3}>Track Progress</option>
+            <option value={4}>Extract Magnet Links</option>
             </select>
           </form>
         </div>
-        {(requestMethod === 1 || requestMethod === 2) && <InputTextComponent />}
+        {(requestMethod === 1 || requestMethod === 2 || requestMethod === 4) && <InputTextComponent />}
         {requestMethod === 3 && <TrackAnimeProgressComponent />}
-        {(requestMethod === 1 || requestMethod === 2 || requestMethod === 3) && <OutputTextComponent />}
+        {(requestMethod === 1 || requestMethod === 2 || requestMethod === 3 || requestMethod === 4) && <OutputTextComponent />}
         <ToastContainer />
       </div>
 

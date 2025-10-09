@@ -48,7 +48,7 @@ const AnimeContentComponent = ({animeObject}) => {
                 <div className="col-sm-12 col-md-9 col-lg-10 text-start anime-right">
                 <div className="row">
                     <div className="col">
-                        <div class="d-flex align-items-center gap-2">
+                        <div className="d-flex align-items-center gap-2">
                             <h3>{animeObject.name}</h3>
                             {animeObject.bgmId &&
                             <a className="btn btn-sm btn-outline-secondary" href={`https://bgm.tv/subject/${animeObject.bgmId}`} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>

@@ -23,17 +23,27 @@ class DownloadCommendsManager {
     }
     generateCommands(){
         let commands = []
-        const fileArray = this.processRemotePath(this.inputPath)
-        for(let file of fileArray){
-            let cmd = ""
-            if(this.outputType === 1){
-                cmd = this.generateDownloadCommandforSingleFile(file)
-            } else if(this.outputType === 2) {
-                cmd = this.generateRemoveTCCommandforSingleFile(file)
+        if(this.outputType === 4){
+            let magnetLinks = this.extractMagnetLinksFromHtml(this.inputPath)
+            console.log(magnetLinks)
+            if(magnetLinks &&magnetLinks.length > 0){
+                return magnetLinks.join("\n")
+            } else {
+                return ""
             }
-            if(cmd) commands.push(cmd)
+        }   else    {
+            const fileArray = this.processRemotePath(this.inputPath)
+            for(let file of fileArray){
+                let cmd = ""
+                if(this.outputType === 1){
+                    cmd = this.generateDownloadCommandforSingleFile(file)
+                } else if(this.outputType === 2) {
+                    cmd = this.generateRemoveTCCommandforSingleFile(file)
+                }
+                if(cmd) commands.push(cmd)
+            }
+            return commands.join(";")
         }
-        return commands.join(";")
         
     }
     generateDownloadCommandforSingleFile(fileStruct){
@@ -121,6 +131,12 @@ class DownloadCommendsManager {
         return subtitleLang
         
     }
+    extractMagnetLinksFromHtml(html){
+        // Updated regex to handle full magnet links with trackers and parameters
+        const magnetLinks = html.match(/magnet:\?xt=urn:btih:[a-f0-9]{40}(?:&[^"\s<>]+)*/g);
+        return magnetLinks;
+    }
+
     
 }
 const downloadCommendsManager = new DownloadCommendsManager();
