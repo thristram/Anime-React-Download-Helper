@@ -51,12 +51,12 @@ const AnimeContentComponent = ({animeObject}) => {
                         <div class="d-flex align-items-center gap-2">
                             <h3>{animeObject.name}</h3>
                             {animeObject.bgmId &&
-                            <a class="btn btn-sm btn-outline-secondary" href={`https://bgm.tv/subject/${animeObject.bgmId}`} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
+                            <a className="btn btn-sm btn-outline-secondary" href={`https://bgm.tv/subject/${animeObject.bgmId}`} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
                                 <img src="01.gif" alt="icon" style={{width: "15px"}}/>
                             </a>
                             }
                             {animeObject.keyward &&
-                            <a class="btn btn-sm btn-outline-secondary" href={`https://www.themoviedb.org/search?query=${animeObject.keyward}`} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
+                            <a className="btn btn-sm btn-outline-secondary" href={`https://www.themoviedb.org/search?query=${animeObject.keyward}`} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
                                 <img src="tmdb.svg" alt="icon" style={{width: "18px"}}/>
                             </a>
                             }
