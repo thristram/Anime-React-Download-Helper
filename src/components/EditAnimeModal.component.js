@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useContext, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import animeListManager from '@/lib/AnimeListManager';

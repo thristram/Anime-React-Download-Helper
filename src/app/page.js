@@ -9,14 +9,19 @@ import animeListManager from '@/lib/AnimeListManager';
 import InputTextComponent from '@/components/InputText.component';
 
 export default function Home() {
-  const [requestMethod, setRequestMethod] = useState(3);
-  const { updateCurrentTab, updateOutputText } = useContext(AppContext);
+  const [requestMethod, setRequestMethod] = useState(1);
+  const { updateCurrentTab, updateOutputText, currentTab } = useContext(AppContext);
+
+
 
   
   useEffect(() => {
     // Import Bootstrap JavaScript
     import('bootstrap/dist/js/bootstrap.bundle.min.js');
-    updateCurrentTab(requestMethod);
+    // Only update tab if it's different from current to prevent loops
+    if (requestMethod !== currentTab) {
+      updateCurrentTab(requestMethod);
+    }
     switch(requestMethod){
       case 3:
         updateOutputText(animeListManager.exportSaveData());
@@ -24,12 +29,13 @@ export default function Home() {
       case 2:
         break;
     }
-  }, [requestMethod, updateCurrentTab, updateOutputText]);
+  }, [requestMethod, updateCurrentTab, updateOutputText, currentTab]);
 
   const handleSwitchTab = (event) => {
-    setRequestMethod(parseInt(event.target.value));
-    const value = event.target.value;
-    updateCurrentTab(parseInt(value));
+    const newTabValue = parseInt(event.target.value);
+    setRequestMethod(newTabValue);
+    // updateCurrentTab will be called by useEffect when requestMethod changes
+    // This prevents duplicate calls and potential loops
   };
 
   return (

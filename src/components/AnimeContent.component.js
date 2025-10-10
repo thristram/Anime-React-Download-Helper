@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useContext } from 'react';
 import animeListManager from '@/lib/AnimeListManager';
 import { AppContext } from '@/AppContext';

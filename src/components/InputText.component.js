@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useContext, useEffect, useCallback } from 'react';
 import { toast } from 'react-toastify';
 import animeListManager from '@/lib/AnimeListManager';
@@ -6,7 +8,7 @@ import downloadCommendsManager from '@/lib/DownloadCommendsManager';
 
 const InputTextComponent = ({animeObject}) => {
     const [tick, setTick] = useState(0);
-    const { outputText, currentTab, updateOutputText } = useContext(AppContext);
+    const {outputText, currentTab, updateOutputText, getPreviousTab } = useContext(AppContext);
     const [inputValue, setInputValue] = useState('http://dav.mypikpak.com//1%E6%96%B0%E7%95%AA%20Box%202025%20fall/incoming');
     const [selectedPathIndex, setSelectedPathIndex] = useState(0);
     const [selectedLib, setSelectedLib] = useState('rclone');
@@ -25,22 +27,29 @@ const InputTextComponent = ({animeObject}) => {
         // copyTextToClipboard(value);
     }, [selectedPathIndex, currentTab, selectedLib, updateOutputText]);
 
+    useEffect(() => {
+        const previousTab = getPreviousTab();
+        if(previousTab === 4){
+            console.log("getPreviousTab() === 4");
+            setInputValue("");
+        }
+    }, [currentTab, getPreviousTab]);
+
     const handleTextareaChange = (e) => {
         const value = e.target.value;
         setInputValue(value);
-        generateOutputText(value);
+        
+    };
+
+    useEffect(() => {
         try {
-            
+            generateOutputText(inputValue);
         } catch (error) {
-            toast.error('Error generating commands:', error);
+            toast.error('Error generating commands:', error.message);
             if (updateOutputText) {
                 updateOutputText('Error generating commands: ' + error.message);
             }
         }
-    };
-
-    useEffect(() => {
-        generateOutputText(inputValue);
     }, [inputValue, generateOutputText]);
 
     const copyTextToClipboard = (text) => {

@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useContext, useEffect  } from 'react';
 import { AppContext } from '@/AppContext';
 import animeListManager from '@/lib/AnimeListManager';
@@ -146,7 +148,7 @@ const TrackAnimeProgressComponent = () => {
                 </div>
                 <div className="row mb-2" id="series-filter">
                     {animeListManager.getSeriesYearlist().map(year => (
-                        <div className="row mb-3" key={`anime-filter-${year}-${refreshTick}`}>
+                        <div className="row mb-3" key={`anime-filter-${year}-${refreshTick}`} suppressHydrationWarning>
                             <div className="col-md-1 pt-1">
                                 <h5>{year}</h5>
                             </div>
