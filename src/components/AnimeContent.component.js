@@ -62,6 +62,7 @@ const AnimeContentComponent = ({animeObject}) => {
                                 <img src="tmdb.svg" alt="icon" style={{width: "18px"}}/>
                             </a>
                             }
+                            <a className="btn btn-outline-primary btn-sm" onClick={() => openModal(animeObject)} style={{marginTop: "-9px"}}>Edit</a>
                         </div>
 
                         {animeObject.series.map(item => (
@@ -79,17 +80,20 @@ const AnimeContentComponent = ({animeObject}) => {
                         
                     </div>
                     <div className="col-md-auto text-end">
-                        <button type="button" className="btn btn-outline-primary" onClick={() => openModal(animeObject)}>Edit</button>
+                        <button type="button" className={`btn btn-${animeObject.getWatchStatusColor()} btn-sm`} onClick={() => {
+                            animeListManager.updateAnimeWatchStatus(animeObject.id)
+                            setTick(tick + 1)
+                        }}>{animeObject.getWatchStatusText()}</button>
                     </div>  
                 </div>
                 <div className="mt-2 mb-3">
                     <h5>Progress</h5>
-                    <div className="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups">
+                    <div className="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups" key={`progress-${animeObject.id}-${tick}`}>
                         {Object.values(animeObject.ep).map(item => (
                             <div className="btn-group mb-3 me-2" role="group" aria-label="First group" key={`progress-${animeObject.id}-${item.name}`}>
                                 <button 
                                     type="button" 
-                                    className={`btn + ${animeListManager.getProgressButtonStyle(item.status, item.baseStatus)}`} 
+                                    className={`btn + ${animeListManager.getProgressButtonStyle(item.status, item.baseStatus)} btn-sm`} 
                                     data-bs-toggle="tooltip" 
                                     data-bs-placement="bottom" 
                                     data-bs-title="Aired On: ${getFormattedDateUI(animeObject.ep[i].airDate, 1)}"
@@ -99,6 +103,14 @@ const AnimeContentComponent = ({animeObject}) => {
                                 }>{item.name}</button>
                             </div>
                         ))}
+                        {!animeObject.completed && animeObject.hasFinishedAir() &&
+                        <div className="btn-group mb-3 me-2" role="group" aria-label="First group" key={`progress-${animeObject.id}-complete-all`}>
+                            <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => {
+                                    animeListManager.bulkUpdateAnimeEPStatus(animeObject.id)
+                                    setTick(tick + 1)
+                                }}>Complete All</button>
+                        </div>
+                        }
                     </div>
                         
                 </div>

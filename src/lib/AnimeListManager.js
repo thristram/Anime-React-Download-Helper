@@ -93,7 +93,30 @@ class AnimeListManager {
       }
       return false;
     }
+
+    updateAnimeWatchStatus(animeId){
+      let anime = this.getAnime(animeId);
+      if(anime){
+        anime.updateWatchStatus();
+        this.saveToStorage();
+      }
+    }
   
+    getAnimeWatchStatusText(animeId){
+      let anime = this.getAnime(animeId);
+      if(anime){
+        return anime.getWatchStatusText();
+      }
+      return null;
+    }
+    getAnimeWatchStatusColor(animeId){ 
+      let anime = this.getAnime(animeId);
+      if(anime){
+        return anime.getWatchStatusColor();
+      }
+      return null;
+    }
+
     getAnime(id) {
       return this.animeData[id.toString()] || null;
     }
@@ -115,6 +138,19 @@ class AnimeListManager {
           status = 1;
         }
         anime.updateEpStatus(episode, status);
+        this.saveToStorage();
+      }
+    }
+
+    bulkUpdateAnimeEPStatus(animeId){
+      let anime = this.getAnime(animeId);
+      if(anime && anime.ep){
+        for(let i in anime.ep){
+          if(anime.ep[i].status !== 1 && anime.ep[i].status !== 4){
+            console.log("bulkUpdateAnimeEPStatus: " + anime.ep[i].id)
+            anime.updateEpStatus(anime.ep[i].id, 1);
+          }
+        }
         this.saveToStorage();
       }
     }

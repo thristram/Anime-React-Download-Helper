@@ -15,6 +15,7 @@ class AnimeData {
         this.completed = false;
         this.keyward = ""
         this.bgmId = ""
+        this.watchStatus = anime.watchStatus || 0; // 0: Not watched, 1: Completed, 2: Watching Every Week, 3: Watching but wait until the end, -1: Withdrawn
         this.processAnimeEpData(anime.ep)
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
@@ -31,6 +32,7 @@ class AnimeData {
         this.subtitle = saveData.subtitle || ''
         this.downloadUrl = saveData.downloadUrl || ''
         this.epsOffset = parseInt(saveData.epsOffset) || 0
+        this.watchStatus = saveData.ws || 0;
         this.processAnimeEpData(saveData.ep)
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
@@ -54,6 +56,76 @@ class AnimeData {
         this.processAnimeExternalDbData();
     }
 
+    updateWatchStatus(){
+        if(this.completed){
+            switch(this.watchStatus){
+                case 0:
+                    this.watchStatus = 1;
+                    break;
+                case 1:
+                    this.watchStatus = -1;
+                    break;
+                case -1:
+                    this.watchStatus = 0;
+                    break;
+                default:
+                    this.watchStatus = 0;
+                    break;
+            }
+        } else {
+            switch(this.watchStatus){
+                case 0:
+                    this.watchStatus = 2;
+                    break;
+                case 1:
+                    this.watchStatus = -1;
+                    break;    
+                case 2:
+                    this.watchStatus = 3;
+                    break;
+                case 3:
+                    this.watchStatus = -1;
+                    break;    
+                case -1:
+                    this.watchStatus = 0;
+                    break;
+            }
+        }
+        this.lastUpdate = new Date()
+    }
+
+    getWatchStatusText(){
+        switch(this.watchStatus){
+            case 0:
+                return "Not Watched";
+            case 1:
+                return "Watched";
+            case 2:
+                return "Following";
+            case 3:
+                return "Waiting";
+            case -1:
+                return "Withdrawn";
+            default:
+                return "Not watched";
+        }
+    }
+    getWatchStatusColor(){
+        switch(this.watchStatus){
+            case 0:
+                return "outline-secondary";
+            case 1:
+                return "success";
+            case 2:
+                return "primary";
+            case 3:
+                return "outline-primary";
+            case -1:
+                return "secondary";
+            default:
+                return "primary";
+        }
+    }
     processAnimeEpData(epData = {}){
         // Process episodes
         this.ep = {}
@@ -175,6 +247,12 @@ class AnimeData {
         }
         return false;
     }
+
+    hasFinishedAir(){
+        const endAirDate = new Date(this.startDate).setDate(this.startDate.getDate() + 7 * (this.totalEps + 1));
+        const currentDate = new Date();
+        return currentDate > endAirDate;
+    }
       
     
     exportSaveData() {
@@ -187,6 +265,7 @@ class AnimeData {
             subtitle: this.subtitle,
             downloadUrl: this.downloadUrl,
             epsOffset: this.epsOffset,
+            ws: this.watchStatus,
             ep: {},
             
         }
@@ -199,6 +278,7 @@ class AnimeData {
 
         return saveData
     }
+
 
     // Utility method to extract filename from URL
     getFilenameFromUrl(url) {
@@ -241,7 +321,6 @@ class AnimeData {
         }
         return '';
     }
-
 }
 
 export default AnimeData;
