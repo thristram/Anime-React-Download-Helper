@@ -57,14 +57,17 @@ class AnimeData {
     }
 
     updateWatchStatus(){
-        if(this.completed){
+        if(this.hasFinishedAir()){
             switch(this.watchStatus){
                 case 0:
                     this.watchStatus = 1;
                     break;
                 case 1:
-                    this.watchStatus = -1;
+                    this.watchStatus = 3;
                     break;
+                case 3:
+                    this.watchStatus = -1;
+                    break;    
                 case -1:
                     this.watchStatus = 0;
                     break;
@@ -103,7 +106,11 @@ class AnimeData {
             case 2:
                 return "Following";
             case 3:
-                return "Waiting";
+                if(this.hasFinishedAir()){
+                    return "Watching";
+                } else {
+                    return "Waiting";
+                }
             case -1:
                 return "Withdrawn";
             default:
@@ -119,7 +126,11 @@ class AnimeData {
             case 2:
                 return "primary";
             case 3:
-                return "outline-primary";
+                if(this.hasFinishedAir()){
+                    return "primary";
+                } else {
+                    return "outline-primary";
+                }
             case -1:
                 return "secondary";
             default:
