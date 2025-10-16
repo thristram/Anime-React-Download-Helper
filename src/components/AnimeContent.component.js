@@ -68,7 +68,7 @@ const AnimeContentComponent = ({animeObject}) => {
                         {animeObject.series.map(item => (
                         <small className={
                             ["d-inline-flex mb-3 me-2 px-2 py-1 fw-semibold border rounded-2",
-                            `text-${animeListManager.getSeriesColor(item.month)}-emphasis bg-${animeListManager.getSeriesColor(item.month)}-subtle border-${animeListManager.getSeriesColor(item.month)}-subtle`
+                            `text-${animeListManager.seriesManager.getSeriesColorByMonth(item.month)}-emphasis bg-${animeListManager.seriesManager.getSeriesColorByMonth(item.month)}-subtle border-${animeListManager.seriesManager.getSeriesColorByMonth(item.month)}-subtle`
                             ].join(' ')
                         } key={'series-' + animeObject.id + '-' + item.year + '-' + item.month}>
                             {`${item.year}年${item.month}月新番`}

@@ -76,22 +76,8 @@ const TrackAnimeProgressComponent = () => {
     }, [selectedSeries])
 
     const selectedSeriesHandler = (year, month) => {
-        let seriesName = `${year}-${month}`;
-        let index = selectedSeries.indexOf(seriesName);
-        if(index < 0){
-            setSelectedSeries(prev => {
-                let updated = [...prev, seriesName]
-                animeListManager.setSelectedSeries(updated)
-                return updated
-            });
-        } else {
-            setSelectedSeries(prev => {
-                let updated = [...prev]
-                updated.splice(index, 1)
-                animeListManager.setSelectedSeries(updated)
-                return updated
-            });
-        }
+        const updated = animeListManager.seriesManager.selectSeriesByYearMonth(year, month);
+        setSelectedSeries(updated);
     }
 
     const handleAccordionToggle = (section) => {
@@ -107,27 +93,7 @@ const TrackAnimeProgressComponent = () => {
             return newState;
         });
     }
-    const getSeriesButtonClass = (year, month) => {
-        if(selectedSeries.length === 0){
-            return `btn-outline-${getSeriesColor(month)}`;
-        }
-        let seriesName = `${year}-${month}`;
-        let index = selectedSeries.indexOf(seriesName);
-        if(index < 0){
-            return `btn-outline-${getSeriesColor(month)}`;
-        } else {
-            return `btn-${getSeriesColor(month)}`;
-        }
-    }
-    const getSeriesColor = (month) => {
-        switch (parseInt(month.toString())) {
-            case 1: return "primary";
-            case 4: return "warning";
-            case 7: return "danger";
-            case 10: return "success";
-            default: return "secondary";
-        }
-    }
+
     const openModal = () => {
         const modal = new window.bootstrap.Modal(
           document.getElementById("newAnimeModal")
@@ -149,14 +115,14 @@ const TrackAnimeProgressComponent = () => {
                 </div>
                 <div className="row mb-2" id="series-filter">
                     <div className="col-md-8">
-                    {animeListManager.getSeriesYearlist().map(year => (
+                    {animeListManager.seriesManager.getSeriesYearlist().map(year => (
                         <div className="row mb-3" key={`anime-filter-${year}-${refreshTick}`} suppressHydrationWarning>
                             <div className="col-md-1 pt-1">
                                 <h5>{year}</h5>
                             </div>
                             <div className="col-md-11">
                             
-                                {animeListManager.getSeriesMonthFromYear(year).map(month => (
+                                {animeListManager.seriesManager.getSeriesMonthFromYear(year).map(month => (
                                     <div
                                         key={`series-selector-${year}-${month}`}
                                         className="btn-group me-2 series-selector-button-group"
@@ -168,7 +134,7 @@ const TrackAnimeProgressComponent = () => {
                                     >
                                         <button
                                             type="button"
-                                            className={`btn ${getSeriesButtonClass(year, month)} btn-sm`}
+                                            className={`btn ${animeListManager.seriesManager.getSeriesButtonClass(year, month)} btn-sm`}
                                             onClick={() => selectedSeriesHandler(year, month)}
                                         >
                                             {year}年{month}月新番

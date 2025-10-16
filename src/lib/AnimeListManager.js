@@ -1,5 +1,5 @@
 import AnimeData from './AnimeData';
-
+import AnimeSeriesManager from './AnimeSeriesManager';
 /**
  * Global Anime Data Manager
  * Handles storage, processing, and management of anime data
@@ -9,8 +9,8 @@ class AnimeListManager {
       this.animeRawData = {}
       this.animeData = {};
       this.animeList = [];
-      this.seriesFilter = {};
       this.selectedSeries = [];
+      this.seriesManager = new AnimeSeriesManager();
       this.listeners = [];
       this.storageKey = 'animeList';
       this.loadFromStorage();
@@ -237,37 +237,10 @@ class AnimeListManager {
     processAnimeProgress() {
       this.animeList = Object.keys(this.animeData)
       this.animeList.sort((a, b) => new Date(this.animeData[b].lastUpdate).getTime() - new Date(this.animeData[a].lastUpdate).getTime());
-      this.setSeriesFilter()
+      this.seriesManager.initSeriesListFromAnimeList(this.animeData)
       
     }
-    
-    setSeriesFilter() {
-      this.seriesFilter = {}
-      for(let i in this.animeData){
-        for(let j in this.animeData[i].series){
-          const series = this.animeData[i].series[j];
-          if (series.month && series.year) {
-            if (!this.seriesFilter[series.year.toString()]) {
-              this.seriesFilter[series.year.toString()] = {};
-            }
-            this.seriesFilter[series.year][series.month] = { 
-              year: series.year, 
-              month: series.month 
-            };
-          }
-        }
-      }
-      
-    }
-    getSeriesYearlist(){
-      let list = Object.keys(this.seriesFilter).sort((a, b) => parseInt(b) - parseInt(a));
-      return list
-    }
-    getSeriesMonthFromYear(year){
-      let list = Object.keys(this.seriesFilter[year.toString()]).sort((a, b) => parseInt(b) - parseInt(a));
-      return list
-    }
-    
+
     // Utility Methods
     getFormattedDateUI(rawDate, offset = 0) {
       const date = new Date(rawDate ? rawDate : new Date());
@@ -280,15 +253,7 @@ class AnimeListManager {
       const datePlus = new Date(date).setDate(new Date(date).getDate() + 1);
       return new Date(datePlus).toLocaleDateString("en-US", { weekday: "long" });
     }
-    getSeriesColor(month) {
-      switch (parseInt(month.toString())) {
-          case 1: return "primary";
-          case 4: return "warning";
-          case 7: return "danger";
-          case 10: return "success";
-          default: return "secondary";
-      }
-    }
+
   getProgressButtonStyle(status, baseStatus) {
         
     if(status === 0){
@@ -302,20 +267,7 @@ class AnimeListManager {
       default: return "btn-outline-secondary";
     }
 }
-  
-    // Series Filter Management
-    setSelectedSeries(series) {
-      this.selectedSeries = series;
-      this.notifyListeners();
-    }
-  
-    getSelectedSeries() {
-      return [...this.selectedSeries];
-    }
-  
-    getSeriesFilter() {
-      return { ...this.seriesFilter };
-    }
+
   
     // Event Listeners
     addListener(callback) {
