@@ -9,7 +9,6 @@ class AnimeListManager {
       this.animeRawData = {}
       this.animeData = {};
       this.animeList = [];
-      this.selectedSeries = [];
       this.seriesManager = new AnimeSeriesManager();
       this.listeners = [];
       this.storageKey = 'animeList';
