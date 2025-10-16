@@ -9,6 +9,9 @@ import EditAnimeModalComponent from '@/components/EditAnimeModal.component';
 const TrackAnimeProgressComponent = () => {
     const [completedCount, setCompletedCount] = useState(0);
     const [ongoingCount, setOngoingCount] = useState(0);
+    const [watchingCount, setWatchingCount] = useState(0);
+    const [followingCount, setFollowingCount] = useState(0);
+    const [watchedCount, setWatchedCount] = useState(0);
     const [selectedSeries, setSelectedSeries] = useState([]);
     const [accordionState, setAccordionState] = useState({
         ongoing: true,
@@ -64,14 +67,12 @@ const TrackAnimeProgressComponent = () => {
     }, [refreshTick]);
 
     useEffect(() => {
-        setOngoingCount(animeListManager.animeList.filter(animeId => {
-            let anime = animeListManager.getAnime(animeId);
-            return !anime.completed && (anime.hasSeriesFilterItem(selectedSeries) || selectedSeries.length === 0)
-        }).length)
-        setCompletedCount(animeListManager.animeList.filter(animeId => {
-            let anime = animeListManager.getAnime(animeId);
-            return anime.completed && (anime.hasSeriesFilterItem(selectedSeries) || selectedSeries.length === 0)
-        }).length)
+        // let list = 
+        setOngoingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false}).length)
+        setCompletedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, completed: true}).length)
+        setWatchingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [2,3]}).length)
+        setFollowingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [2]}).length)
+        setWatchedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [1]}).length)
     }, [selectedSeries])
 
     const selectedSeriesHandler = (year, month) => {
@@ -147,6 +148,7 @@ const TrackAnimeProgressComponent = () => {
                     </div>
                 </div>
                 <div className="row mb-2" id="series-filter">
+                    <div className="col-md-8">
                     {animeListManager.getSeriesYearlist().map(year => (
                         <div className="row mb-3" key={`anime-filter-${year}-${refreshTick}`} suppressHydrationWarning>
                             <div className="col-md-1 pt-1">
@@ -177,6 +179,13 @@ const TrackAnimeProgressComponent = () => {
                             </div>
                         </div>
                     ))}
+                    </div>
+                    <div className="col-md-4">
+                        <h5>Following: {followingCount}</h5>
+                        <h5>Watching: {watchingCount}</h5>
+                        <h5>Watched: {watchedCount}</h5>
+                        <h5>Progress: {watchedCount}/{completedCount + ongoingCount}</h5>
+                    </div>
                     
                 </div>
             </div>
@@ -210,12 +219,10 @@ const TrackAnimeProgressComponent = () => {
                     >
                         <div className="accordion-body text-center">
                             <div className="container" id="new-anime-content"> 
-                                {animeListManager.animeList.map(animeId => {
-                                    let item = animeListManager.getAnime(animeId);
-                                    if(!item.completed && (item.hasSeriesFilterItem(selectedSeries) || selectedSeries.length === 0)){
-                                        return <AnimeContentComponent animeObject={item} key={item.id + "-" + refreshTick}/>
-                                    }
+                                {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false}).map(anime => {
+                                    return <AnimeContentComponent animeObject={anime} key={anime.id + "-" + refreshTick}/>
                                 })}
+                                
                             </div>
                         </div>
                     </div>
@@ -239,12 +246,10 @@ const TrackAnimeProgressComponent = () => {
                     >
                         <div className="accordion-body text-center">
                             <div className="container" id="finished-anime-content">
-                                {animeListManager.animeList.map(animeId => {
-                                    let item = animeListManager.getAnime(animeId);
-                                    if(item.completed && (item.hasSeriesFilterItem(selectedSeries) || selectedSeries.length === 0)){
-                                        return <AnimeContentComponent animeObject={item} key={item.id + "-" + refreshTick}/>
-                                    }
+                                {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: true}).map(anime => {
+                                    return <AnimeContentComponent animeObject={anime} key={anime.id + "-" + refreshTick}/>
                                 })}
+                            
                             </div>
                         </div>
                     </div>

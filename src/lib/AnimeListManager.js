@@ -101,7 +101,16 @@ class AnimeListManager {
         this.saveToStorage();
       }
     }
-  
+    getWatchStatusCountByFilter(filter){
+      let count = 0;
+      for(let i in this.animeData){
+        let anime = this.getAnime(i);
+        // if(anime.hasSeriesFilterItem(filter)){
+        //   count++;
+        // }
+      }
+      return count;
+    }
     getAnimeWatchStatusText(animeId){
       let anime = this.getAnime(animeId);
       if(anime){
@@ -122,9 +131,77 @@ class AnimeListManager {
     }
   
     getAllAnime() {
-      return { ...this.animeData };
+      let list = [];
+      for(let i in this.animeList){
+        list.push(this.animeData[this.animeList[i]]);
+      }
+      return list;
     }
-  
+    
+    getFilteredAnimeList(filter){
+      // filter = {series, completed, watchStatus, like}
+
+      let list = this.getAllAnime()
+      if(filter.series && Array.isArray(filter.series) && filter.series.length > 0){
+        list = this.getFilteredAnimeListBySeries(list, filter.series);
+      }
+      if(typeof filter.completed === 'boolean'){
+        list = this.getFilteredAnimeListByDownloaded(list, filter.completed);
+      }
+      if(filter.watchStatus && Array.isArray(filter.watchStatus) && filter.watchStatus.length > 0){
+        list = this.getFilteredAnimeListByWatchStatus(list, filter.watchStatus);
+      }
+      if(typeof filter.liked === 'boolean'){
+        list = this.getFilteredAnimeListByLike(list, filter.liked);
+      }
+      return list;
+    }
+
+    getFilteredAnimeListBySeries(inputList, series){
+      let list = [];
+      for(let i in inputList){
+        let anime = inputList[i];
+        if(anime.hasSeriesFilterItem(series)){
+          list.push(anime);
+        }
+      }
+      return list;
+    }
+
+    getFilteredAnimeListByDownloaded(inputList, completed){
+      let list = [];
+      for(let i in inputList){
+        let anime = inputList[i];;
+        if(anime.completed === completed){
+          list.push(anime);
+        }
+      }
+      return list;
+    }
+    getFilteredAnimeListByLike(inputList, liked){
+      let list = [];
+      for(let i in inputList){
+        let anime = inputList[i];;
+        if(anime.liked === liked){
+          list.push(anime);
+        }
+      }
+      return list;
+    }
+
+    getFilteredAnimeListByWatchStatus(inputList, watchStatus){
+      let list = [];
+      console.log(watchStatus)
+      for(let i in inputList){
+        let anime = inputList[i];
+        for(let statusItem of watchStatus){
+          if(typeof statusItem === 'number' && anime.watchStatus === statusItem){
+            list.push(anime);
+          }
+        }
+      }
+      return list;
+    }
     // Episode Management
     updateAnimeEpStatus(id, episode) {
       let anime = this.getAnime(id);
