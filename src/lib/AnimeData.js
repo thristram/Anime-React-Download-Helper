@@ -16,6 +16,7 @@ class AnimeData {
         this.keyward = ""
         this.bgmId = ""
         this.watchStatus = anime.watchStatus || 0; // 0: Not watched, 1: Completed, 2: Watching Every Week, 3: Watching but wait until the end, -1: Withdrawn
+        this.interested = anime.interested || false;
         this.processAnimeEpData(anime.ep)
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
@@ -33,6 +34,7 @@ class AnimeData {
         this.downloadUrl = saveData.downloadUrl || ''
         this.epsOffset = parseInt(saveData.epsOffset) || 0
         this.watchStatus = saveData.ws || 0;
+        this.interested = saveData.interst|| false;
         this.processAnimeEpData(saveData.ep)
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
@@ -247,6 +249,10 @@ class AnimeData {
         this.ep[episode].status = status;
         this.lastUpdate = new Date()
     }
+    updateInterestStatus(){
+        this.interested = !this.interested;
+        this.lastUpdate = new Date()
+    }
     hasSeriesFilterItem(filterArray = []){
         let seriesString = this.series.map(item => `${item.year}-${item.month}`);
         for(let i in filterArray){
@@ -277,6 +283,7 @@ class AnimeData {
             downloadUrl: this.downloadUrl,
             epsOffset: this.epsOffset,
             ws: this.watchStatus,
+            interst: this.interested,
             ep: {},
             
         }

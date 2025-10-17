@@ -100,6 +100,14 @@ class AnimeListManager {
         this.saveToStorage();
       }
     }
+
+    updateAnimeInterestStatus(animeId){
+      let anime = this.getAnime(animeId);
+      if(anime){
+        anime.updateInterestStatus();
+        this.saveToStorage();
+      }
+    }
     getWatchStatusCountByFilter(filter){
       let count = 0;
       for(let i in this.animeData){
@@ -138,7 +146,7 @@ class AnimeListManager {
     }
     
     getFilteredAnimeList(filter){
-      // filter = {series, completed, watchStatus, like}
+      // filter = {series, completed, watchStatus, interested}
 
       let list = this.getAllAnime()
       if(filter.series && Array.isArray(filter.series) && filter.series.length > 0){
@@ -150,8 +158,8 @@ class AnimeListManager {
       if(filter.watchStatus && Array.isArray(filter.watchStatus) && filter.watchStatus.length > 0){
         list = this.getFilteredAnimeListByWatchStatus(list, filter.watchStatus);
       }
-      if(typeof filter.liked === 'boolean'){
-        list = this.getFilteredAnimeListByLike(list, filter.liked);
+      if(typeof filter.interested === 'boolean'){
+        list = this.getFilteredAnimeListByInterest(list, filter.interested);
       }
       return list;
     }
@@ -177,11 +185,11 @@ class AnimeListManager {
       }
       return list;
     }
-    getFilteredAnimeListByLike(inputList, liked){
+    getFilteredAnimeListByInterest(inputList, interested){
       let list = [];
       for(let i in inputList){
         let anime = inputList[i];;
-        if(anime.liked === liked){
+        if(anime.interested === interested){
           list.push(anime);
         }
       }

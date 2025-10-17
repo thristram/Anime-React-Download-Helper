@@ -80,10 +80,25 @@ const AnimeContentComponent = ({animeObject}) => {
                         
                     </div>
                     <div className="col-md-auto text-end">
-                        <button type="button" className={`btn btn-${animeObject.getWatchStatusColor()} btn-sm`} onClick={() => {
+
+
+                        {animeObject.interested ? 
+                        <button type="button" className="btn btn-danger btn-sm" onClick={() => {
+                            animeListManager.updateAnimeInterestStatus(animeObject.id)
+                            setTick(tick + 1)
+                        }}><i className="bi bi-heart-fill"></i></button>
+                        : 
+                        <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => {
+                            animeListManager.updateAnimeInterestStatus(animeObject.id)
+                            setTick(tick + 1)
+                        }}><i className="bi bi-heart"></i></button>
+                        }
+
+                        <button type="button" className={`btn btn-${animeObject.getWatchStatusColor()} btn-sm ms-2`} onClick={() => {
                             animeListManager.updateAnimeWatchStatus(animeObject.id)
                             setTick(tick + 1)
                         }}>{animeObject.getWatchStatusText()}</button>
+
                     </div>  
                 </div>
                 <div className="mt-2 mb-3">

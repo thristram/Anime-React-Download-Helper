@@ -77,6 +77,36 @@ class AnimeSeriesManager {
         return this.selectedSeries.indexOf(seriesName);
     }
 
+    isCurrentSeasonSelected(){
+        let currentYear = new Date().getFullYear();
+        let currentMonth = new Date().getMonth();
+        let month = 0;
+        switch(currentMonth){
+            case 0:
+            case 1:
+            case 2:
+                month = 1;
+                break;
+            case 3:
+            case 4:
+            case 5:
+                month = 4;
+                break;
+            case 6:
+            case 7:
+            case 8:
+                month = 7;
+                break;
+            case 9:
+            case 10:
+            case 11:
+                month = 10;
+                break;
+        }
+        console.log(currentYear, month)
+        return !!(this.selectedSeries.length === 1 && (this.isSeriesSelected(currentYear, month) > -1));
+    }
+
     
 }
 

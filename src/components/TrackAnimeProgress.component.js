@@ -12,6 +12,7 @@ const TrackAnimeProgressComponent = () => {
     const [watchingCount, setWatchingCount] = useState(0);
     const [followingCount, setFollowingCount] = useState(0);
     const [watchedCount, setWatchedCount] = useState(0);
+    const [interestedCount, setInterestedCount] = useState(0);
     const [selectedSeries, setSelectedSeries] = useState([]);
     const [accordionState, setAccordionState] = useState({
         ongoing: true,
@@ -67,12 +68,12 @@ const TrackAnimeProgressComponent = () => {
     }, [refreshTick]);
 
     useEffect(() => {
-        // let list = 
         setOngoingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false}).length)
         setCompletedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, completed: true}).length)
         setWatchingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [2,3]}).length)
         setFollowingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [2]}).length)
         setWatchedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [1]}).length)
+        setInterestedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [0]}).length)
     }, [selectedSeries])
 
     const selectedSeriesHandler = (year, month) => {
@@ -146,14 +147,21 @@ const TrackAnimeProgressComponent = () => {
                         </div>
                     ))}
                     </div>
-                    <div className="col-md-4">
+                    {animeListManager.seriesManager.isCurrentSeasonSelected() ? 
+                    <div className="col-md-4">                     
                         <h5>Following: {followingCount}</h5>
-                        <h5>Watching: {watchingCount}</h5>
-                        <h5>Watched: {watchedCount}</h5>
+                        {/* <h5>Waiting: {waitingCount}</h5> */}
                         <h5>Progress: {watchedCount}/{completedCount + ongoingCount}</h5>
                     </div>
-                    
+                    :
+                    <div className="col-md-4">                     
+                        <h5>Watching: {watchingCount}</h5>
+                        <h5>Total Completed: {completedCount}</h5>
+                        <h5>Total: {completedCount + ongoingCount}</h5>
+                    </div>
+                    }
                 </div>
+            
             </div>
             {/* Test Accordion */}
             <div className="mb-3">
