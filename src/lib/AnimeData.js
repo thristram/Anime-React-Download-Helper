@@ -284,6 +284,7 @@ class AnimeData {
             epsOffset: this.epsOffset,
             ws: this.watchStatus,
             interst: this.interested,
+            bgmId: this.bgmId,
             ep: {},
             
         }

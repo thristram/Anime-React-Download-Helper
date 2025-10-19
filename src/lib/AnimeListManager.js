@@ -273,7 +273,7 @@ class AnimeListManager {
       case 4: return "btn-warning";
       default: return "btn-outline-secondary";
     }
-}
+  }
 
   
     // Event Listeners
@@ -310,44 +310,6 @@ class AnimeListManager {
       }
     }
   
-    // Statistics
-    getStatistics() {
-      const animeList = Object.values(this.animeData);
-      const totalAnime = animeList.length;
-      let totalEpisodes = 0;
-      let completedEpisodes = 0;
-      let ongoingAnime = 0;
-      let completedAnime = 0;
-  
-      animeList.forEach(anime => {
-        totalEpisodes += anime.totalEps;
-        let completedEps = 0;
-        
-        if (anime.ep) {
-          Object.values(anime.ep).forEach(ep => {
-            if (ep.status === 1) {
-              completedEpisodes++;
-              completedEps++;
-            }
-          });
-        }
-        
-        if (completedEps === anime.totalEps) {
-          completedAnime++;
-        } else {
-          ongoingAnime++;
-        }
-      });
-  
-      return {
-        totalAnime,
-        totalEpisodes,
-        completedEpisodes,
-        ongoingAnime,
-        completedAnime,
-        completionRate: totalEpisodes > 0 ? (completedEpisodes / totalEpisodes * 100).toFixed(1) : 0
-      };
-    }
   }
   
   // Create and export singleton instance
