@@ -26,6 +26,7 @@ class AnimeData {
         this.savedData = saveData
         this.id = saveData.id
         this.name = saveData.name
+        this.bgmId = saveData.bgmId || ''
         this.startDate = new Date(saveData.startDate) || new Date()
         this.totalEps = parseInt(saveData.totalEps) || 0
         this.imgUrl = saveData.imgUrl || ''
