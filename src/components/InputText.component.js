@@ -7,7 +7,6 @@ import { AppContext } from '@/AppContext';
 import downloadCommendsManager from '@/lib/DownloadCommendsManager';
 
 const InputTextComponent = ({animeObject}) => {
-    const [tick, setTick] = useState(0);
     const {outputText, currentTab, updateOutputText, getPreviousTab } = useContext(AppContext);
     const [inputValue, setInputValue] = useState('http://dav.mypikpak.com//1%E6%96%B0%E7%95%AA%20Box%202025%20fall/incoming');
     const [selectedPathIndex, setSelectedPathIndex] = useState(0);
@@ -76,7 +75,7 @@ const InputTextComponent = ({animeObject}) => {
     const getAnimeFromBgmapi = async (prompt) => {
         const response = await fetch(`https://api.bgm.tv/search/subject/${encodeURIComponent(prompt)}?type=2`);
         const data = await response.json();
-        console.log(data);
+
         return data;
     }
 

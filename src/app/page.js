@@ -11,8 +11,16 @@ import InputTextComponent from '@/components/InputText.component';
 export default function Home() {
   const [requestMethod, setRequestMethod] = useState(1);
   const { updateCurrentTab, updateOutputText, currentTab } = useContext(AppContext);
+  const [refreshTick, setRefreshTick] = useState(0);
 
-
+  useEffect(() => {
+    async function initFromRemoteData() { 
+      await animeListManager.initFromRemoteData();
+      setRefreshTick(refreshTick + 1);
+    }
+    initFromRemoteData();
+    
+  }, [updateCurrentTab]);
 
   
   useEffect(() => {
@@ -61,8 +69,8 @@ export default function Home() {
           </form>
         </div>
         {(requestMethod === 1 || requestMethod === 2 || requestMethod === 4) && <InputTextComponent />}
-        {requestMethod === 3 && <TrackAnimeProgressComponent />}
-        {(requestMethod === 1 || requestMethod === 2 || requestMethod === 3 || requestMethod === 4) && <OutputTextComponent />}
+        {requestMethod === 3 && <TrackAnimeProgressComponent key={refreshTick}/>}
+        {(requestMethod === 1 || requestMethod === 2 || requestMethod === 4) && <OutputTextComponent />}
         <ToastContainer />
       </div>
 

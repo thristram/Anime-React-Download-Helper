@@ -1,19 +1,17 @@
 'use client';
 
 import React, { useState, useContext, useEffect } from 'react';
+import { Modal, Button, Form } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import animeListManager from '@/lib/AnimeListManager';
 import { AppContext } from '@/AppContext';
 
-const EditAnimeModalComponent = () => {
-    const { animeIdForEdit, refreshAnimeList, updateOutputText, updateIdForEdit } = useContext(AppContext);
+const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
+    const { refreshAnimeList, updateOutputText } = useContext(AppContext);
     
     // Form state
     const [formData, setFormData] = useState({
         name: '',
-        startDate: '',
-        totalEps: 0,
-        epsOffset: 0,
         subtitle: '',
         imgUrl: '',
         downloadUrl: ''
@@ -21,8 +19,8 @@ const EditAnimeModalComponent = () => {
 
     // Load existing data when editing
     useEffect(() => {
-        if (animeIdForEdit) {
-            const anime = animeListManager.getAnime(animeIdForEdit);
+        if (animeId) {
+            const anime = animeListManager.getAnime(animeId);
             if (anime) {
                 updateForm(anime);
             }
@@ -30,11 +28,12 @@ const EditAnimeModalComponent = () => {
             // Reset form for new anime
             updateForm()
         }
-    }, [animeIdForEdit]);
+    }, [animeId]);
 
     // Handle input changes
     const handleInputChange = (e) => {
         const { name, value } = e.target;
+        console.log("handleInputChange: " + name + " " + value);
         setFormData(prev => ({
             ...prev,
             [name]: value
@@ -42,183 +41,124 @@ const EditAnimeModalComponent = () => {
     };
 
     // Handle form submission
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         
         const animeData = {
-            name: formData.name,
-            startDate: new Date(formData.startDate),
-            totalEps: parseInt(formData.totalEps),
-            epsOffset: parseInt(formData.epsOffset),
             subtitle: formData.subtitle,
             imgUrl: formData.imgUrl,
             downloadUrl: formData.downloadUrl
         };
 
-        if (animeIdForEdit) {
+        if (animeId) {
             // Update existing anime
-            animeListManager.updateAnime(animeIdForEdit, animeData);
+            let result = await animeListManager.updateAnimeFromFormData(animeId, animeData);
+            if(result.success){
+                toast.success('Successfully updated anime');
+            } else {
+                toast.error(result.message);
+            }
         } else {
             // Add new anime
-            animeListManager.addAnime(animeData);
+            let result = await animeListManager.addAnimeFromFormData(animeData);
+            if(result.success){
+                toast.success('Successfully added anime');
+            } else {
+                toast.error(result.message);
+            }
         }
         refreshAnimeList();
-        updateOutputText(animeListManager.exportSaveData())
         // Close modal
-        hideModal();
-        toast.success(`Successfully ${animeIdForEdit ? 'updated' : 'added'} anime`);
+        onHide();
     };
 
     const updateForm = (anime) => {
         setFormData({
             name: anime ? (anime.name || '') : '',
-            startDate: anime ? (anime.startDate ? new Date(anime.startDate).toISOString().split('T')[0] : '') : '',
-            totalEps: anime ? (anime.totalEps || 0) : 0,
-            epsOffset: anime ? (anime.epsOffset || 0) : 0,
             subtitle: anime ? (anime.subtitle || '') : '',
             imgUrl: anime ? (anime.imgUrl || '') : '',
             downloadUrl: anime ? (anime.downloadUrl || '') : ''
         });
     }
-    const handleDelete = () => {
-        animeListManager.deleteAnime(animeIdForEdit);
+    const handleDelete = async () => {
+        let result = await animeListManager.deleteAnimeFromCollection(animeId);
+        if(result.success){
+            toast.success('Successfully deleted anime');
+        } else {
+            toast.error(result.message);
+        }
         refreshAnimeList();
-        updateOutputText(animeListManager.exportSaveData())
-        hideModal();
-        toast.success('Successfully deleted anime');
+        onHide();
     };
 
-    const hideModal = () => {
-        const modal = document.getElementById('newAnimeModal');
-        const modalInstance = bootstrap.Modal.getInstance(modal);
-        modalInstance.hide();
-        setTimeout(() => {
-            updateForm()
-        }, 500);
-    };
+    
 
     return (
-        <div>
-            <div className="modal fade" id="newAnimeModal" tabIndex="-1" aria-labelledby="newAnimeModal" aria-hidden="true">
-                <div className="modal-dialog">
-                    <div className="modal-content">
-                    <div className="modal-header">
-                        <h1 className="modal-title fs-5" id="exampleModalLabel">{animeIdForEdit ? "Edit Anime" : "New Anime"}</h1>
-                        <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div className="modal-body">
-                        <form className="row g-3" onSubmit={handleSubmit}>
-                        <div className="mb-3">
-                            <label htmlFor="new-anime-name" className="col-form-label">Name:</label>
-                            <input 
-                                type="text" 
-                                className="form-control" 
-                                id="new-anime-name" 
-                                name="name"
-                                value={formData.name}
-                                onChange={handleInputChange}
-                                required
-                            />
-                        </div>
-                        <div className="row mb-0">
-                            <div className="col-md-4">
-                            <label htmlFor="new-anime-date" className="col-form-label">Air Date:</label>
-                            <input 
-                                type="date" 
-                                className="form-control" 
-                                id="new-anime-date" 
-                                name="startDate"
-                                value={formData.startDate}
-                                onChange={handleInputChange}
-                                required
-                            />
-                            </div>
-                            <div className="col-md-4">
-                            <label htmlFor="new-anime-total-episodes" className="col-form-label">Total Episodes:</label>
-                            <input 
-                                type="number" 
-                                className="form-control" 
-                                id="new-anime-total-episodes" 
-                                name="totalEps"
-                                value={formData.totalEps}
-                                onChange={handleInputChange}
-                                min="1"
-                                required
-                            />
-                            </div>
-                            <div className="col-md-4">
-                            <label htmlFor="new-anime-episode-offset" className="col-form-label">Starts From:</label>
-                            <input 
-                                type="number" 
-                                className="form-control" 
-                                id="new-anime-episode-offset" 
-                                name="epsOffset"
-                                value={formData.epsOffset}
-                                onChange={handleInputChange}
-                                min="0"
-                            />
-                            </div>
-                        </div>
-                        <div className="mb-0">
-                            <label htmlFor="new-anime-subtitle" className="col-form-label">Subtitle:</label>
-                            <input 
-                                type="text" 
-                                className="form-control" 
-                                id="new-anime-subtitle" 
-                                name="subtitle"
-                                value={formData.subtitle}
-                                onChange={handleInputChange}
-                            />
-                        </div>
-                        <div className="mb-0">
-                            <label htmlFor="new-anime-cover-url" className="col-form-label">Cover URL:</label>
-                            <input 
-                                type="url" 
-                                className="form-control" 
-                                id="new-anime-cover-url" 
-                                name="imgUrl"
-                                value={formData.imgUrl}
-                                onChange={handleInputChange}
-                            />
-                        </div>
-                        <div className="mb-3">
-                            <label htmlFor="new-anime-download-url" className="col-form-label">Download URL:</label>
-                            <input 
-                                type="url" 
-                                className="form-control" 
-                                id="new-anime-download-url" 
-                                name="downloadUrl"
-                                value={formData.downloadUrl}
-                                onChange={handleInputChange}
-                            />
-                        </div>
-                        
-                        
-                        </form>
-                    </div>
-                    <div className="modal-footer d-flex justify-content-between w-100">
+        
+            <Modal show={show} onHide={onHide} centered>
+                <Modal.Header closeButton>
+                    <Modal.Title>{animeId ? formData.name : "New Anime"}</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                <Form id="newAnimeModal">
+                    <Form.Group className="mb-3" controlId="new-anime-download-url">
+                        <Form.Label>Download URL:</Form.Label>
+                        <Form.Control 
+                        type="url" 
+                        placeholder="Please enter the download URL" 
+                        name="downloadUrl"
+                        value={formData.downloadUrl}
+                        onChange={handleInputChange}
+                        required
+                        />
+                    </Form.Group>
+                    <Form.Group className="mb-3" controlId="new-anime-subtitle">
+                        <Form.Label>Subtitle:</Form.Label>
+                        <Form.Control 
+                        type="text" 
+                        placeholder="Please enter the subtitle" 
+                        name="subtitle"
+                        value={formData.subtitle}
+                        onChange={handleInputChange}
+                        required
+                        />
+                    </Form.Group>
+                    {!animeId && <Form.Group className="mb-3" controlId="new-anime-cover-url">
+                        <Form.Label>Cover URL:</Form.Label>
+                        <Form.Control 
+                        type="url" 
+                        placeholder="Please enter the cover URL" 
+                        name="imgUrl"
+                        value={formData.imgUrl}
+                        onChange={handleInputChange}
+                        required
+                        />
+                    </Form.Group>}
+                </Form>
+                    
+                </Modal.Body>
+                <Modal.Footer className="d-flex justify-content-between w-100">
                         <button 
                             type="button" 
                             className="btn btn-outline-danger" 
-                            style={{display: animeIdForEdit ? "block" : "none"}}
+                            style={{display: animeId ? "block" : "none"}}
                             onClick={handleDelete}
                         >
                             Delete Anime
                         </button>
-                        <button type="button" className="btn btn-secondary ms-auto" data-bs-dismiss="modal">Close</button>
+                        <button type="button" className="btn btn-secondary ms-auto" onClick={onHide}>Close</button>
                         <button 
                             type="submit" 
                             className="btn btn-primary" 
                             form="newAnimeModal"
                             onClick={handleSubmit}
                         >
-                            {animeIdForEdit ? "Update Anime" : "Add Anime"}
+                            {animeId ? "Update Anime" : "Add Anime"}
                         </button>
-                    </div>
-                    </div>
-                </div>
-            </div>
-        </div>    
+                </Modal.Footer>
+            </Modal>
+            
+ 
     );
 };
 

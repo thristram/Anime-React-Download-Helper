@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useContext, useEffect  } from 'react';
+import Accordion from 'react-bootstrap/Accordion';
 import { AppContext } from '@/AppContext';
 import animeListManager from '@/lib/AnimeListManager';
 import AnimeContentComponent from '@/components/AnimeContent.component';
@@ -14,61 +15,53 @@ const TrackAnimeProgressComponent = () => {
     const [watchedCount, setWatchedCount] = useState(0);
     const [waitingCount, setWaitingCount] = useState(0);
     const [interestedCount, setInterestedCount] = useState(0);
-    const [selectedSeries, setSelectedSeries] = useState([]);
-    const [accordionState, setAccordionState] = useState({
-        ongoing: true,
-        downloaded: false
+    const [showModal, setShowModal] = useState(false);
+    const [modalAnimeId, setModalAnimeId] = useState(0);
+    const [selectedSeries, setSelectedSeries] = useState(() => {
+        const initialSeries = animeListManager.seriesManager.getSelectedSeries();
+        return Array.isArray(initialSeries) ? [...initialSeries] : [];
     });
-    const { updateIdForEdit, refreshTick } = useContext(AppContext);
+
+    const [isInitialized, setIsInitialized] = useState(animeListManager.initialized);
+    const { refreshTick } = useContext(AppContext);
 
     useEffect(() => {
-        // Force Bootstrap accordion initialization
-        const initializeAccordion = () => {
-            if (typeof window !== 'undefined' && window.bootstrap) {
-                console.log('Initializing Bootstrap accordion...');
-                
-                // Get all accordion buttons
-                const accordionButtons = document.querySelectorAll('[data-bs-toggle="collapse"]');
-                console.log('Found accordion buttons:', accordionButtons.length);
-                
-                accordionButtons.forEach((button, index) => {
-                    console.log(`Button ${index}:`, button);
-                    
-                    // Remove any existing event listeners
-                    const newButton = button.cloneNode(true);
-                    button.parentNode.replaceChild(newButton, button);
-                    
-                    // Add click event listener
-                    newButton.addEventListener('click', (e) => {
-                        e.preventDefault();
-                        console.log('Accordion button clicked:', e.target);
-                        
-                        const targetId = newButton.getAttribute('data-bs-target');
-                        const targetElement = document.querySelector(targetId);
-                        console.log('Target element:', targetElement);
-                        
-                        if (targetElement) {
-                            const collapse = new window.bootstrap.Collapse(targetElement, {
-                                toggle: true
-                            });
-                            console.log('Collapse instance created');
-                        }
-                    });
-                });
-            } else {
-                console.log('Bootstrap not loaded yet, retrying...');
-                setTimeout(initializeAccordion, 200);
+        let isMounted = true;
+        animeListManager.initFromRemoteData().then(() => {
+            if (!isMounted) {
+                return;
             }
+            setIsInitialized(true);
+            const currentSeries = animeListManager.seriesManager.getSelectedSeries();
+            setSelectedSeries(Array.isArray(currentSeries) ? [...currentSeries] : []);
+        });
+
+        return () => {
+            isMounted = false;
         };
 
-        // Initialize after a short delay to ensure DOM is ready
-        setTimeout(initializeAccordion, 100);
-
         
+    }, []);
 
-    }, [refreshTick]);
 
     useEffect(() => {
+        if (!isInitialized) {
+            return;
+        }
+        const handleDataUpdate = () => {
+            const currentSeries = animeListManager.seriesManager.getSelectedSeries();
+            setSelectedSeries(Array.isArray(currentSeries) ? [...currentSeries] : []);
+        };
+        animeListManager.addListener(handleDataUpdate);
+        return () => {
+            animeListManager.removeListener(handleDataUpdate);
+        };
+    }, [isInitialized]);
+
+    useEffect(() => {
+        if (!isInitialized) {
+            return;
+        }
         setOngoingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false}).length)
         setCompletedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, completed: true}).length)
         setWatchingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [2,3]}).length)
@@ -76,34 +69,26 @@ const TrackAnimeProgressComponent = () => {
         setWatchedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [1]}).length)
         setInterestedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, interested: true}).length)
         setWaitingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [3]}).length)
-    }, [selectedSeries])
+    }, [selectedSeries, refreshTick, isInitialized])
 
     const selectedSeriesHandler = (year, month) => {
         const updated = animeListManager.seriesManager.selectSeriesByYearMonth(year, month);
-        setSelectedSeries(updated);
+        setSelectedSeries(Array.isArray(updated) ? [...updated] : []);
     }
 
-    const handleAccordionToggle = (section) => {
-        setAccordionState(prev => {
-            const newState = { ...prev };
-            if (section === 'ongoing') {
-                newState.ongoing = !prev.ongoing;
-                newState.downloaded = false; // Close other section
-            } else if (section === 'downloaded') {
-                newState.downloaded = !prev.downloaded;
-                newState.ongoing = false; // Close other section
-            }
-            return newState;
-        });
-    }
 
-    const openModal = () => {
-        const modal = new window.bootstrap.Modal(
-          document.getElementById("newAnimeModal")
-        ); 
-        updateIdForEdit("")
-        modal.show();
+    const openModal = (animeId) => {
+        setModalAnimeId(animeId)
+        setShowModal(true)
     };
+
+    if (!isInitialized) {
+        return (
+            <div className="text-center py-5">
+                <h5>Loading anime data...</h5>
+            </div>
+        );
+    }
     return (
         
         <div>
@@ -113,7 +98,7 @@ const TrackAnimeProgressComponent = () => {
                         <h4>Track Anime Progress</h4>
                     </div>
                     <div className="col-md-2 text-end">
-                        <button type="button" className="btn btn-primary" onClick={openModal}>Add New</button>
+                        <button type="button" className="btn btn-primary" onClick={() => openModal(0)}>Add New</button>
                     </div>
                 </div>
                 <div className="row mb-2" id="series-filter">
@@ -166,72 +151,39 @@ const TrackAnimeProgressComponent = () => {
             
             </div>
             {/* Test Accordion */}
-            <div className="mb-3">
-                
-                <div className="collapse" id="testCollapse">
-                    <div className="card card-body">
-                        This is a test accordion to see if Bootstrap is working.
-                    </div>
-                </div>
-            </div>
+            <Accordion defaultActiveKey="0">
+                <Accordion.Item eventKey="0">
+                    <Accordion.Header>
+                        Ongoing Anime&nbsp;<span id="new-anime-count">{`(${ongoingCount}/${completedCount + ongoingCount})`}</span>
+                    </Accordion.Header>
+                    <Accordion.Body>
+                        <div className="container" id="new-anime-content"> 
+                            {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false}).map(anime => {
+                                return <AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
+                            })}
+                        </div>
+                    </Accordion.Body>
+                </Accordion.Item>
 
-            <div className="accordion" id="accordionExample">
-                <div className="accordion-item">
-                    <h2 className="accordion-header" id="headingOne">
-                        <button 
-                            className={`accordion-button ${!accordionState.ongoing ? 'collapsed' : ''}`}
-                            type="button" 
-                            onClick={() => handleAccordionToggle('ongoing')}
-                            aria-expanded={accordionState.ongoing}
-                            aria-controls="collapseOne"
-                        >
-                            Ongoing Anime&nbsp;<span id="new-anime-count">{`(${ongoingCount}/${completedCount + ongoingCount})`}</span>
-                        </button>
-                    </h2>
-                    <div 
-                        id="collapseOne" 
-                        className={`accordion-collapse collapse ${accordionState.ongoing ? 'show' : ''}`}
-                        aria-labelledby="headingOne"
-                    >
-                        <div className="accordion-body text-center">
-                            <div className="container" id="new-anime-content"> 
-                                {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false}).map(anime => {
-                                    return <AnimeContentComponent animeObject={anime} key={anime.id + "-" + refreshTick}/>
-                                })}
-                                
-                            </div>
+                <Accordion.Item eventKey="1">
+                    <Accordion.Header>
+                        Downloaded Anime&nbsp;<span id="finished-anime-count">{`(${completedCount}/${completedCount + ongoingCount})`}</span>
+                    </Accordion.Header>
+                    <Accordion.Body>
+                        <div className="container" id="finished-anime-content">
+                            {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: true}).map(anime => {
+                                return <AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
+                            })}
                         </div>
-                    </div>
-                </div>
-                <div className="accordion-item">
-                    <h2 className="accordion-header" id="headingTwo">
-                        <button 
-                            className={`accordion-button ${!accordionState.downloaded ? 'collapsed' : ''}`}
-                            type="button" 
-                            onClick={() => handleAccordionToggle('downloaded')}
-                            aria-expanded={accordionState.downloaded}
-                            aria-controls="collapseTwo"
-                        >
-                            Downloaded Anime&nbsp;<span id="finished-anime-count">{`(${completedCount}/${completedCount + ongoingCount})`}</span>
-                        </button>
-                    </h2>
-                    <div 
-                        id="collapseTwo" 
-                        className={`accordion-collapse collapse ${accordionState.downloaded ? 'show' : ''}`}
-                        aria-labelledby="headingTwo"
-                    >
-                        <div className="accordion-body text-center">
-                            <div className="container" id="finished-anime-content">
-                                {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: true}).map(anime => {
-                                    return <AnimeContentComponent animeObject={anime} key={anime.id + "-" + refreshTick}/>
-                                })}
-                            
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <EditAnimeModalComponent/>
+                        </Accordion.Body>
+                </Accordion.Item>
+            </Accordion>
+
+            <EditAnimeModalComponent
+                show={showModal}
+                animeId={modalAnimeId}
+                onHide={() => setShowModal(false)}
+            />
         </div>
     );
 };

@@ -1,3 +1,7 @@
+import uniqueIdHelper from './helpers/uniqueIdHelper.js';
+import httpClient from './HTTPClient.js';
+import keywordHelper from './helpers/keywordHelper.js';
+
 class AnimeData {
     constructor(anime = {}) {
         this.id = anime.id || crypto.randomUUID().substring(0, 8);
@@ -17,16 +21,45 @@ class AnimeData {
         this.bgmId = ""
         this.watchStatus = anime.watchStatus || 0; // 0: Not watched, 1: Completed, 2: Watching Every Week, 3: Watching but wait until the end, -1: Withdrawn
         this.interested = anime.interested || false;
+        this.initinalized = false;
+
+
+        this.remoteEpRawData = {};
+        this.savedEpRawData = {};
+
+        
         this.processAnimeEpData(anime.ep)
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
     }
-
+    initFromRemoteCollectionData(remoteData){
+        this.id = remoteData.contentId
+        this.interested = remoteData.interested
+        this.subtitle = remoteData.subtitle
+        this.mikananiId = remoteData.mikananiId
+        this.downloadUrl = `https://mikanani.me/Home/Bangumi/${this.mikananiId}`
+        this.watchStatus = remoteData.watchStatus || 0;
+        this.lastUpdate = new Date(remoteData.lastUpdate) || new Date()
+        this.savedEpRawData = remoteData.ep;
+    }
+    /*form data {
+            subtitle: formData.subtitle,
+            imgUrl: formData.imgUrl,
+            downloadUrl: formData.downloadUrl
+        };
+    */
+    initAnimeFromFormData(formData){
+        this.bgmId = keywordHelper.getBgmIdFromUrl(formData.imgUrl)
+        this.downloadUrl = formData.downloadUrl
+        this.mikananiId = keywordHelper.getMikananiIdFromUrl(this.downloadUrl)
+        this.subtitle = formData.subtitle
+    }
     initFromSaveData(saveData){
         this.savedData = saveData
         this.id = saveData.id
         this.name = saveData.name
         this.bgmId = saveData.bgmId || ''
+        this.id = uniqueIdHelper.generateNumericIdBaseOnId(this.bgmId)
         this.startDate = new Date(saveData.startDate) || new Date()
         this.totalEps = parseInt(saveData.totalEps) || 0
         this.imgUrl = saveData.imgUrl || ''
@@ -36,10 +69,28 @@ class AnimeData {
         this.epsOffset = parseInt(saveData.epsOffset) || 0
         this.watchStatus = saveData.ws || 0;
         this.interested = saveData.interst|| false;
+        this.initinalized = true;
         this.processAnimeEpData(saveData.ep)
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
         this.exportSaveData()
+    }
+
+    initFromRemoteAnimeData(remoteData){
+        this.id = remoteData.id
+        this.name = remoteData.localizedName
+        this.bgmId = remoteData.bgmId || ''
+        this.startDate = new Date(remoteData.date) || new Date()
+        this.totalEps = parseInt(remoteData.totalEpisodes) || 0
+        this.imgUrl = remoteData.images || ''
+
+        this.initinalized = true;
+        this.remoteEpRawData = remoteData.episodes;
+
+        this.processAnimeRemoteEpData();
+        this.processAnimeSeriesData();
+        this.processAnimeExternalDbData();
+
     }
 
     updateAnimeData(animeData = {}){
@@ -59,7 +110,7 @@ class AnimeData {
         this.processAnimeExternalDbData();
     }
 
-    updateWatchStatus(){
+    async updateWatchStatus(){
         if(this.hasFinishedAir()){
             switch(this.watchStatus){
                 case 0:
@@ -97,7 +148,16 @@ class AnimeData {
                     break;
             }
         }
+        
         this.lastUpdate = new Date()
+        await httpClient.updateCollectionStatus({
+            contentType: 2,
+            contentId: this.id,
+            refId: this.id,
+            statusType: 50,
+            status: this.watchStatus,
+            context: '',
+        });
     }
 
     getWatchStatusText(){
@@ -138,6 +198,50 @@ class AnimeData {
                 return "secondary";
             default:
                 return "primary";
+        }
+    }
+    processAnimeRemoteEpData(){
+
+        let totalEps = 0;
+        for(let i in this.remoteEpRawData){
+            let remoteEpItem = this.remoteEpRawData[i];
+            if(Number.isInteger(remoteEpItem.sort)){
+                let epIndex = remoteEpItem.id + "";
+                let epItem = {
+                    id: remoteEpItem.id,
+                    name: remoteEpItem.localizedName ?? remoteEpItem.name,
+                    sort: remoteEpItem.sort,
+                    airDate: new Date(remoteEpItem.airdate),
+                    duration: remoteEpItem.duration,
+                    availableDate: new Date(remoteEpItem.airdate).setDate(new Date(remoteEpItem.airDate).getDate() + 1),
+                    baseStatus: 0,
+                    buttonStyle: ""
+                };
+                epItem.status = (this.savedEpRawData && this.savedEpRawData[epIndex]) ? parseInt(this.savedEpRawData[epIndex].status) : 0;
+                if(epItem.status === 1){
+                    this.completedEps++;
+                }
+
+                const currentDate = new Date();
+                if (currentDate.getTime() <= epItem.airDate) {
+                    epItem.baseStatus = 0;
+                } else if (currentDate.getTime() <= epItem.availableDate) {
+                    epItem.baseStatus = 2;
+                } else {
+                    epItem.baseStatus = 3;
+                }
+
+                this.ep[remoteEpItem.id] = epItem;
+                totalEps++;
+            }
+            
+            
+        }
+        this.totalEps = totalEps;
+        if (this.completedEps === this.totalEps) {
+            this.completed = true
+        } else {
+            this.completed = false
         }
     }
     processAnimeEpData(epData = {}){
@@ -183,17 +287,14 @@ class AnimeData {
 
     processAnimeExternalDbData(){
         if(this.name){
-            let nameArray = this.name.split(" ")
-            if(nameArray.length > 0){
-                this.keyward = nameArray[0]
-            }
+            this.keyward = keywordHelper.getKeywardFromName(this.name)
+            // console.log(this.keyward)
         }
         if(this.imgUrl){
-            //lain.bgm.tv/r/400/pic/cover/l/11/05/536102_Gohth.jpg
-            let bgmImageName = this.getFilenameFromUrl(this.imgUrl)
-            if(bgmImageName){
-                this.bgmId = bgmImageName.split("_")[0]
-            }
+            this.bgmId = keywordHelper.getBgmIdFromUrl(this.imgUrl)
+        }
+        if(this.downloadUrl){
+            this.mikananiId = keywordHelper.getMikananiIdFromUrl(this.downloadUrl)
         }
     }
     
@@ -226,7 +327,7 @@ class AnimeData {
             case 0:
             case 1: series.month = 1; break;
             case 11:
-              series.year -= 1;
+              series.year += 1;
               series.month = 1;
               break;
             case 2:
@@ -246,13 +347,31 @@ class AnimeData {
     }
 
     
-    updateEpStatus(episode, status){
+    async updateEpStatus(episode, status, remoteUpdate = true){
         this.ep[episode].status = status;
         this.lastUpdate = new Date()
+        if(remoteUpdate){
+            await httpClient.updateCollectionStatus({
+                contentType: 7,
+                contentId: parseInt(episode),
+                refId: this.id,
+                statusType: 51,
+                status: status,
+                context: '',
+            });
+        }
     }
-    updateInterestStatus(){
+    async updateInterestStatus(){
         this.interested = !this.interested;
         this.lastUpdate = new Date()
+        await httpClient.updateCollectionStatus({
+            contentType: 2,
+            contentId: this.id,
+            refId: this.id,
+            statusType: 3,
+            status: this.interested ? 1 : 0,
+            context: '',
+        });
     }
     hasSeriesFilterItem(filterArray = []){
         let seriesString = this.series.map(item => `${item.year}-${item.month}`);
@@ -271,7 +390,100 @@ class AnimeData {
         const currentDate = new Date();
         return currentDate > endAirDate;
     }
-      
+    exportRemoteEpData() {
+        let remoteEpData = []
+        try{
+            for(let i in this.ep){
+                let epItem = this.ep[i];
+                // Type 51: Anime Episode Status
+                if(this.ep[i].status){
+                    remoteEpData.push({
+                        contentType: 7,
+                        contentId: epItem.id,
+                        refId: this.id,
+                        customerId: 60000215,
+                        statusType: 51,
+                        status: this.ep[i].status,
+                        context: '',
+                        date: this.lastUpdate,
+                    })
+                }
+                
+            }
+        } catch (error) {
+            console.error('Error exporting remote EP data:', this.name);
+            return 0;
+        }
+        return remoteEpData;
+        
+    }
+    exportNewAnimeFormData() {
+        return {
+            bgmId: this.bgmId,
+            mikananiId: this.mikananiId,
+            subtitle: this.subtitle,
+        }
+    }
+    exportRemoteData() {
+        let remoteData = []
+        // Type 2: Anime Collected
+        remoteData.push({
+            contentType: 2,
+            contentId: this.id,
+            refId: this.id,
+            customerId: 60000215,
+            statusType: 65,
+            status: 1,
+            context: '',
+            date: this.lastUpdate,
+        })
+        // Type 3: Anime Interested
+        remoteData.push({
+            contentType: 2,
+            contentId: this.id,
+            refId: this.id,
+            customerId: 60000215,
+            statusType: 3,
+            status: this.interested ? 1 : 0,
+            context: '',
+            date: this.lastUpdate,
+        })
+        // Type 66: Anime Subtitle
+        remoteData.push({
+            contentType: 2,
+            contentId: this.id,
+            refId: this.id,
+            customerId: 60000215,
+            statusType: 66,
+            status: this.subtitle ? 1 : 0,
+            context: this.subtitle ? this.subtitle : '',
+            date: this.lastUpdate,
+        })
+        // Type 67: Anime Mikanani Id
+        remoteData.push({
+            contentType: 2,
+            contentId: this.id,
+            refId: this.id,
+            customerId: 60000215,
+            statusType: 67,
+            status: this.mikananiId ? 1 : 0,
+            context: this.mikananiId || '',
+            date: this.lastUpdate,
+        })
+
+        // Type 50: Anime Watch Status
+        remoteData.push({
+            contentType: 2,
+            contentId: this.id,
+            refId: this.id,
+            customerId: 60000215,
+            statusType: 50,
+            status: this.watchStatus,
+            context: '',
+            date: this.lastUpdate,
+        })
+        return remoteData;
+    }
     
     exportSaveData() {
         const saveData = {
@@ -300,47 +512,7 @@ class AnimeData {
     }
 
 
-    // Utility method to extract filename from URL
-    getFilenameFromUrl(url) {
-        if (!url || typeof url !== 'string') {
-            return '';
-        }
-        
-        try {
-            // Handle URLs with query parameters or fragments
-            const urlObj = new URL(url);
-            const pathname = urlObj.pathname;
-            
-            // Split by '/' and get the last part (filename)
-            const pathParts = pathname.split('/');
-            const filename = pathParts[pathParts.length - 1];
-            
-            // Remove any URL encoding
-            return decodeURIComponent(filename);
-        } catch (error) {
-            // If URL parsing fails, try simple string manipulation
-            const lastSlashIndex = url.lastIndexOf('/');
-            if (lastSlashIndex !== -1) {
-                const filename = url.substring(lastSlashIndex + 1);
-                // Remove query parameters and fragments
-                const cleanFilename = filename.split('?')[0].split('#')[0];
-                return decodeURIComponent(cleanFilename);
-            }
-            return '';
-        }
-    }
 
-    // Get filename extension from URL
-    getFileExtensionFromUrl(url) {
-        const filename = this.getFilenameFromUrl(url);
-        if (!filename) return '';
-        
-        const lastDotIndex = filename.lastIndexOf('.');
-        if (lastDotIndex !== -1 && lastDotIndex < filename.length - 1) {
-            return filename.substring(lastDotIndex + 1).toLowerCase();
-        }
-        return '';
-    }
 }
 
 export default AnimeData;

@@ -1,5 +1,7 @@
 import AnimeData from './AnimeData';
 import AnimeSeriesManager from './AnimeSeriesManager';
+import httpClient from './HTTPClient';
+import keywordHelper from './helpers/keywordHelper.js';
 /**
  * Global Anime Data Manager
  * Handles storage, processing, and management of anime data
@@ -12,42 +14,91 @@ class AnimeListManager {
       this.seriesManager = new AnimeSeriesManager();
       this.listeners = [];
       this.storageKey = 'animeList';
-      this.loadFromStorage();
+      this.initialized = false;
+      this.initPromise = null;
+
+      this.fromRemote = true;
+      
     }
   
+
     // Storage Management
+    loadEPFromStorage() {
+      let epRawData = {}
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          const rawData = localStorage.getItem(this.storageKey);
+          this.animeRawData = rawData ? JSON.parse(rawData) : {};
+          if (rawData) {
+            for (let id in this.animeRawData) {
+              const anime = this.animeRawData[id];
+              
+              if(anime.epsOffset){
+                for(let i in anime.ep){
+                  let epSortIndex = parseInt(i) + anime.epsOffset - 1
+                  if(!epRawData[id]){
+                    epRawData[id] = {};
+                    
+                  }
+                  epRawData[id][epSortIndex + ""] = anime.ep[i];
+                }
+              }   else {
+                epRawData[id] = anime.ep;
+              }
+            }
+          }
+          return epRawData;
+        }
+      } catch (error) {
+        console.error('Error loading EP data from storage:', error);
+        return {};
+      }
+      return {};
+    }
     loadFromStorage() {
       try {
         // Check if we're in a browser environment
         if (typeof window !== 'undefined' && window.localStorage) {
           const rawData = localStorage.getItem(this.storageKey);
+          this.animeRawData = rawData ? JSON.parse(rawData) : {};
+          this.animeData = {};
+          this.animeList = [];
           if (rawData) {
-            this.animeRawData = JSON.parse(rawData);
             for (let id in this.animeRawData) {
               const anime = this.animeRawData[id];
               anime["id"] = id;
               let animeData = new AnimeData();
               animeData.initFromSaveData(anime);
-              this.animeList.push(id);
-              this.animeData[id] = animeData;
+              this.animeList.push(animeData.id);
+              this.animeData[animeData.id] = animeData;
             }
-
-            this.processAnimeProgress();
-            this.notifyListeners();
           }
+          this.processAnimeProgress();
+          
+          this.initialized = true;
+          this.notifyListeners();
+          return true;
         }
       } catch (error) {
         console.error('Error loading anime data from storage:', error);
         this.animeRawData = {};
+      } finally {
+        if (!this.initialized) {
+          this.initialized = true;
+          this.notifyListeners();
+        }
       }
     }
+
   
     saveToStorage() {
       let saveData = {}
+      let remoteCollectionData = []
       for(let i in this.animeData){
+        remoteCollectionData.push(...this.animeData[i].exportRemoteData());
         saveData[i] = this.animeData[i].exportSaveData();
       }
-      console.log(saveData)
+      console.log(JSON.stringify(remoteCollectionData))
       this.animeRawData = saveData
       try {
         // Check if we're in a browser environment
@@ -60,13 +111,130 @@ class AnimeListManager {
       }
     }
   
+    async initFromRemoteData() {
+      if (this.initialized) {
+        return true;
+      }
+      if (this.initPromise) {
+        return this.initPromise;
+      }
+      this.animeData = {};
+      this.animeList = [];
+      this.initPromise = new Promise(async (resolve) => {
+        if(this.fromRemote){
+          const remoteCollectionData = await httpClient.getCustomerCollectionData();
+          this.initAnimeFromRemoteCollectionData(remoteCollectionData);
+          const remoteAnimeData = await httpClient.getBulkAnimeData(this.animeList);
+          this.initFromRemoteAnimeData(remoteAnimeData);
+          this.processAnimeProgress();
+          this.initialized = true;
+
+        } else {
+          this.loadFromStorage();
+
+        }
+        
+        // this.loadFromStorage();
+        resolve(true);
+        
+
+      });
+      return this.initPromise;
+
+    }
+
     // Data Management
+    initAnimeFromRemoteCollectionData(remoteCollectionData) {
+      for(let i in remoteCollectionData){
+        let animeCollectionData = remoteCollectionData[i];
+        let anime = this.createAnimeObject(animeCollectionData.contentId);
+        anime.initFromRemoteCollectionData(animeCollectionData);
+      }
+    }
+    initFromRemoteAnimeData(remoteAnimeData) {
+      for(let i in remoteAnimeData){
+        let animeData = remoteAnimeData[i];
+        let anime = this.getAnime(animeData.id);
+        if(anime){
+          anime.initFromRemoteAnimeData(animeData);
+        }
+      }
+    }
+
+    createAnimeObject(animeId){
+      let anime = this.getAnime(animeId);
+      if(anime){
+        return anime;
+      }
+      anime = new AnimeData({id: animeId})
+      this.animeData[animeId] = anime;
+      this.animeList.push(animeId);
+      return anime;
+    }
+
+    /*form data {
+            subtitle: formData.subtitle,
+            imgUrl: formData.imgUrl,
+            downloadUrl: formData.downloadUrl
+        };
+    */
+    async addAnimeFromFormData(formData){
+      let newAnime = new AnimeData();
+      newAnime.initAnimeFromFormData(formData);
+      const remoteAnimeData = await httpClient.collectAnime({
+        bgmId: keywordHelper.getBgmIdFromUrl(formData.imgUrl),
+        mikananiId: keywordHelper.getMikananiIdFromUrl(formData.downloadUrl),
+        subtitle: formData.subtitle
+      });
+      if(remoteAnimeData.success){
+        newAnime.initFromRemoteAnimeData(remoteAnimeData.data);
+        newAnime.lastUpdate = new Date();
+        this.animeData[newAnime.id] = newAnime;
+        this.animeList.push(newAnime.id);
+        this.processAnimeProgress();
+        return {success: true, data: newAnime};
+      }
+      return {success: false, message: remoteAnimeData.message};
+    }
+
+    async updateAnimeFromFormData(animeId, formData){
+      let anime = this.getAnime(animeId);
+      if(anime){
+        const response = await httpClient.updateAnimeCollection({
+          animeId: anime.id,
+          mikananiId: keywordHelper.getMikananiIdFromUrl(formData.downloadUrl),
+          subtitle: formData.subtitle
+        });
+        if(response.success){
+          anime.initAnimeFromFormData(formData);
+          this.processAnimeProgress();
+          return {success: true, data: anime};
+        }
+        return {success: false, message: response.message};
+      }
+      return {success: false, message: 'Anime not found'};
+    }
+
+    async deleteAnimeFromCollection(animeId){
+      let anime = this.getAnime(animeId);
+      if(anime){
+        const response = await httpClient.deleteCollectedAnime({
+          animeId: anime.id,
+        });
+        if(response.success){
+          this.deleteAnime(animeId);
+          return {success: true, data: anime};
+        }
+        return {success: false, message: response.message};
+      }
+      return {success: false, message: 'Anime not found'};
+    }
+
     addAnime(animeData) {
       const newAnime = new AnimeData()
       newAnime.updateAnimeData(animeData)
       this.animeData[newAnime.id] = newAnime;
       this.processAnimeProgress()
-      this.saveToStorage();
       return newAnime;
     }
   
@@ -77,7 +245,7 @@ class AnimeListManager {
         anime.updateAnimeData(animeData)
         this.processAnimeProgress();
         this.saveToStorage();
-        return this.animeData[id];
+        return anime;
 
       }
       return null;
@@ -97,7 +265,7 @@ class AnimeListManager {
       let anime = this.getAnime(animeId);
       if(anime){
         anime.updateWatchStatus();
-        this.saveToStorage();
+        // this.saveToStorage();
       }
     }
 
@@ -105,7 +273,7 @@ class AnimeListManager {
       let anime = this.getAnime(animeId);
       if(anime){
         anime.updateInterestStatus();
-        this.saveToStorage();
+        // this.saveToStorage();
       }
     }
     getWatchStatusCountByFilter(filter){
@@ -198,7 +366,6 @@ class AnimeListManager {
 
     getFilteredAnimeListByWatchStatus(inputList, watchStatus){
       let list = [];
-      console.log(watchStatus)
       for(let i in inputList){
         let anime = inputList[i];
         for(let statusItem of watchStatus){
@@ -222,20 +389,32 @@ class AnimeListManager {
           status = 1;
         }
         anime.updateEpStatus(episode, status);
-        this.saveToStorage();
+        // this.saveToStorage();
       }
     }
 
-    bulkUpdateAnimeEPStatus(animeId){
+    async bulkUpdateAnimeEPStatus(animeId){
       let anime = this.getAnime(animeId);
+      let collectionStatusList = [];
       if(anime && anime.ep){
         for(let i in anime.ep){
-          if(anime.ep[i].status !== 1 && anime.ep[i].status !== 4){
-            console.log("bulkUpdateAnimeEPStatus: " + anime.ep[i].id)
-            anime.updateEpStatus(anime.ep[i].id, 1);
+          let epItem = anime.ep[i];
+          if(epItem.status !== 1 && epItem.status !== 4){
+            console.log("bulkUpdateAnimeEPStatus: " + epItem.id)
+            anime.updateEpStatus(epItem.id, 1, false);
+            collectionStatusList.push({
+              contentType: 7,
+              contentId: epItem.id,
+              refId: anime.id,
+              statusType: 51,
+              status: 1,
+              context: '',
+            });
           }
+          
         }
-        this.saveToStorage();
+        await httpClient.updateBulkCollectionStatus(collectionStatusList);
+        // this.saveToStorage();
       }
     }
 

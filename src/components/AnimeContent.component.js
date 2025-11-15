@@ -4,16 +4,13 @@ import React, { useState, useContext } from 'react';
 import animeListManager from '@/lib/AnimeListManager';
 import { AppContext } from '@/AppContext';
 
-const AnimeContentComponent = ({animeObject}) => {
+const AnimeContentComponent = ({animeObject, onModalOpen}) => {
     const [tick, setTick] = useState(0);
-    const { updateIdForEdit, updateOutputText, refreshTick } = useContext(AppContext);
+    const { updateOutputText } = useContext(AppContext);
 
     const openModal = (animeObject) => {
-        const modal = new window.bootstrap.Modal(
-          document.getElementById("newAnimeModal")
-        );
-        updateIdForEdit(animeObject.id)
-        modal.show();
+        console.log("Set modal anime id: " + animeObject.id)
+        onModalOpen(animeObject.id)
     };
     const handleUpdateWatchStatus = (animeId, episodeId) => {
         animeListManager.updateAnimeEpStatus(animeId, episodeId)
@@ -104,8 +101,8 @@ const AnimeContentComponent = ({animeObject}) => {
                 <div className="mt-2 mb-3">
                     <h5>Progress</h5>
                     <div className="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups" key={`progress-${animeObject.id}-${tick}`}>
-                        {Object.values(animeObject.ep).map(item => (
-                            <div className="btn-group mb-3 me-2" role="group" aria-label="First group" key={`progress-${animeObject.id}-${item.name}`}>
+                        {Object.values(animeObject.ep).sort((a, b) => a.sort - b.sort).map(item => (
+                            <div className="btn-group mb-3 me-2" role="group" aria-label="First group" key={`progress-${animeObject.id}-${item.id}`}>
                                 <button 
                                     type="button" 
                                     className={`btn + ${animeListManager.getProgressButtonStyle(item.status, item.baseStatus)} btn-sm`} 
@@ -115,7 +112,7 @@ const AnimeContentComponent = ({animeObject}) => {
                                     onClick={() => {
                                         handleUpdateWatchStatus(animeObject.id, item.id)
                                     }
-                                }>{item.name}</button>
+                                }>{item.sort}</button>
                             </div>
                         ))}
                         {!animeObject.completed && animeObject.hasFinishedAir() &&

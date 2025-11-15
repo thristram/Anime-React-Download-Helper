@@ -103,7 +103,6 @@ class AnimeSeriesManager {
                 month = 10;
                 break;
         }
-        console.log(currentYear, month)
         return !!(this.selectedSeries.length === 1 && (this.isSeriesSelected(currentYear, month) > -1));
     }
 
