@@ -74,7 +74,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
 
     const updateForm = (anime) => {
         setFormData({
-            name: anime ? (anime.name || '') : '',
+            name: anime ? (anime.getDisplayName() || '') : '',
             subtitle: anime ? (anime.subtitle || '') : '',
             imgUrl: anime ? (anime.imgUrl || '') : '',
             downloadUrl: anime ? (anime.downloadUrl || '') : ''

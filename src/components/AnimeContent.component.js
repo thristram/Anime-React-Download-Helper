@@ -38,7 +38,7 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                             src={animeObject.imgUrl || "https://mikanani.me/images/noimageavailble_icon.png"} 
                             width={120} 
                             height={120}
-                            alt={animeObject.name}
+                            alt={animeObject.getDisplayName()}
                             style={{ width: "120px", height: "auto" }}
                             className="rounded-2"
                         />
@@ -48,7 +48,7 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                 <div className="row">
                     <div className="col">
                         <div className="d-flex align-items-center gap-2">
-                            <h3>{animeObject.name}</h3>
+                            <h3>{animeObject.getDisplayName()}</h3>
                             {animeObject.bgmId &&
                             <a className="btn btn-sm btn-outline-secondary" href={`https://bgm.tv/subject/${animeObject.bgmId}`} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
                                 <img src="01.gif" alt="icon" style={{width: "15px"}}/>

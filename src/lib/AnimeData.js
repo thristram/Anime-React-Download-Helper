@@ -6,6 +6,7 @@ class AnimeData {
     constructor(anime = {}) {
         this.id = anime.id || crypto.randomUUID().substring(0, 8);
         this.name = anime.name || ''
+        this.origionalName = anime.origionalName || ''
         this.startDate = new Date(anime.startDate) || new Date()
         this.totalEps = parseInt(anime.totalEps) || 0
         this.imgUrl = anime.imgUrl || ''
@@ -79,6 +80,7 @@ class AnimeData {
     initFromRemoteAnimeData(remoteData){
         this.id = remoteData.id
         this.name = remoteData.localizedName
+        this.origionalName = remoteData.originalName
         this.bgmId = remoteData.bgmId || ''
         this.startDate = new Date(remoteData.date) || new Date()
         this.totalEps = parseInt(remoteData.totalEpisodes) || 0
@@ -158,6 +160,10 @@ class AnimeData {
             status: this.watchStatus,
             context: '',
         });
+    }
+
+    getDisplayName(){
+        return this.name ? this.name : this.origionalName;
     }
 
     getWatchStatusText(){
