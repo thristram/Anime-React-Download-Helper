@@ -27,93 +27,38 @@ class KeywordHelper {
         return this.normalizeAnimeTitle(name)   
     }
     normalizeAnimeTitle(title) {
-        if (!title || typeof title !== 'string') return '';
-      
-        let s = title.trim();
-      
-        // 1) Remove content inside any common brackets (including nested-ish by repeating)
-        const bracketPattern = /[\(\[\{（【『「〈《＜].*?[\)\]\}）】』」〉》＞]/gu;
-        while (bracketPattern.test(s)) {
-          s = s.replace(bracketPattern, '').trim();
-        }
-      
-        // 2) Normalize fullwidth punctuation to ASCII equivalents for easier matching
-        s = s
-          .replace(/：/g, ':')
-          .replace(/　/g, ' ')   // fullwidth space
-          .replace(/〜|～/g, '') // decorative wave marks often used in titles
-          .replace(/【|】/g, '') // already removed by bracket step but safe
-      
-        // 3) Remove common season/part/version tokens (suffixes, anywhere but mainly at end)
-        //    - Handles: 第X季/第 X 季, 第X部分, 第X部, 第X期, X期, 第Xパート, Season X, Part X, TV剪辑版, TV版, 最终季/最終季, 最终章, Special, OVA, SP, 完结/最终季/最终章
-        const seasonPatterns = [
-          /第\s*\d+\s*季/iu,
-          /第\s*\d+\s*部分/iu,
-          /第\s*\d+\s*部/iu,
-          /第\s*\d+\s*期/iu,
-          /\bSeason\s*\d+\b/iu,
-          /\bPart\s*\d+\b/iu,
-          /\bPart\s*\d+部分\b/iu,
-          /\b第\s*\d+\s*パート\b/iu,
-          /\b第\s*\d+\b(?!\p{L})/iu, // loose "第2" etc.
-          /\b第\s*X\b/iu, // placeholder - harmless if not matched
-          /\bTV剪辑版\b/iu,
-          /\bTV版\b/iu,
-          /\bTV\b/iu,
-          /\b最終季\b/iu,
-          /\b最终季\b/iu,
-          /\b最終章\b/iu,
-          /\b最终章\b/iu,
-          /\b第\d+部分\b/iu,
-          /\b第\d+部\b/iu,
-          /\bSP\b/iu,
-          /\bOVA\b/iu,
-          /\bオンエア\b/iu,
-          /\b再放送\b/iu,
-          /\b完結\b/iu,
-          /\b最終\b/iu,
-          /\b最终\b/iu,
-          /\b第\d+話\b/iu
-        ];
-      
-        for (const pat of seasonPatterns) {
-          s = s.replace(pat, '').trim();
-        }
-      
-        // 4) Remove trailing "第X部分" style with parentheses leftover etc (repeat)
-        s = s.replace(/\s+(第\s*\d+\s*(季|部分|部|期|話)|Season\s*\d+|Part\s*\d+)\s*$/iu, '').trim();
-      
-        // 5) Remove trailing version words like "第2部分", "第2部分 第2部" etc (more general)
-        s = s.replace(/\b(第\s*\d+.*|最終.*|最终.*|TV.*|OVA.*|SP.*)\s*$/iu, '').trim();
-      
-        // 6) If title contains a separator indicating a subtitle and the left side is short,
-        //    prefer left side (e.g. "正义使者 -我的英雄学院之非法英雄-" -> "正义使者")
-        //    but be conservative: only cut at separators if the left chunk is <= 40 chars (rough heuristic)
-        const separators = [' - ', ' — ', ' — ', ' —', ' -', ' : ', ' :', '：', ' -', ' – ', ' — '];
-        // Generic split by common separators (hyphen, long dash, colon)
-        const sepSplit = s.split(/[\u2013\u2014\-:：]/).map(p => p.trim()).filter(Boolean);
-        if (sepSplit.length > 1) {
-          // keep the first segment if it's reasonably short (heuristic)
-          if (sepSplit[0].length <= 40) {
-            s = sepSplit[0];
-          } else {
-            // otherwise keep the whole string (avoid chopping real titles)
-            s = s;
-          }
-        }
-      
-        // 7) Remove trailing punctuation and leftover multi spaces
-        s = s.replace(/^[\s\-\–\—\:、\u3000]+|[\s\-\–\—\:、\u3000]+$/g, '').replace(/\s{2,}/g, ' ').trim();
-      
-        // 8) If the cleaned title becomes empty (or too short nonsense), fall back to original trimmed title
-        if (!s || s.length < 1) {
-          s = title.trim();
-          // but still strip purely numeric/season tokens:
-          s = s.replace(/^(第\s*\d+\s*(季|部|部分|期)|Season\s*\d+|Part\s*\d+)$/iu, '').trim();
-        }
-        s = s.replace(/\s+$/u, '');
-        return s;
-      }
+      return this.removeSuffixFromTitle(this.replaceSymbols(title)).trim();
+    }
+
+    removeSuffixFromTitle(title) {
+      return title
+      // Remove repeated spaces
+      .replace(/\s+/g, " ")
+      // Remove patterns like "第二季", "第三季", "第十二季"
+      .replace(/第[一二三四五六七八九十百千\d]+季/g, "")
+      // Remove "第2部分", "第3部"
+      .replace(/第[一二三四五六七八九十百千\d]+(部分|部)/g, "")
+      // Remove Arabic forms like "第2季"
+      .replace(/第\d+季/g, "")
+      // Remove standalone season words like "最终季" "柒" "叁之章"
+      .replace(/(最终季|柒|肆|伍|陆|漆|捌|玖|拾|壹|贰|叁之章)/g, "")
+      // Remove "第二季", "第三部" (without 第 prefix)
+      .replace(/[一二三四五六七八九十百千\d]+季/g, "")
+      .replace(/[一二三四五六七八九十百千\d]+部/g, "")
+      .replace(/[一二三四五六七八九十百千\d]+部分/g, "")
+      // Remove trailing "-" suffixes like "-明治剑客浪漫谭-" etc.
+      .replace(/[-—–~]+\s*[^-—–~]+$/g, "")
+      // Collapse spaces again
+      .replace(/\s+/g, " ")
+      // Trim extra space
+      .trim();
+    }
+
+    replaceSymbols(str) {
+      // Keep: A-Z, a-z, 0-9, CJK Unified Ideographs, Hiragana, Katakana
+      // Replace everything else (including all symbols, punctuations, emoji, full-width forms)
+      return str.replace(/[^\p{L}\p{N}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu, ' ');
+    }
       // Get filename extension from URL
     getFileExtensionFromUrl(url) {
         const filename = this.getFilenameFromUrl(url);

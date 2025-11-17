@@ -165,7 +165,7 @@ class AnimeData {
 
     processAnimeExternalDbData(){
         if(this.name){
-            this.keyward = keywordHelper.getKeywardFromName(this.name)
+            this.keyward = keywordHelper.getKeywardFromName(this.getDisplayName())
             // console.log(this.keyward)
         }
         if(this.imgUrl){
