@@ -36,6 +36,29 @@ class AnimeEPManager {
         return this.totalEps;
     }
 
+    isCompleted(){
+        return this.completed;
+    }
+
+    getSortedEpData(){
+        let list = [];
+        for(let i in this.sortedList){
+            list.push(this.getEpById(this.sortedList[i]));
+        }
+        return list;
+    }
+
+    exportRemoteEpCollectionStatusListByEpisodeIds(episodeIds){
+        let collectionStatusList = [];
+        for(let i in episodeIds){
+            let episode = this.getEpById(episodeIds[i]);
+            collectionStatusList.push(episode.exportDownloadStatus(this.animeId));
+        }
+        return collectionStatusList;
+    }
+
+    // Update Methods
+    
     updateAnimeEpStatusByEpisodeId(episodeId, status) {
         let episode = this.getEpById(episodeId);
         if(!episode){
@@ -57,19 +80,7 @@ class AnimeEPManager {
         return this.exportRemoteEpCollectionStatusListByEpisodeIds(affectedEpIds);
     }
     
-    exportRemoteEpCollectionStatusListByEpisodeIds(episodeIds){
-        let collectionStatusList = [];
-        for(let i in episodeIds){
-            let episode = this.getEpById(episodeIds[i]);
-            collectionStatusList.push(episode.exportDownloadStatus(this.animeId));
-        }
-        return collectionStatusList;
-    }
-
-    isCompleted(){
-        return this.completed;
-    }
-
+    // Internal Methods
 
     processAnimeRemoteEpData(){
         let episodeIdList = [];
@@ -95,13 +106,7 @@ class AnimeEPManager {
 
     }
 
-    getSortedEpData(){
-        let list = [];
-        for(let i in this.sortedList){
-            list.push(this.getEpById(this.sortedList[i]));
-        }
-        return list;
-    }
+
 }
 
 export default AnimeEPManager;
