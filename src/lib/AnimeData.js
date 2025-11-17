@@ -1,6 +1,7 @@
 import uniqueIdHelper from './helpers/uniqueIdHelper.js';
 import httpClient from './HTTPClient.js';
 import keywordHelper from './helpers/keywordHelper.js';
+import AnimeEPManager from './AnimeEPManager.js';
 
 class AnimeData {
     constructor(anime = {}) {
@@ -8,28 +9,19 @@ class AnimeData {
         this.name = anime.name || ''
         this.origionalName = anime.origionalName || ''
         this.startDate = new Date(anime.startDate) || new Date()
-        this.totalEps = parseInt(anime.totalEps) || 0
+        this.totalEps = 0
         this.imgUrl = anime.imgUrl || ''
         this.lastUpdate = new Date(anime.lastUpdate) || new Date()
         this.subtitle = anime.subtitle || ''
         this.downloadUrl = anime.downloadUrl || ''
-        this.epsOffset = parseInt(anime.epsOffset) || 0
         this.series = []
-        this.ep = anime.ep || {}
-        this.completedEps = 0
-        this.completed = false;
+        this.episodesManager = new AnimeEPManager();
         this.keyward = ""
         this.bgmId = ""
         this.watchStatus = anime.watchStatus || 0; // 0: Not watched, 1: Completed, 2: Watching Every Week, 3: Watching but wait until the end, -1: Withdrawn
         this.interested = anime.interested || false;
         this.initinalized = false;
 
-
-        this.remoteEpRawData = {};
-        this.savedEpRawData = {};
-
-        
-        this.processAnimeEpData(anime.ep)
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
     }
@@ -41,7 +33,8 @@ class AnimeData {
         this.downloadUrl = `https://mikanani.me/Home/Bangumi/${this.mikananiId}`
         this.watchStatus = remoteData.watchStatus || 0;
         this.lastUpdate = new Date(remoteData.lastUpdate) || new Date()
-        this.savedEpRawData = remoteData.ep;
+        this.episodesManager.setSavedEpRawData(remoteData.ep);
+        this.episodesManager.setAnimeId(this.id);
     }
     /*form data {
             subtitle: formData.subtitle,
@@ -55,27 +48,6 @@ class AnimeData {
         this.mikananiId = keywordHelper.getMikananiIdFromUrl(this.downloadUrl)
         this.subtitle = formData.subtitle
     }
-    initFromSaveData(saveData){
-        this.savedData = saveData
-        this.id = saveData.id
-        this.name = saveData.name
-        this.bgmId = saveData.bgmId || ''
-        this.id = uniqueIdHelper.generateNumericIdBaseOnId(this.bgmId)
-        this.startDate = new Date(saveData.startDate) || new Date()
-        this.totalEps = parseInt(saveData.totalEps) || 0
-        this.imgUrl = saveData.imgUrl || ''
-        this.lastUpdate = new Date(saveData.lastUpdate) || new Date()
-        this.subtitle = saveData.subtitle || ''
-        this.downloadUrl = saveData.downloadUrl || ''
-        this.epsOffset = parseInt(saveData.epsOffset) || 0
-        this.watchStatus = saveData.ws || 0;
-        this.interested = saveData.interst|| false;
-        this.initinalized = true;
-        this.processAnimeEpData(saveData.ep)
-        this.processAnimeSeriesData();
-        this.processAnimeExternalDbData();
-        this.exportSaveData()
-    }
 
     initFromRemoteAnimeData(remoteData){
         this.id = remoteData.id
@@ -87,30 +59,14 @@ class AnimeData {
         this.imgUrl = remoteData.images || ''
 
         this.initinalized = true;
-        this.remoteEpRawData = remoteData.episodes;
+        this.episodesManager.setRemoteEpRawData(remoteData.episodes);
+        this.episodesManager.processAnimeRemoteEpData();
 
-        this.processAnimeRemoteEpData();
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
 
     }
 
-    updateAnimeData(animeData = {}){
-        this.name = animeData.name
-        this.startDate = new Date(animeData.startDate) || new Date()
-        this.totalEps = parseInt(animeData.totalEps) || 0
-        this.imgUrl = animeData.imgUrl || ''
-        this.lastUpdate = new Date()
-        this.subtitle = animeData.subtitle || ''
-        this.downloadUrl = animeData.downloadUrl || ''
-        this.epsOffset = parseInt(animeData.epsOffset) || 0
-        this.exportSaveData()
-
-        let epData = structuredClone(this.savedData.ep);
-        this.processAnimeEpData(epData)
-        this.processAnimeSeriesData();
-        this.processAnimeExternalDbData();
-    }
 
     async updateWatchStatus(){
         if(this.hasFinishedAir()){
@@ -206,90 +162,6 @@ class AnimeData {
                 return "primary";
         }
     }
-    processAnimeRemoteEpData(){
-
-        let totalEps = 0;
-        for(let i in this.remoteEpRawData){
-            let remoteEpItem = this.remoteEpRawData[i];
-            if(Number.isInteger(remoteEpItem.sort)){
-                let epIndex = remoteEpItem.id + "";
-                let epItem = {
-                    id: remoteEpItem.id,
-                    name: remoteEpItem.localizedName ?? remoteEpItem.name,
-                    sort: remoteEpItem.sort,
-                    airDate: new Date(remoteEpItem.airdate),
-                    duration: remoteEpItem.duration,
-                    availableDate: new Date(remoteEpItem.airdate).setDate(new Date(remoteEpItem.airDate).getDate() + 1),
-                    baseStatus: 0,
-                    buttonStyle: ""
-                };
-                epItem.status = (this.savedEpRawData && this.savedEpRawData[epIndex]) ? parseInt(this.savedEpRawData[epIndex].status) : 0;
-                if(epItem.status === 1){
-                    this.completedEps++;
-                }
-
-                const currentDate = new Date();
-                if (currentDate.getTime() <= epItem.airDate) {
-                    epItem.baseStatus = 0;
-                } else if (currentDate.getTime() <= epItem.availableDate) {
-                    epItem.baseStatus = 2;
-                } else {
-                    epItem.baseStatus = 3;
-                }
-
-                this.ep[remoteEpItem.id] = epItem;
-                totalEps++;
-            }
-            
-            
-        }
-        this.totalEps = totalEps;
-        if (this.completedEps === this.totalEps) {
-            this.completed = true
-        } else {
-            this.completed = false
-        }
-    }
-    processAnimeEpData(epData = {}){
-        // Process episodes
-        this.ep = {}
-        for (let j = 0; j < this.totalEps; j++) {
-            const epName = (j + 1).toString();
-  
-            const airDate = new Date(this.startDate).setDate(this.startDate.getDate() + 7 * j);
-            const availableDate = new Date(this.startDate).setDate(this.startDate.getDate() + 7 * j + 1);
-            
-            this.ep[epName] = {
-              id: epName,
-              name: (epData[epName] && epData[epName].name) ? epData[epName].name : (parseInt(epName) + (this.epsOffset ? this.epsOffset - 1 : 0)).toString(),
-              airDate,
-              availableDate,
-              status: epData[epName] ? parseInt(epData[epName].status) : 0,
-              baseStatus: 0,
-              buttonStyle: ""
-            };
-    
-            if (this.ep[epName].status === 1) {
-                this.completedEps++;
-              }
-    
-            const currentDate = new Date();
-            if (currentDate.getTime() <= this.ep[epName].airDate) {
-              this.ep[epName].baseStatus = 0;
-            } else if (currentDate.getTime() <= this.ep[epName].availableDate) {
-              this.ep[epName].baseStatus = 2;
-            } else {
-              this.ep[epName].baseStatus = 3;
-            }
-    
-        }
-    
-        if (this.completedEps === this.totalEps) {
-            this.completed = true
-        } else {
-            this.completed = false
-        }
-    }
 
     processAnimeExternalDbData(){
         if(this.name){
@@ -307,7 +179,7 @@ class AnimeData {
     // Series Management
     processAnimeSeriesData() {
         const series = [];
-        const crossSeason = Math.max(0, (this.totalEps - 4) / 13);
+        const crossSeason = Math.max(0, (this.getTotalEpisodes() - 4) / 13);
           
         for (let i = 0; i < crossSeason; i++) {
             const date = new Date(this.startDate);
@@ -321,6 +193,10 @@ class AnimeData {
           
         series.reverse();
         this.series = series
+    }
+
+    getTotalEpisodes(){
+        return this.episodesManager.getTotalEpisodes();
     }
 
     getSeriesDateYear(year, month) {
@@ -353,16 +229,16 @@ class AnimeData {
     }
 
     
-    async updateEpStatus(episode, status, remoteUpdate = true){
-        this.ep[episode].status = status;
+    async updateEpStatus(episodeId, status, remoteUpdate = true){
+        let updatedStatus = this.episodesManager.updateAnimeEpStatusByEpisodeId(episodeId, status);
         this.lastUpdate = new Date()
-        if(remoteUpdate){
+        if(remoteUpdate && updatedStatus !== false){
             await httpClient.updateCollectionStatus({
                 contentType: 7,
-                contentId: parseInt(episode),
+                contentId: parseInt(episodeId),
                 refId: this.id,
                 statusType: 51,
-                status: status,
+                status: updatedStatus,
                 context: '',
             });
         }
@@ -392,37 +268,14 @@ class AnimeData {
     }
 
     hasFinishedAir(){
-        const endAirDate = new Date(this.startDate).setDate(this.startDate.getDate() + 7 * (this.totalEps + 1));
+        const endAirDate = new Date(this.startDate).setDate(this.startDate.getDate() + 7 * (this.getTotalEpisodes() + 1));
         const currentDate = new Date();
         return currentDate > endAirDate;
     }
-    exportRemoteEpData() {
-        let remoteEpData = []
-        try{
-            for(let i in this.ep){
-                let epItem = this.ep[i];
-                // Type 51: Anime Episode Status
-                if(this.ep[i].status){
-                    remoteEpData.push({
-                        contentType: 7,
-                        contentId: epItem.id,
-                        refId: this.id,
-                        customerId: 60000215,
-                        statusType: 51,
-                        status: this.ep[i].status,
-                        context: '',
-                        date: this.lastUpdate,
-                    })
-                }
-                
-            }
-        } catch (error) {
-            console.error('Error exporting remote EP data:', this.name);
-            return 0;
-        }
-        return remoteEpData;
-        
+    isCompleted(){
+        return this.episodesManager.isCompleted();
     }
+    
     exportNewAnimeFormData() {
         return {
             bgmId: this.bgmId,
@@ -495,23 +348,17 @@ class AnimeData {
         const saveData = {
             name: this.name,
             startDate: this.startDate.getTime(),
-            totalEps: this.totalEps,
             imgUrl: this.imgUrl,
             lastUpdate: this.lastUpdate.getTime(),
             subtitle: this.subtitle,
             downloadUrl: this.downloadUrl,
-            epsOffset: this.epsOffset,
             ws: this.watchStatus,
             interst: this.interested,
             bgmId: this.bgmId,
             ep: {},
             
         }
-        for(let i in this.ep){
-            if(this.ep[i].status){
-                saveData.ep[i] = {status: this.ep[i].status};
-            }
-        }
+        
         this.savedData = saveData
 
         return saveData
