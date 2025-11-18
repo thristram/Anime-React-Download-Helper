@@ -64,6 +64,24 @@ class AnimeEPManager {
         return list;
     }
 
+    getEPTypes(){
+        let list = [0];
+        if(Object.keys(this.sp).length > 0){
+            list.push(1);
+        }
+        return list;
+    }
+    getEPTypeName(type){
+        switch(type){
+            case 0:
+                return "EP";
+            case 1:
+                return "SP";
+            default:
+                return "EP";
+        }
+    }
+
     exportRemoteEpCollectionStatusListByEpisodeIds(episodeIds){
         let collectionStatusList = [];
         for(let i in episodeIds){
