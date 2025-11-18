@@ -206,7 +206,7 @@ class AnimeListManager {
       if(filter.watchStatus && Array.isArray(filter.watchStatus) && filter.watchStatus.length > 0){
         list = this.getFilteredAnimeListByWatchStatus(list, filter.watchStatus);
       }
-      if(typeof filter.interested === 'boolean'){
+      if(typeof filter.interested === 'boolean' && filter.interested !== null){
         list = this.getFilteredAnimeListByInterest(list, filter.interested);
       }
       return list;

@@ -97,3 +97,33 @@
   background-color: rgba(112.520718, 44.062154, 249.437846, .15);
   border: 1px solid rgba(112.520718, 44.062154, 249.437846, .3);
 }
+
+.ep-header, .filter-header {
+  margin-bottom: calc(0.75rem + 3px);
+  padding-top: 4px;
+  padding-bottom: 5px;
+  padding-right: 10px;
+  padding-left: 10px;
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+.filter-header {
+  padding-top: 6px;
+  padding-bottom: 7px;
+}
+
+.filter-header-group {
+  margin-top: -3px;
+  display: inline-block;
+}
+
+.filter-header-primary {
+  border-left: 2px solid var(--bs-primary);
+  background-color: var(--bs-primary-bg-subtle);
+}
+
+.filter-header-success {
+  border-left: 2px solid var(--bs-success);
+  background-color: var(--bs-success-bg-subtle);
+}

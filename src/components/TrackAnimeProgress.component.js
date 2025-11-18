@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useContext, useEffect  } from 'react';
-import Accordion from 'react-bootstrap/Accordion';
+import { Accordion, Button } from 'react-bootstrap';
 import { AppContext } from '@/AppContext';
 import animeListManager from '@/lib/AnimeListManager';
 import AnimeContentComponent from '@/components/AnimeContent.component';
@@ -17,6 +17,8 @@ const TrackAnimeProgressComponent = () => {
     const [interestedCount, setInterestedCount] = useState(0);
     const [showModal, setShowModal] = useState(false);
     const [modalAnimeId, setModalAnimeId] = useState(0);
+    const [selectedWatchStatus, setSelectedWatchStatus] = useState([]);
+    const [selectedInterestedStatus, setSelectedInterestedStatus] = useState(null);
     const [selectedSeries, setSelectedSeries] = useState(() => {
         const initialSeries = animeListManager.seriesManager.getSelectedSeries();
         return Array.isArray(initialSeries) ? [...initialSeries] : [];
@@ -69,14 +71,46 @@ const TrackAnimeProgressComponent = () => {
         setWatchedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [1]}).length)
         setInterestedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, interested: true}).length)
         setWaitingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [3]}).length)
+        
     }, [selectedSeries, refreshTick, isInitialized])
+
+    useEffect(() => {
+        setSelectedWatchStatus([]);
+        setSelectedInterestedStatus(null);
+    }, [selectedSeries])
+
+    useEffect(() => {
+        console.log("selectedWatchStatus", selectedWatchStatus);
+    }, [selectedWatchStatus])
 
     const selectedSeriesHandler = (year, month) => {
         const updated = animeListManager.seriesManager.selectSeriesByYearMonth(year, month);
         setSelectedSeries(Array.isArray(updated) ? [...updated] : []);
     }
 
+    const hasWatchStatusInFilter = (watchStatus) => {
+        for(let watchStatusItem of watchStatus){
+            if(!selectedWatchStatus.includes(watchStatusItem)){
+                return false;
+            }
+        }
+        return true
+    }
+    const selectedWatchStatusHandler = (watchStatus) => {
+        if(selectedWatchStatus.length === 0 || !hasWatchStatusInFilter(watchStatus)){
+            setSelectedWatchStatus([...watchStatus]);
+        } else {
+            setSelectedWatchStatus([]);
+        }
 
+    }
+    const selectedInterestedStatusHandler = () => {
+        if(selectedInterestedStatus === null){
+            setSelectedInterestedStatus(true);
+        } else {
+            setSelectedInterestedStatus(null);
+        }
+    }
     const openModal = (animeId) => {
         setModalAnimeId(animeId)
         setShowModal(true)
@@ -93,60 +127,88 @@ const TrackAnimeProgressComponent = () => {
         
         <div>
             <div className="mb-3 function-tab function-tab-3">
-                <div className="row mb-4">
-                    <div className="col-md-10">
-                        <h4>Track Anime Progress</h4>
+                
+                <div className="row mb-5 mt-5" id="series-filter">
+                    <div className="col-md-10 mb-3">
+                    
+                    {animeListManager.seriesManager.getSeriesYearlist().map(year => (
+                    <div style={{display: "inline-block"}} key={`series-year-${year}-${refreshTick}`} suppressHydrationWarning>
+                        <div className="filter-header-group mr-3">
+                            <span className="filter-header filter-header-primary me-2">{year}</span>
+                        </div>
+                            
+                        {animeListManager.seriesManager.getSeriesMonthFromYear(year).map(month => (
+
+                        <div
+                            key={`series-selector-${year}-${month}`}
+                            className="btn-group me-2 series-selector-button-group"
+                            style={{marginTop: "-3px"}}
+                            role="group"
+                            aria-label="First group"
+                            id={`series-selector-${year}-${month}`}
+                            data-series-month={month}
+                            data-series-year={year}
+                        >
+                            <button
+                                type="button"
+                                className={`btn ${animeListManager.seriesManager.getSeriesButtonClass(year, month)} btn-sm`}
+                                onClick={() => selectedSeriesHandler(year, month)}
+                            >
+                                {month}月新番
+                            </button>
+                        </div>
+
+                        ))}
+                    </div>
+                    ))}
+                    
                     </div>
                     <div className="col-md-2 text-end">
                         <button type="button" className="btn btn-primary" onClick={() => openModal(0)}>Add New</button>
                     </div>
-                </div>
-                <div className="row mb-2" id="series-filter">
-                    <div className="col-md-8">
-                    {animeListManager.seriesManager.getSeriesYearlist().map(year => (
-                        <div className="row mb-3" key={`anime-filter-${year}-${refreshTick}`} suppressHydrationWarning>
-                            <div className="col-md-1 pt-1">
-                                <h5>{year}</h5>
-                            </div>
-                            <div className="col-md-11">
-                            
-                                {animeListManager.seriesManager.getSeriesMonthFromYear(year).map(month => (
-                                    <div
-                                        key={`series-selector-${year}-${month}`}
-                                        className="btn-group me-2 series-selector-button-group"
-                                        role="group"
-                                        aria-label="First group"
-                                        id={`series-selector-${year}-${month}`}
-                                        data-series-month={month}
-                                        data-series-year={year}
-                                    >
-                                        <button
-                                            type="button"
-                                            className={`btn ${animeListManager.seriesManager.getSeriesButtonClass(year, month)} btn-sm`}
-                                            onClick={() => selectedSeriesHandler(year, month)}
-                                        >
-                                            {year}年{month}月新番
-                                        </button>
-                                    </div>
-                                ))}
-                            
-                            </div>
-                        </div>
-                    ))}
-                    </div>
+                   
+
+                    <div className="col-md-12">
                     {animeListManager.seriesManager.isCurrentSeasonSelected() ? 
-                    <div className="col-md-4">                     
-                        <h5>Following: {followingCount}/{interestedCount}</h5>
-                        <h5>Waiting: {waitingCount}/{interestedCount}</h5>
-                        <h5>Interested: {interestedCount}/{ongoingCount + completedCount}</h5>
-                    </div>
+                    <>
+                        <div className="filter-header-group mr-3">
+                            <span className="filter-header filter-header-primary me-2">Following: {followingCount}/{interestedCount}</span>
+                        </div>
+                        <div className="btn-group me-2 my-2 series-selector-button-group">
+                            <Button  style={{marginTop: "-3px"}}  variant={hasWatchStatusInFilter([2]) ? "primary" : "outline-primary"} size="sm" onClick={() => selectedWatchStatusHandler([2])}>Following</Button>
+                        </div>
+                        <div className="filter-header-group mr-3">
+                            <span className="filter-header filter-header-primary me-2">Waiting: {waitingCount}/{interestedCount}</span>
+                        </div>   
+                        <div className="btn-group me-2 my-2 series-selector-button-group">
+                            <Button  style={{marginTop: "-3px"}}  variant={hasWatchStatusInFilter([3]) ? "primary" : "outline-primary"} size="sm" onClick={() => selectedWatchStatusHandler([3])}>Waiting</Button>
+                        </div>    
+                    </>
                     :
-                    <div className="col-md-4">                     
-                        <h5>Watching: {watchingCount}/{interestedCount}</h5>
-                        <h5>Watched: {watchedCount}/{interestedCount}</h5>
-                        <h5>Interested: {interestedCount}/{ongoingCount + completedCount}</h5>
+                    <>
+                        <div className="filter-header-group mr-3">
+                            <span className="filter-header filter-header-primary me-2">Watching: {watchingCount}/{interestedCount}</span>
+                        </div>
+                        <div className="btn-group me-2 my-2 series-selector-button-group">
+                            <Button  style={{marginTop: "-3px"}}  variant={hasWatchStatusInFilter([2,3]) ? "primary" : "outline-primary"} size="sm" onClick={() => selectedWatchStatusHandler([2,3])}>Watching</Button>
+                        </div>
+                        <div className="filter-header-group mr-3">
+                            <span className="filter-header filter-header-primary me-2">Watched: {watchedCount}/{interestedCount}</span>
+                        </div>
+                        <div className="btn-group me-2 my-2 series-selector-button-group">
+                            <Button  style={{marginTop: "-3px"}}  variant={hasWatchStatusInFilter([1]) ? "success" : "outline-success"} size="sm" onClick={() => selectedWatchStatusHandler([1])}>Watched</Button>
+                        </div>
+                        
+                    </>
+                    }       
+                        <div className="filter-header-group mr-3">
+                            <span className="filter-header filter-header-primary me-2">Interested: {interestedCount}/{ongoingCount + completedCount}</span>
+                        </div>
+                        <div className="btn-group me-2 my-2 series-selector-button-group">
+                            <Button  style={{marginTop: "-3px"}}  variant={selectedInterestedStatus === true ? "danger" : "outline-danger"} size="sm" onClick={() => selectedInterestedStatusHandler()}>Interested</Button>
+                        </div>                        
                     </div>
-                    }
+
                 </div>
             
             </div>
@@ -158,7 +220,7 @@ const TrackAnimeProgressComponent = () => {
                     </Accordion.Header>
                     <Accordion.Body>
                         <div className="container" id="new-anime-content"> 
-                            {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false}).map(anime => {
+                            {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false, watchStatus: selectedWatchStatus, interested: selectedInterestedStatus}).map(anime => {
                                 return <AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
                             })}
                         </div>
@@ -171,7 +233,7 @@ const TrackAnimeProgressComponent = () => {
                     </Accordion.Header>
                     <Accordion.Body>
                         <div className="container" id="finished-anime-content">
-                            {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: true}).map(anime => {
+                            {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: true, watchStatus: selectedWatchStatus, interested: selectedInterestedStatus}).map(anime => {
                                 return <AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
                             })}
                         </div>

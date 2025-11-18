@@ -102,8 +102,9 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                 <div className="mt-2 mb-3">
                     <h5>Progress</h5>
                     <div className="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups" key={`progress-${animeObject.id}-${tick}`}>
+                        <span className="ep-header filter-header-primary me-2">EP</span>
                         {animeObject.episodesManager.getSortedEpData().map(item => (
-                            <div className="btn-group mb-3 me-2" role="group" aria-label="First group" key={`progress-${animeObject.id}-${item.id}`}>
+                            <div className="btn-group me-2 mb-3" role="group" aria-label="First group" key={`progress-${animeObject.id}-${item.id}`}>
                                 <OverlayTrigger
                                     placement="top"
                                     overlay={<Tooltip>{item.getDisplayName()} <br/> Aired On: {animeListManager.getFormattedDateUI(item.airDate, 1)}</Tooltip>}
