@@ -64,13 +64,25 @@ const TrackAnimeProgressComponent = () => {
         if (!isInitialized) {
             return;
         }
-        setOngoingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false}).length)
-        setCompletedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, completed: true}).length)
-        setWatchingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [2,3]}).length)
-        setFollowingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [2]}).length)
-        setWatchedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [1]}).length)
-        setInterestedCount(animeListManager.getFilteredAnimeList({series: selectedSeries, interested: true}).length)
-        setWaitingCount(animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [3]}).length)
+
+        const totalCount = animeListManager.animeListBySeriesCache.length;
+        const ongoingCount = animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false}).length;
+        const completedCount = totalCount - ongoingCount;
+        const followingCount = animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [2]}).length;
+        const waitingCount = animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [3]}).length;
+        const watchedCount = animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: [1]}).length;
+        const watchingCount = followingCount + waitingCount;
+        const interestedCount = animeListManager.getFilteredAnimeList({series: selectedSeries, interested: true}).length;
+
+
+        setOngoingCount(ongoingCount)
+        setCompletedCount(completedCount)
+        setWatchingCount(watchedCount)
+        setFollowingCount(followingCount)
+        setWatchedCount(watchedCount)
+        setInterestedCount(interestedCount)
+        setWaitingCount(waitingCount)
+        setWatchingCount(watchingCount)
         
     }, [selectedSeries, refreshTick, isInitialized])
 
@@ -80,11 +92,16 @@ const TrackAnimeProgressComponent = () => {
     }, [selectedSeries])
 
     useEffect(() => {
-        console.log("selectedWatchStatus", selectedWatchStatus);
-    }, [selectedWatchStatus])
+        
+        const ongoingCount = animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: selectedWatchStatus, interested: selectedInterestedStatus, completed: false}).length;
+        const completedCount = animeListManager.getFilteredAnimeList({series: selectedSeries, watchStatus: selectedWatchStatus, interested: selectedInterestedStatus, completed: true}).length;
+        setOngoingCount(ongoingCount)
+        setCompletedCount(completedCount)
+        
+    }, [selectedWatchStatus, selectedInterestedStatus])
 
     const selectedSeriesHandler = (year, month) => {
-        const updated = animeListManager.seriesManager.selectSeriesByYearMonth(year, month);
+        const updated = animeListManager.selectSeriesByYearMonth(year, month);
         setSelectedSeries(Array.isArray(updated) ? [...updated] : []);
     }
 

@@ -102,7 +102,9 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                 <div className="mt-2 mb-3">
                     <h5>Progress</h5>
                     <div className="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups" key={`progress-${animeObject.id}-${tick}`}>
-                        <span className="ep-header filter-header-primary me-2">EP</span>
+                        <div className="btn-group" role="group" aria-label="First group">
+                            <span className="ep-header filter-header-primary me-2">EP</span>
+                        </div>
                         {animeObject.episodesManager.getSortedEpData().map(item => (
                             <div className="btn-group me-2 mb-3" role="group" aria-label="First group" key={`progress-${animeObject.id}-${item.id}`}>
                                 <OverlayTrigger
@@ -123,8 +125,35 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
 
                             </div>
                         ))}
+                        {animeObject.episodesManager.getEpCountByType(1) > 0 &&
+                        <>
+                            <div className="btn-group" role="group" aria-label="First group">
+                                <span className="ep-header filter-header-primary me-2">SP</span>
+                            </div>
+                            {animeObject.episodesManager.getSortedEpData(1).map(item => (
+                                <div className="btn-group me-2 mb-3" role="group" aria-label="First group" key={`progress-${animeObject.id}-${item.id}`}>
+                                    <OverlayTrigger
+                                        placement="top"
+                                        overlay={<Tooltip>{item.getDisplayName()} <br/> Aired On: {animeListManager.getFormattedDateUI(item.airDate, 1)}</Tooltip>}
+                                    >
+                                        <Button
+                                            type="button"
+                                            variant={animeListManager.getProgressButtonStyle(item.status, item.baseStatus)}
+                                            className={`btn + ${animeListManager.getProgressButtonStyle(item.status, item.baseStatus)} btn-sm`}
+                                            onClick={() => {
+                                                handleUpdateWatchStatus(animeObject.id, item.id)
+                                            }}
+                                        >
+                                            {item.sort}
+                                        </Button>
+                                    </OverlayTrigger>
+
+                                </div>
+                            ))}
+                        </>
+                        }
                         {!animeObject.isCompleted() && animeObject.hasFinishedAir() &&
-                        <div className="btn-group mb-3 me-2" role="group" aria-label="First group" key={`progress-${animeObject.id}-complete-all`}>
+                        <div className="btn-group mb-3" role="group" aria-label="First group" key={`progress-${animeObject.id}-complete-all`}>
                             <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => {
                                     animeListManager.bulkUpdateAnimeEPStatus(animeObject.id)
                                     setTick(tick + 1)

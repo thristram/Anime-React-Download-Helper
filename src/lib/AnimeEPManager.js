@@ -4,6 +4,7 @@ class AnimeEPManager {
     constructor() {
         this.animeId = ""
         this.ep = {}
+        this.sp = {}
         this.remoteEpRawData = {}
         this.savedEpRawData = {}
         this.totalEps = 0;
@@ -26,24 +27,39 @@ class AnimeEPManager {
         this.animeId = animeId;
     }
 
+    setEpData(ep){
+        if(ep.type === 0){
+            this.ep[ep.id] = ep;
+        } else if(ep.type === 1){
+            this.sp[ep.id] = ep;
+        }
+    }
+
     // Getter Methods
 
     getEpById(id){
-        return this.ep[id];
+        return this.ep[id] ? this.ep[id] : this.sp[id];
     }
 
     getTotalEpisodes(){
         return this.totalEps;
+    }
+    getEpCountByType(type){
+        return type === 0 ? Object.keys(this.ep).length : Object.keys(this.sp).length;
     }
 
     isCompleted(){
         return this.completed;
     }
 
-    getSortedEpData(){
+    getSortedEpData(type = 0){
         let list = [];
-        for(let i in this.sortedList){
-            list.push(this.getEpById(this.sortedList[i]));
+        if(type === 0){
+            for(let i in this.sortedList){
+                list.push(this.getEpById(this.sortedList[i]));
+            }
+        } else if(type === 1){
+            return Object.values(this.sp).sort((a, b) => parseInt(a.sort) - parseInt(b.sort));
         }
         return list;
     }
@@ -87,15 +103,15 @@ class AnimeEPManager {
         let totalEps = 0;
         for(let i in this.remoteEpRawData){
             let remoteEpItem = this.remoteEpRawData[i];
-            if(Number.isInteger(remoteEpItem.sort)){
-                let epIndex = remoteEpItem.id + "";
-                let epItem = new AnimeEPData()
-                epItem.initFromRemoteEpData(remoteEpItem);
-                epItem.status = (this.savedEpRawData && this.savedEpRawData[epIndex]) ? parseInt(this.savedEpRawData[epIndex].status) : 0;
+            let epIndex = remoteEpItem.id + "";
+            let epItem = new AnimeEPData()
+            epItem.initFromRemoteEpData(remoteEpItem);
+            epItem.status = (this.savedEpRawData && this.savedEpRawData[epIndex]) ? parseInt(this.savedEpRawData[epIndex].status) : 0;
+            this.setEpData(epItem);
+            if(epItem.type === 0){
                 if(epItem.status === 1){
                     this.completedEps++;
                 }
-                this.ep[epItem.id] = epItem;
                 totalEps++;
                 episodeIdList.push(epIndex);
             }

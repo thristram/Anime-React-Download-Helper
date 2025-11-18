@@ -7,6 +7,7 @@ class AnimeEPData {
         this.duration = duration || 0
         this.sort = sort || 0
         this.status = status || 0
+        this.type = 0;
 
         // Calcuated fields
         this.availableDate = new Date()
@@ -23,6 +24,7 @@ class AnimeEPData {
         this.duration = remoteEpData.duration
         this.sort = remoteEpData.sort
         this.status = remoteEpData.status
+        this.type = parseInt(remoteEpData.type)
         this.processEpData();
 
     }

@@ -18,6 +18,9 @@ class AnimeListManager {
       this.initPromise = null;
 
       this.fromRemote = true;
+
+      // cache
+      this.animeListBySeriesCache = [];
       
     }
   
@@ -132,6 +135,7 @@ class AnimeListManager {
       return {success: false, message: 'Anime not found'};
     }
 
+
     
   
     deleteAnime(id) {
@@ -196,9 +200,11 @@ class AnimeListManager {
     getFilteredAnimeList(filter){
       // filter = {series, completed, watchStatus, interested}
 
-      let list = this.getAllAnime()
+      let list = []
       if(filter.series && Array.isArray(filter.series) && filter.series.length > 0){
-        list = this.getFilteredAnimeListBySeries(list, filter.series);
+        list = this.animeListBySeriesCache;
+      } else {
+        list = this.getAllAnime()
       }
       if(typeof filter.completed === 'boolean'){
         list = this.getFilteredAnimeListByDownloaded(list, filter.completed);
@@ -272,6 +278,11 @@ class AnimeListManager {
       }
     }
 
+    selectSeriesByYearMonth(year, month){
+      let updatedSeries = this.seriesManager.selectSeriesByYearMonth(year, month);
+      this.animeListBySeriesCache = this.getFilteredAnimeListBySeries(this.getAllAnime(), updatedSeries)
+      return updatedSeries;
+    }
 
     // Progress Processing
     processAnimeProgress() {
