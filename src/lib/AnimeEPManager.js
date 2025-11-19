@@ -4,14 +4,13 @@ class AnimeEPManager {
     constructor() {
         this.animeId = ""
         this.ep = {}
-        this.sp = {}
         this.remoteEpRawData = {}
         this.savedEpRawData = {}
         this.totalEps = 0;
         this.completedEps = 0;
         this.completed = false;
 
-        this.sortedList = [];
+        this.sortedList = {};
     }
 
     // Setter Methods
@@ -28,24 +27,27 @@ class AnimeEPManager {
     }
 
     setEpData(ep){
-        if(ep.type === 0){
-            this.ep[ep.id] = ep;
-        } else if(ep.type === 1){
-            this.sp[ep.id] = ep;
-        }
+        this.ep[ep.id] = ep;
     }
-
     // Getter Methods
 
     getEpById(id){
-        return this.ep[id] ? this.ep[id] : this.sp[id];
+        return this.ep[id] || null;
     }
 
     getTotalEpisodes(){
         return this.totalEps;
     }
     getEpCountByType(type){
-        return type === 0 ? Object.keys(this.ep).length : Object.keys(this.sp).length;
+        return this.getSortedEpDataByType(type).length;
+    }
+
+    getSortedEpDataByType(type = 0){
+        return this.sortedList[type + ""] ? this.sortedList[type + ""] : [];
+    }
+
+    hasEpType(type){
+        return this.sortedList[type + ""] ? true : false;
     }
 
     isCompleted(){
@@ -54,22 +56,18 @@ class AnimeEPManager {
 
     getSortedEpData(type = 0){
         let list = [];
-        if(type === 0){
-            for(let i in this.sortedList){
-                list.push(this.getEpById(this.sortedList[i]));
-            }
-        } else if(type === 1){
-            return Object.values(this.sp).sort((a, b) => parseInt(a.sort) - parseInt(b.sort));
+        if(!this.hasEpType(type)){
+            return list;
+        }
+        let sortedEpData = this.getSortedEpDataByType(type);
+        for(let i in sortedEpData){
+            list.push(this.getEpById(sortedEpData[i]));
         }
         return list;
     }
 
     getEPTypes(){
-        let list = [0];
-        if(Object.keys(this.sp).length > 0){
-            list.push(1);
-        }
-        return list;
+        return Object.keys(this.sortedList).map(key => parseInt(key));
     }
     getEPTypeName(type){
         switch(type){
@@ -77,8 +75,16 @@ class AnimeEPManager {
                 return "EP";
             case 1:
                 return "SP";
+            case 2:
+                return "OP";
+            case 3:
+                return "ED";
+            case 4:
+                return "PV";
+            case 5:
+                return "MAD";              
             default:
-                return "EP";
+                return "Other";
         }
     }
 
@@ -103,12 +109,13 @@ class AnimeEPManager {
 
     updateAllRemainingEpStatusToCompleted() {
         let affectedEpIds = [];
-        for(let i in this.ep){
-            let episode = this.ep[i];
+        let epList = this.getSortedEpData(0);
+        for(let i in epList){
+            let episode = epList[i];
             if(!episode.isDownloaded()){
                 console.log("bulkUpdateAnimeEPStatus: " + this.animeId + "-" + episode.id);
                 affectedEpIds.push(episode.id);
-                episode.setDownloadStatus(1);
+                episode.updateDownloadStatus(1);
             }
         }
         return this.exportRemoteEpCollectionStatusListByEpisodeIds(affectedEpIds);
@@ -117,26 +124,36 @@ class AnimeEPManager {
     // Internal Methods
 
     processAnimeRemoteEpData(){
-        let episodeIdList = [];
+        let episodeIdList = {};
         let totalEps = 0;
         for(let i in this.remoteEpRawData){
             let remoteEpItem = this.remoteEpRawData[i];
             let epIndex = remoteEpItem.id + "";
+            let epType = remoteEpItem.type + "";
             let epItem = new AnimeEPData()
             epItem.initFromRemoteEpData(remoteEpItem);
             epItem.status = (this.savedEpRawData && this.savedEpRawData[epIndex]) ? parseInt(this.savedEpRawData[epIndex].status) : 0;
             this.setEpData(epItem);
+
+            if(episodeIdList.hasOwnProperty(epType) && Array.isArray(episodeIdList[epType])){
+                episodeIdList[epType].push(remoteEpItem.id);
+            } else {
+                episodeIdList[epType] = [remoteEpItem.id];
+            }
+
             if(epItem.type === 0){
                 if(epItem.status === 1){
                     this.completedEps++;
                 }
                 totalEps++;
-                episodeIdList.push(epIndex);
             }
         }
         this.totalEps = totalEps;
         this.completed = (this.completedEps === this.totalEps);
-        this.sortedList = episodeIdList.sort((a, b) => parseInt(this.getEpById(a).sort) - parseInt(this.getEpById(b).sort));
+        for(let epType in episodeIdList){
+            this.sortedList[epType] = episodeIdList[epType].sort((a, b) => parseInt(this.getEpById(a).sort) - parseInt(this.getEpById(b).sort));
+        }
+
 
     }
 
