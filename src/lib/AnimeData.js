@@ -18,6 +18,7 @@ class AnimeData {
         this.episodesManager = new AnimeEPManager();
         this.keyward = ""
         this.bgmId = ""
+        this.rating = 0
         this.watchStatus = anime.watchStatus || 0; // 0: Not watched, 1: Completed, 2: Watching Every Week, 3: Watching but wait until the end, -1: Withdrawn
         this.interested = anime.interested || false;
         this.initinalized = false;
@@ -57,6 +58,7 @@ class AnimeData {
         this.startDate = new Date(remoteData.date) || new Date()
         this.totalEps = parseInt(remoteData.totalEpisodes) || 0
         this.imgUrl = remoteData.images || ''
+        this.rating = remoteData.score || 0
 
         this.initinalized = true;
         this.episodesManager.setRemoteEpRawData(remoteData.episodes);
@@ -120,6 +122,9 @@ class AnimeData {
 
     getDisplayName(){
         return this.name ? this.name : this.origionalName;
+    }
+    getRating(){
+        return this.rating ? this.rating.toFixed(1) : "N/A";
     }
 
     getWatchStatusText(){

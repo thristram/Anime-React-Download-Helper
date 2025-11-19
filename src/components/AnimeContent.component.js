@@ -62,6 +62,10 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                             }
                             <a className="btn btn-outline-primary btn-sm" onClick={() => openModal(animeObject)} style={{marginTop: "-9px"}}>Edit</a>
                         </div>
+                        <small className="d-inline-flex mb-3 me-2 px-2 py-1 fw-semibold border rounded-2 text-warning-emphasis bg-warning-subtle border-warning-subtle">
+                            <i className="bi bi-star-fill"></i>
+                            <span className="ms-1">{animeObject.getRating()}</span>
+                        </small>
 
                         {animeObject.series.map(item => (
                         <small className={
