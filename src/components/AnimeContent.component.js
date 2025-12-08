@@ -137,8 +137,8 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                         
                         {!animeObject.isCompleted() && animeObject.hasFinishedAir() &&
                         <div className="btn-group mb-3" role="group" aria-label="First group" key={`progress-${animeObject.id}-complete-all`}>
-                            <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => {
-                                    animeListManager.bulkUpdateAnimeEPStatus(animeObject.id)
+                            <button type="button" className="btn btn-outline-primary btn-sm" onClick={async () => {
+                                    await animeListManager.bulkUpdateAnimeEPStatus(animeObject.id)
                                     setTick(tick + 1)
                                 }}>Complete All</button>
                         </div>

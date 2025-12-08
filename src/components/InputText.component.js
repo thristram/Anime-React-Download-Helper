@@ -30,7 +30,7 @@ const InputTextComponent = ({animeObject}) => {
         const previousTab = getPreviousTab();
         if(previousTab === 4){
             console.log("getPreviousTab() === 4");
-            setInputValue("");
+            // setInputValue("");
         }
     }, [currentTab, getPreviousTab]);
 

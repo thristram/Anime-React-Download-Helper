@@ -31,17 +31,22 @@ class DownloadCommendsManager {
                 return ""
             }
         }   else    {
-            const fileArray = this.processRemotePath(this.inputPath)
-            for(let file of fileArray){
-                let cmd = ""
-                if(this.outputType === 1){
-                    cmd = this.generateDownloadCommandforSingleFile(file)
-                } else if(this.outputType === 2) {
-                    cmd = this.generateRemoveTCCommandforSingleFile(file)
+            try {
+                const fileArray = this.processRemotePath(this.inputPath)
+                for(let file of fileArray){
+                    let cmd = ""
+                    if(this.outputType === 1){
+                        cmd = this.generateDownloadCommandforSingleFile(file)
+                    } else if(this.outputType === 2) {
+                        cmd = this.generateRemoveTCCommandforSingleFile(file)
+                    }
+                    if(cmd) commands.push(cmd)
                 }
-                if(cmd) commands.push(cmd)
+                return commands.join(";")
+            } catch (error) {
+                
             }
-            return commands.join(";")
+            
         }
         
     }
@@ -66,15 +71,21 @@ class DownloadCommendsManager {
         return this.outputPaths[this.outputPathConfig]
     }
     processRemotePath(filePath){
-        if(filePath.indexOf("http") < 0){
+        
+        if(filePath.indexOf("http") < 0 && filePath.indexOf("https") < 0 && filePath.indexOf("file://") < 0){
             filePath = `${this.remoteHost}My%20Pack/${encodeURI(filePath)}`
         }
+        
         const arr = filePath.split(this.hostSplitter)
+        console.log("arr", arr.length)
         var files = []
         for (let item of arr){
-            
+            let isLocalPath = false
             const url = new URL(item);
             const pathname = decodeURIComponent(url.pathname).replace("//", "/"); // "/files/image.jpg"
+            if(url.protocol === "file:"){
+                isLocalPath = true
+            }
             const filename = pathname.substring(pathname.lastIndexOf('/') + 1);
     
             var newPath = filePath.split("&").join("-")
@@ -87,7 +98,7 @@ class DownloadCommendsManager {
                 filename: filename,
                 isFolder: !extension,
                 extension: extension,
-                SMBPath: `${this.staticPath}${pathname}`,
+                SMBPath: isLocalPath ? pathname : `${this.staticPath}${pathname}`,
                 fileType: "",
                 subtitleLang: ""
             }
@@ -98,7 +109,7 @@ class DownloadCommendsManager {
             files.push(fileDetail)  
             
         }
-    
+        console.log("files", files)
         return files;
     }
     

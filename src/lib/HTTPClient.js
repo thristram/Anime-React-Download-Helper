@@ -112,7 +112,7 @@ class HTTPClient {
                 };
             }
         }
-        console.log(collectionStatusList)
+        console.log("Bulk update collection status: ", collectionStatusList)
         const response = await this.axios.post(`/api/collection/status/bulk`, collectionStatusList)
         return response.data
     }

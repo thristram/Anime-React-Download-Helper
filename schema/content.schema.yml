@@ -1,0 +1,24 @@
+# Conten
+define:
+  type:
+    book: &CONTENT_TYPE_BOOK 1
+    anime: &CONTENT_TYPE_ANIME 2
+    music: &CONTENT_TYPE_MUSIC 3
+    game: &CONTENT_TYPE_GAME 4
+    real: &CONTENT_TYPE_REAL 6
+  types:
+  # Anime Types
+    anime:
+      tv: &ANIME_PLATFORM_TV 1
+      ova: &ANIME_PLATFORM_OVA 2
+      movie: &ANIME_PLATFORM_MOVIE 3
+      short_film: &ANIME_PLATFORM_SHORT_FILM 4
+      web: &ANIME_PLATFORM_WEB 5
+      anime_comic: &ANIME_PLATFORM_ANIME_COMIC 2006  
+    episode:
+      ep: &EPISODE_TYPE_EP 0
+      op: &EPISODE_TYPE_OP 1
+      ed: &EPISODE_TYPE_ED 2
+      pv: &EPISODE_TYPE_PV 3
+      mad: &EPISODE_TYPE_MAD 4
+      other: &EPISODE_TYPE_OTHER 5

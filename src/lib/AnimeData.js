@@ -15,7 +15,7 @@ class AnimeData {
         this.subtitle = anime.subtitle || ''
         this.downloadUrl = anime.downloadUrl || ''
         this.series = []
-        this.episodesManager = new AnimeEPManager();
+        this.episodesManager = new AnimeEPManager(this.id);
         this.keyward = ""
         this.bgmId = ""
         this.rating = 0
@@ -61,6 +61,7 @@ class AnimeData {
         this.rating = remoteData.score || 0
 
         this.initinalized = true;
+        this.episodesManager.setAnimeId(this.id);
         this.episodesManager.setRemoteEpRawData(remoteData.episodes);
         this.episodesManager.processAnimeRemoteEpData();
 

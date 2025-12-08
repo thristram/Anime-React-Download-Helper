@@ -17,6 +17,7 @@ const TrackAnimeProgressComponent = () => {
     const [interestedCount, setInterestedCount] = useState(0);
     const [showModal, setShowModal] = useState(false);
     const [modalAnimeId, setModalAnimeId] = useState(0);
+    const [activeAccordionKey, setActiveAccordionKey] = useState("0");
     const [selectedWatchStatus, setSelectedWatchStatus] = useState([]);
     const [selectedInterestedStatus, setSelectedInterestedStatus] = useState(null);
     const [selectedSeries, setSelectedSeries] = useState(() => {
@@ -83,6 +84,13 @@ const TrackAnimeProgressComponent = () => {
         setInterestedCount(interestedCount)
         setWaitingCount(waitingCount)
         setWatchingCount(watchingCount)
+
+        if(ongoingCount < 1){
+            console.log("ongoingCount", ongoingCount)
+            openAccordion("1");
+        }   else {
+            openAccordion("0");
+        }
         
     }, [selectedSeries, refreshTick, isInitialized])
 
@@ -99,6 +107,7 @@ const TrackAnimeProgressComponent = () => {
         setCompletedCount(completedCount)
         
     }, [selectedWatchStatus, selectedInterestedStatus])
+
 
     const selectedSeriesHandler = (year, month) => {
         const updated = animeListManager.selectSeriesByYearMonth(year, month);
@@ -132,6 +141,9 @@ const TrackAnimeProgressComponent = () => {
         setModalAnimeId(animeId)
         setShowModal(true)
     };
+    const openAccordion = (key) => {
+        setActiveAccordionKey(key);
+      };
 
     if (!isInitialized) {
         return (
@@ -146,10 +158,10 @@ const TrackAnimeProgressComponent = () => {
             <div className="mb-3 function-tab function-tab-3">
                 
                 <div className="row mb-5 mt-5" id="series-filter">
-                    <div className="col-md-10 mb-3">
+                    <div className="col-md-10 mb-1">
                     
                     {animeListManager.seriesManager.getSeriesYearlist().map(year => (
-                    <div style={{display: "inline-block"}} key={`series-year-${year}-${refreshTick}`} suppressHydrationWarning>
+                    <div className="mb-3" style={{display: "inline-block"}} key={`series-year-${year}-${refreshTick}`} suppressHydrationWarning>
                         <div className="filter-header-group mr-3">
                             <span className="filter-header filter-header-primary me-2">{year}</span>
                         </div>
@@ -230,7 +242,7 @@ const TrackAnimeProgressComponent = () => {
             
             </div>
             {/* Test Accordion */}
-            <Accordion defaultActiveKey="0">
+            <Accordion defaultActiveKey="0" activeKey={activeAccordionKey} onSelect={setActiveAccordionKey}>
                 <Accordion.Item eventKey="0">
                     <Accordion.Header>
                         Ongoing Anime&nbsp;<span id="new-anime-count">{`(${ongoingCount}/${completedCount + ongoingCount})`}</span>

@@ -1,8 +1,8 @@
 import AnimeEPData from './AnimeEPData.js';
 
 class AnimeEPManager {
-    constructor() {
-        this.animeId = ""
+    constructor(animeId) {
+        this.animeId = animeId || ""
         this.ep = {}
         this.remoteEpRawData = {}
         this.savedEpRawData = {}

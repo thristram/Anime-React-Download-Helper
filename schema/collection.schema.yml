@@ -1,0 +1,32 @@
+# Collection Schema
+define:
+  type:
+    collection_type:
+      interested: &COLLECTION_TYPE_INTERESTED 3
+      watch_status: &COLLECTION_TYPE_WATCH_STATUS 50
+      episode_status: &COLLECTION_TYPE_EPISODE_STATUS 51
+      collected: &COLLECTION_TYPE_COLLECTED 65
+      subtitle: &COLLECTION_TYPE_SUBTITLE 66
+      mikanani_id: &COLLECTION_TYPE_MIKANANI_ID 67
+  status:
+    3_interested:
+        not_interested: &COLLECTION_STATUS_NOT_INTERESTED 0
+        interested: &COLLECTION_STATUS_INTERESTED 1
+    50_watch_status:
+        not_watched: &COLLECTION_STATUS_NOT_WATCHED 0
+        watched: &COLLECTION_STATUS_WATCHED 1
+        following: &COLLECTION_STATUS_FOLLOWING 2
+        watching: &COLLECTION_STATUS_WAITING 3
+        waiting: &COLLECTION_STATUS_WITHDRAWN -1
+    51_episode_status: 
+        not_downloaded: &COLLECTION_STATUS_NOT_DOWNLOADED 0
+        downloaded: &COLLECTION_STATUS_DOWNLOADED 1
+    65_collected:    
+        not_collected: &COLLECTION_STATUS_NOT_COLLECTED 0
+        collected: &COLLECTION_STATUS_COLLECTED 1
+    66_subtitle:
+        not_subtitle: &COLLECTION_STATUS_NO_SUBTITLE 0
+        subtitle: &COLLECTION_STATUS_HAS_SUBTITLE 1
+    67_mikanani_id:
+        not_mikanani_id: &COLLECTION_STATUS_NO_MIKANANI_ID 0
+        mikanani_id: &COLLECTION_STATUS_HAS_MIKANANI_ID 1
