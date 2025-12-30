@@ -6,6 +6,7 @@ class AnimeEPData {
         this.airDate = airDate && new Date(airDate) || new Date()
         this.duration = duration || 0
         this.sort = sort || 0
+        this.sortId = 0
         this.status = status || 0
         this.type = 0;
 
@@ -60,7 +61,9 @@ class AnimeEPData {
     }
 
     getDisplayName(){
-        return this.name ? this.name : (this.origionalName ? this.origionalName : `Episode ${this.sort}`);
+        let name = this.name ? this.name : (this.origionalName ? this.origionalName : `Episode ${this.sort}`);
+        let sortId = this.sortId ? ` (${this.sortId})` : '';
+        return name + sortId;
     }
 
     isDownloaded(){
@@ -76,6 +79,10 @@ class AnimeEPData {
             status: this.status,
             context: '',
         };
+    }
+
+    setSortId(sortId){
+        this.sortId = sortId;
     }
 
 

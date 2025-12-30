@@ -152,6 +152,11 @@ class AnimeEPManager {
         this.completed = (this.completedEps === this.totalEps);
         for(let epType in episodeIdList){
             this.sortedList[epType] = episodeIdList[epType].sort((a, b) => parseInt(this.getEpById(a).sort) - parseInt(this.getEpById(b).sort));
+            for(let i in this.sortedList[epType]){
+                let epId = this.sortedList[epType][i];
+                let ep = this.getEpById(epId);
+                ep.setSortId(parseInt(i)+1)
+            }
         }
 
 
