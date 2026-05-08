@@ -16,8 +16,9 @@ class AnimeData {
         this.downloadUrl = anime.downloadUrl || ''
         this.series = []
         this.episodesManager = new AnimeEPManager(this.id);
-        this.keyward = ""
+        this.keyword = ""
         this.bgmId = ""
+        this.tmdbId = ""
         this.rating = 0
         this.watchStatus = anime.watchStatus || 0; // 0: Not watched, 1: Completed, 2: Watching Every Week, 3: Watching but wait until the end, -1: Withdrawn
         this.interested = anime.interested || false;
@@ -55,6 +56,7 @@ class AnimeData {
         this.name = remoteData.localizedName
         this.origionalName = remoteData.originalName
         this.bgmId = remoteData.bgmId || ''
+        this.tmdbId = (remoteData.tmdbId && parseInt(remoteData.tmdbId) && parseInt(remoteData.tmdbId) > 0) ? parseInt(remoteData.tmdbId) : '' || ''
         this.startDate = new Date(remoteData.date) || new Date()
         this.totalEps = parseInt(remoteData.totalEpisodes) || 0
         this.imgUrl = remoteData.images || ''
@@ -64,6 +66,7 @@ class AnimeData {
         this.episodesManager.setAnimeId(this.id);
         this.episodesManager.setRemoteEpRawData(remoteData.episodes);
         this.episodesManager.processAnimeRemoteEpData();
+
 
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
@@ -128,6 +131,16 @@ class AnimeData {
         return this.rating ? this.rating.toFixed(1) : "N/A";
     }
 
+    hasTmdbReference(){
+        if(this.keyword){
+            return this.tmdbId && parseInt(this.tmdbId) && parseInt(this.tmdbId) > 0;
+        }
+        return this.tmdbId && parseInt(this.tmdbId) && parseInt(this.tmdbId) > 0;
+    }
+    getTmdbUrl(){
+        return this.tmdbId ? `https://www.themoviedb.org/tv/${this.tmdbId}` : '';
+    }
+
     getWatchStatusText(){
         switch(this.watchStatus){
             case 0:
@@ -171,8 +184,8 @@ class AnimeData {
 
     processAnimeExternalDbData(){
         if(this.name){
-            this.keyward = keywordHelper.getKeywardFromName(this.getDisplayName())
-            // console.log(this.keyward)
+            this.keyword = keywordHelper.getKeywordFromName(this.getDisplayName())
+            // console.log(this.keyword)
         }
         if(this.imgUrl){
             this.bgmId = keywordHelper.getBgmIdFromUrl(this.imgUrl)

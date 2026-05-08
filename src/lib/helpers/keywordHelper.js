@@ -23,7 +23,7 @@ class KeywordHelper {
         }
         return ''
     }
-    getKeywardFromName(name){
+    getKeywordFromName(name){
         return this.normalizeAnimeTitle(name)   
     }
     normalizeAnimeTitle(title) {

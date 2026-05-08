@@ -55,8 +55,8 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                                 <img src="01.gif" alt="icon" style={{width: "15px"}}/>
                             </a>
                             }
-                            {animeObject.keyward &&
-                            <a className="btn btn-sm btn-outline-secondary" href={`https://www.themoviedb.org/search?query=${animeObject.keyward}`} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
+                            {animeObject.tmdbId &&
+                            <a className="btn btn-sm btn-outline-secondary" href={ animeObject.getTmdbUrl() } target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
                                 <img src="tmdb.svg" alt="icon" style={{width: "18px"}}/>
                             </a>
                             }

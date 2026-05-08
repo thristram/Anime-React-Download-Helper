@@ -8,8 +8,8 @@ import downloadCommendsManager from '@/lib/DownloadCommendsManager';
 
 const InputTextComponent = ({animeObject}) => {
     const {outputText, currentTab, updateOutputText, getPreviousTab } = useContext(AppContext);
-    const [inputValue, setInputValue] = useState('http://dav.mypikpak.com//1%E6%96%B0%E7%95%AA%20Box%202025%20fall/incoming');
-    const [selectedPathIndex, setSelectedPathIndex] = useState(0);
+    const [inputValue, setInputValue] = useState('http://dav.mypikpak.com//1%E6%96%B0%E7%95%AA%20Box%202026%20Spring/incoming');
+    const [selectedPathIndex, setSelectedPathIndex] = useState(3);
     const [selectedLib, setSelectedLib] = useState('rclone');
 
     const generateOutputText = useCallback((value) => {
