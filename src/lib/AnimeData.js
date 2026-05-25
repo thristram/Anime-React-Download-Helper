@@ -22,6 +22,7 @@ class AnimeData {
         this.tmdbSeasonId = 1
         this.preferredFileName = ''
         this.preferredFolderPath = ''
+        this.nsfwFolder = false
         this.tmdbOriginalName = ''
         this.rating = 0
         this.watchStatus = anime.watchStatus || 0; // 0: Not watched, 1: Completed, 2: Watching Every Week, 3: Watching but wait until the end, -1: Withdrawn
@@ -56,6 +57,8 @@ class AnimeData {
         this.tmdbId = formData.tmdbId
         this.tmdbSeasonId = formData.tmdbSeasonId
         this.preferredFileName = formData.preferredFileName
+        this.preferredFolderPath = formData.preferredFolderPath
+        this.nsfwFolder = formData.nsfwFolder
     }
 
     initFromRemoteAnimeData(remoteData){
@@ -67,6 +70,7 @@ class AnimeData {
         this.tmdbSeasonId = remoteData.tmdbSeasonId || 1
         this.preferredFileName = remoteData.preferredFileName || ''
         this.preferredFolderPath = remoteData.preferredFolderPath || ''
+        this.nsfwFolder = remoteData.nsfwFolder || false
         this.tmdbOriginalName = remoteData.tmdbOriginalName || ''
         this.startDate = new Date(remoteData.date) || new Date()
         this.totalEps = parseInt(remoteData.totalEpisodes) || 0

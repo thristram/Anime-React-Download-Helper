@@ -97,8 +97,9 @@ class HTTPClient {
         await this.updateBulkCollectionStatus(requestBody)
         return await this.updateAdditionalAnimeData(animeId, addtionalInfo)
     }
-    async updateAdditionalAnimeData(animeId, {tmdbId, tmdbSeasonId, preferredFileName, preferredFolderPath, searchKeywords}) {
-        let requestBody = {tmdbId, tmdbSeasonId, preferredFileName, preferredFolderPath, searchKeywords}
+    async updateAdditionalAnimeData(animeId, {tmdbId, tmdbSeasonId, preferredFileName, preferredFolderPath, nsfwFolder, searchKeywords}) {
+        console.log("updateAdditionalAnimeData: ", tmdbId, tmdbSeasonId, preferredFileName, preferredFolderPath, nsfwFolder, searchKeywords)
+        let requestBody = {tmdbId, tmdbSeasonId, preferredFileName, preferredFolderPath, nsfwFolder, searchKeywords}
         const response = await this.axios.post(`/api/anime/${animeId}/update`, requestBody)   
         return response.data
     }
