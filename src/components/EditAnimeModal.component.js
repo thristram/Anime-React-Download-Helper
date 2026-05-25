@@ -20,7 +20,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
         preferredFolderPath: '',
         nsfwFolder: false,
         tmdbSeasonId: 1,
-        searchKeywords: [{ keyword: '', offset: 0 }]
+        searchKeywords: [{ keyword: '', offset: 0, isPreferred: false }]
     });
 
     // Load existing data when editing
@@ -29,7 +29,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
             // Reset search keyword rows when modal closes so next open starts fresh
             setFormData(prev => ({
                 ...prev,
-                searchKeywords: [{ keyword: '', offset: 0 }]
+                searchKeywords: [{ keyword: '', offset: 0, isPreferred: false }]
             }));
             return;
         }
@@ -47,9 +47,10 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                         const rows = fetched.length > 0
                             ? fetched.map(k => ({
                                 keyword: (k && typeof k === 'object') ? (k.keyword || '') : String(k ?? ''),
-                                offset: (k && typeof k === 'object') ? (k.offset ?? 0) : 0
+                                offset: (k && typeof k === 'object') ? (k.offset ?? 0) : 0,
+                                isPreferred: (k && typeof k === 'object') ? !!k.isPreferred : false
                             }))
-                            : [{ keyword: '', offset: 0 }];
+                            : [{ keyword: '', offset: 0, isPreferred: false }];
                         setFormData(prev => ({ ...prev, searchKeywords: rows }));
                     } catch (err) {
                         console.error('Failed to fetch anime keywords:', err);
@@ -79,9 +80,15 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
     const handleSearchKeywordChange = (index, field, value) => {
         setFormData(prev => {
             const updated = [...prev.searchKeywords];
+            let nextValue = value;
+            if (field === 'offset') {
+                nextValue = value === '' ? '' : Number(value);
+            } else if (field === 'isPreferred') {
+                nextValue = !!value;
+            }
             updated[index] = {
                 ...updated[index],
-                [field]: field === 'offset' ? (value === '' ? '' : Number(value)) : value
+                [field]: nextValue
             };
             return { ...prev, searchKeywords: updated };
         });
@@ -90,7 +97,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
     const addSearchKeywordRow = () => {
         setFormData(prev => ({
             ...prev,
-            searchKeywords: [...prev.searchKeywords, { keyword: '', offset: 0 }]
+            searchKeywords: [...prev.searchKeywords, { keyword: '', offset: 0, isPreferred: false }]
         }));
     };
 
@@ -118,7 +125,8 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                 .filter(row => row.keyword && row.keyword.trim() !== '')
                 .map(row => ({
                     keyword: row.keyword.trim(),
-                    offset: Number(row.offset) || 0
+                    offset: Number(row.offset) || 0,
+                    isPreferred: !!row.isPreferred
                 })),
         };
 
@@ -147,8 +155,12 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
 
     const updateForm = (anime) => {
         const existingKeywords = anime && Array.isArray(anime.searchKeywords) && anime.searchKeywords.length > 0
-            ? anime.searchKeywords.map(k => ({ keyword: k.keyword || '', offset: k.offset ?? 0 }))
-            : [{ keyword: '', offset: 0 }];
+            ? anime.searchKeywords.map(k => ({
+                keyword: k.keyword || '',
+                offset: k.offset ?? 0,
+                isPreferred: !!k.isPreferred
+            }))
+            : [{ keyword: '', offset: 0, isPreferred: false }];
         setFormData({
             name: anime ? (anime.getDisplayName() || '') : '',
             subtitle: anime ? (anime.subtitle || '') : '',
@@ -286,17 +298,16 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                                 />
                             </Form.Group>
                         </Col>
-                        <Col xs={2}>
-                            <Form.Group className="mb-3" controlId="new-anime-nsfw-folder">
-                                <Form.Label>NSFW:</Form.Label>
-                                <Form.Check
-                                    className="mt-1"
-                                    type="checkbox"
-                                    name="nsfwFolder"
-                                    checked={!!formData.nsfwFolder}
-                                    onChange={handleInputChange}
-                                />
-                            </Form.Group>
+
+                        <Col xs={2} className="d-flex align-items-center">
+                            <Form.Check
+                                className="mt-3"
+                                label="NSFW"
+                                type="checkbox"
+                                name="nsfwFolder"
+                                checked={!!formData.nsfwFolder}
+                                onChange={handleInputChange}
+                            />
                         </Col>
                     </Row>
                     <Form.Group className="mb-3">
@@ -313,7 +324,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                         </div>
                         {formData.searchKeywords.map((row, index) => (
                             <Row key={index} className="mb-2">
-                                <Col xs={8}>
+                                <Col xs={7}>
                                     <Form.Control
                                         type="text"
                                         placeholder="Keyword"
@@ -321,12 +332,22 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                                         onChange={(e) => handleSearchKeywordChange(index, 'keyword', e.target.value)}
                                     />
                                 </Col>
-                                <Col xs={3}>
+                                <Col xs={2}>
                                     <Form.Control
                                         type="number"
                                         placeholder="Offset"
                                         value={row.offset}
                                         onChange={(e) => handleSearchKeywordChange(index, 'offset', e.target.value)}
+                                    />
+                                </Col>
+                                <Col xs={2} className="d-flex align-items-center">
+                                    <Form.Check
+                                        type="checkbox"
+                                        id={`search-keyword-preferred-${index}`}
+                                        label="Preferred"
+                                        checked={!!row.isPreferred}
+                                        onChange={(e) => handleSearchKeywordChange(index, 'isPreferred', e.target.checked)}
+                                        title="Preferred"
                                     />
                                 </Col>
                                 <Col xs={1} className="d-flex align-items-center justify-content-end py-2 pt-1">
