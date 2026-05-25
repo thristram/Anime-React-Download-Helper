@@ -21,6 +21,8 @@ class AnimeData {
         this.tmdbId = ""
         this.tmdbSeasonId = 1
         this.preferredFileName = ''
+        this.preferredFolderPath = ''
+        this.tmdbOriginalName = ''
         this.rating = 0
         this.watchStatus = anime.watchStatus || 0; // 0: Not watched, 1: Completed, 2: Watching Every Week, 3: Watching but wait until the end, -1: Withdrawn
         this.interested = anime.interested || false;
@@ -64,6 +66,8 @@ class AnimeData {
         this.tmdbId = (remoteData.tmdbId && parseInt(remoteData.tmdbId) && parseInt(remoteData.tmdbId) > 0) ? parseInt(remoteData.tmdbId) : '' || ''
         this.tmdbSeasonId = remoteData.tmdbSeasonId || 1
         this.preferredFileName = remoteData.preferredFileName || ''
+        this.preferredFolderPath = remoteData.preferredFolderPath || ''
+        this.tmdbOriginalName = remoteData.tmdbOriginalName || ''
         this.startDate = new Date(remoteData.date) || new Date()
         this.totalEps = parseInt(remoteData.totalEpisodes) || 0
         this.imgUrl = remoteData.images || ''

@@ -17,6 +17,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
         downloadUrl: '',
         tmdbId: '',
         preferredFileName: '',
+        preferredFolderPath: '',
         tmdbSeasonId: 1,
         searchKeywords: [{ keyword: '', offset: 0 }]
     });
@@ -108,6 +109,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
             downloadUrl: formData.downloadUrl,
             tmdbId: formData.tmdbId,
             preferredFileName: formData.preferredFileName,
+            preferredFolderPath: formData.preferredFolderPath,
             tmdbSeasonId: formData.tmdbSeasonId,
             searchKeywords: formData.searchKeywords
                 .filter(row => row.keyword && row.keyword.trim() !== '')
@@ -152,6 +154,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
             tmdbId: anime ? (anime.tmdbId || '') : '',
             tmdbSeasonId: anime ? (anime.tmdbSeasonId || 1) : 1,
             preferredFileName: anime ? (anime.preferredFileName || '') : '',
+            preferredFolderPath: anime ? (anime.preferredFolderPath || '') : '',
             searchKeywords: existingKeywords
         });
     }
@@ -254,16 +257,32 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                             </Form.Group>
                         </Col>
                     </Row>
-                    <Form.Group className="mb-3" controlId="new-anime-preferred-file-name">
-                        <Form.Label>Preferred File Name:</Form.Label>
-                        <Form.Control 
-                        type="text" 
-                        placeholder="Please enter your preferred file name" 
-                        name="preferredFileName"
-                        value={formData.preferredFileName}
-                        onChange={handleInputChange}
-                        />
-                    </Form.Group>
+                    <Row>
+                        <Col xs={6}>
+                            <Form.Group className="mb-3" controlId="new-anime-preferred-file-name">
+                                <Form.Label>Preferred File Name:</Form.Label>
+                                <Form.Control 
+                                type="text" 
+                                placeholder={animeId ? animeListManager.getAnime(animeId).tmdbOriginalName : 'Please enter your preferred file name'}
+                                name="preferredFileName"
+                                value={formData.preferredFileName}
+                                onChange={handleInputChange}
+                                />
+                            </Form.Group>
+                        </Col>
+                        <Col xs={6}>
+                            <Form.Group className="mb-3" controlId="new-anime-preferred-folder-path">
+                                <Form.Label>Preferred Folder Path:</Form.Label>
+                                <Form.Control 
+                                type="text" 
+                                placeholder="Please enter your preferred folder path" 
+                                name="preferredFolderPath"
+                                value={formData.preferredFolderPath}
+                                onChange={handleInputChange}
+                                />
+                            </Form.Group>
+                        </Col>
+                    </Row>
                     <Form.Group className="mb-3">
                         <div className="d-flex justify-content-between align-items-center mb-2">
                             <Form.Label className="mb-0">Search Keywords:</Form.Label>

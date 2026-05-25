@@ -94,6 +94,7 @@ class AnimeListManager {
           tmdbId: formData.tmdbId,
           tmdbSeasonId: formData.tmdbSeasonId,
           preferredFileName: formData.preferredFileName,
+          preferredFolderPath: formData.preferredFolderPath,
           searchKeywords: formData.searchKeywords,
         }
       });
@@ -119,6 +120,7 @@ class AnimeListManager {
             tmdbId: formData.tmdbId,
             tmdbSeasonId: formData.tmdbSeasonId,
             preferredFileName: formData.preferredFileName,
+            preferredFolderPath: formData.preferredFolderPath,
             searchKeywords: formData.searchKeywords,
           }
 
