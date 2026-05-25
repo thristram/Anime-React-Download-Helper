@@ -89,7 +89,13 @@ class AnimeListManager {
       const remoteAnimeData = await httpClient.collectAnime({
         bgmId: keywordHelper.getBgmIdFromUrl(formData.imgUrl),
         mikananiId: keywordHelper.getMikananiIdFromUrl(formData.downloadUrl),
-        subtitle: formData.subtitle
+        subtitle: formData.subtitle,
+        addtionalInfo: {
+          tmdbId: formData.tmdbId,
+          tmdbSeasonId: formData.tmdbSeasonId,
+          preferredFileName: formData.preferredFileName,
+          searchKeywords: formData.searchKeywords,
+        }
       });
       if(remoteAnimeData.success){
         newAnime.initFromRemoteAnimeData(remoteAnimeData.data);
@@ -108,7 +114,14 @@ class AnimeListManager {
         const response = await httpClient.updateAnimeCollection({
           animeId: anime.id,
           mikananiId: keywordHelper.getMikananiIdFromUrl(formData.downloadUrl),
-          subtitle: formData.subtitle
+          subtitle: formData.subtitle,
+          addtionalInfo: {
+            tmdbId: formData.tmdbId,
+            tmdbSeasonId: formData.tmdbSeasonId,
+            preferredFileName: formData.preferredFileName,
+            searchKeywords: formData.searchKeywords,
+          }
+
         });
         if(response.success){
           anime.initAnimeFromFormData(formData);

@@ -19,6 +19,8 @@ class AnimeData {
         this.keyword = ""
         this.bgmId = ""
         this.tmdbId = ""
+        this.tmdbSeasonId = 1
+        this.preferredFileName = ''
         this.rating = 0
         this.watchStatus = anime.watchStatus || 0; // 0: Not watched, 1: Completed, 2: Watching Every Week, 3: Watching but wait until the end, -1: Withdrawn
         this.interested = anime.interested || false;
@@ -49,6 +51,9 @@ class AnimeData {
         this.downloadUrl = formData.downloadUrl
         this.mikananiId = keywordHelper.getMikananiIdFromUrl(this.downloadUrl)
         this.subtitle = formData.subtitle
+        this.tmdbId = formData.tmdbId
+        this.tmdbSeasonId = formData.tmdbSeasonId
+        this.preferredFileName = formData.preferredFileName
     }
 
     initFromRemoteAnimeData(remoteData){
@@ -57,6 +62,8 @@ class AnimeData {
         this.origionalName = remoteData.originalName
         this.bgmId = remoteData.bgmId || ''
         this.tmdbId = (remoteData.tmdbId && parseInt(remoteData.tmdbId) && parseInt(remoteData.tmdbId) > 0) ? parseInt(remoteData.tmdbId) : '' || ''
+        this.tmdbSeasonId = remoteData.tmdbSeasonId || 1
+        this.preferredFileName = remoteData.preferredFileName || ''
         this.startDate = new Date(remoteData.date) || new Date()
         this.totalEps = parseInt(remoteData.totalEpisodes) || 0
         this.imgUrl = remoteData.images || ''
@@ -70,6 +77,8 @@ class AnimeData {
 
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
+
+        
 
     }
 
@@ -137,8 +146,9 @@ class AnimeData {
         }
         return this.tmdbId && parseInt(this.tmdbId) && parseInt(this.tmdbId) > 0;
     }
-    getTmdbUrl(){
-        return this.tmdbId ? `https://www.themoviedb.org/tv/${this.tmdbId}` : '';
+    getTmdbUrl(tmdbId){
+        const tmdbPrefix = "https://www.themoviedb.org/tv/";
+        return tmdbId ? `${tmdbPrefix}${tmdbId}` : this.tmdbId ? `${tmdbPrefix}${this.tmdbId}` : '';
     }
 
     getWatchStatusText(){
@@ -180,6 +190,12 @@ class AnimeData {
             default:
                 return "primary";
         }
+    }
+
+    async fetchAnimeKeywords(){
+        const keywords = await httpClient.getAnimeKeywords(this.id)
+        console.log(keywords)
+        return keywords
     }
 
     processAnimeExternalDbData(){

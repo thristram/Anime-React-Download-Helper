@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useContext, useEffect } from 'react';
-import { Modal, Button, Form } from 'react-bootstrap';
+import { Modal, Button, Form, InputGroup, Row, Col } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import animeListManager from '@/lib/AnimeListManager';
 import { AppContext } from '@/AppContext';
@@ -14,21 +14,53 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
         name: '',
         subtitle: '',
         imgUrl: '',
-        downloadUrl: ''
+        downloadUrl: '',
+        tmdbId: '',
+        preferredFileName: '',
+        tmdbSeasonId: 1,
+        searchKeywords: [{ keyword: '', offset: 0 }]
     });
 
     // Load existing data when editing
     useEffect(() => {
+        if (!show) {
+            // Reset search keyword rows when modal closes so next open starts fresh
+            setFormData(prev => ({
+                ...prev,
+                searchKeywords: [{ keyword: '', offset: 0 }]
+            }));
+            return;
+        }
+
+        let cancelled = false;
         if (animeId) {
             const anime = animeListManager.getAnime(animeId);
             if (anime) {
                 updateForm(anime);
+                (async () => {
+                    try {
+                        const keywords = await anime.fetchAnimeKeywords();
+                        if (cancelled) return;
+                        const fetched = Array.isArray(keywords) ? keywords : [];
+                        const rows = fetched.length > 0
+                            ? fetched.map(k => ({
+                                keyword: (k && typeof k === 'object') ? (k.keyword || '') : String(k ?? ''),
+                                offset: (k && typeof k === 'object') ? (k.offset ?? 0) : 0
+                            }))
+                            : [{ keyword: '', offset: 0 }];
+                        setFormData(prev => ({ ...prev, searchKeywords: rows }));
+                    } catch (err) {
+                        console.error('Failed to fetch anime keywords:', err);
+                    }
+                })();
             }
         } else {
             // Reset form for new anime
-            updateForm()
+            updateForm();
         }
-    }, [animeId]);
+
+        return () => { cancelled = true; };
+    }, [animeId, show]);
 
     // Handle input changes
     const handleInputChange = (e) => {
@@ -40,6 +72,32 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
         }));
     };
 
+    // Handle search keyword row changes
+    const handleSearchKeywordChange = (index, field, value) => {
+        setFormData(prev => {
+            const updated = [...prev.searchKeywords];
+            updated[index] = {
+                ...updated[index],
+                [field]: field === 'offset' ? (value === '' ? '' : Number(value)) : value
+            };
+            return { ...prev, searchKeywords: updated };
+        });
+    };
+
+    const addSearchKeywordRow = () => {
+        setFormData(prev => ({
+            ...prev,
+            searchKeywords: [...prev.searchKeywords, { keyword: '', offset: 0 }]
+        }));
+    };
+
+    const removeSearchKeywordRow = (index) => {
+        setFormData(prev => ({
+            ...prev,
+            searchKeywords: prev.searchKeywords.filter((_, i) => i !== index)
+        }));
+    };
+
     // Handle form submission
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -47,12 +105,22 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
         const animeData = {
             subtitle: formData.subtitle,
             imgUrl: formData.imgUrl,
-            downloadUrl: formData.downloadUrl
+            downloadUrl: formData.downloadUrl,
+            tmdbId: formData.tmdbId,
+            preferredFileName: formData.preferredFileName,
+            tmdbSeasonId: formData.tmdbSeasonId,
+            searchKeywords: formData.searchKeywords
+                .filter(row => row.keyword && row.keyword.trim() !== '')
+                .map(row => ({
+                    keyword: row.keyword.trim(),
+                    offset: Number(row.offset) || 0
+                })),
         };
 
         if (animeId) {
             // Update existing anime
             let result = await animeListManager.updateAnimeFromFormData(animeId, animeData);
+            console.log(animeData);
             if(result.success){
                 toast.success('Successfully updated anime');
             } else {
@@ -73,11 +141,18 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
     };
 
     const updateForm = (anime) => {
+        const existingKeywords = anime && Array.isArray(anime.searchKeywords) && anime.searchKeywords.length > 0
+            ? anime.searchKeywords.map(k => ({ keyword: k.keyword || '', offset: k.offset ?? 0 }))
+            : [{ keyword: '', offset: 0 }];
         setFormData({
             name: anime ? (anime.getDisplayName() || '') : '',
             subtitle: anime ? (anime.subtitle || '') : '',
             imgUrl: anime ? (anime.imgUrl || '') : '',
-            downloadUrl: anime ? (anime.downloadUrl || '') : ''
+            downloadUrl: anime ? (anime.downloadUrl || '') : '',
+            tmdbId: anime ? (anime.tmdbId || '') : '',
+            tmdbSeasonId: anime ? (anime.tmdbSeasonId || 1) : 1,
+            preferredFileName: anime ? (anime.preferredFileName || '') : '',
+            searchKeywords: existingKeywords
         });
     }
     const handleDelete = async () => {
@@ -95,34 +170,40 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
 
     return (
         
-            <Modal show={show} onHide={onHide} centered>
+            <Modal show={show} onHide={onHide} centered size="lg">
                 <Modal.Header closeButton>
                     <Modal.Title>{animeId ? formData.name : "New Anime"}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                 <Form id="newAnimeModal">
-                    <Form.Group className="mb-3" controlId="new-anime-download-url">
-                        <Form.Label>Download URL:</Form.Label>
-                        <Form.Control 
-                        type="url" 
-                        placeholder="Please enter the download URL" 
-                        name="downloadUrl"
-                        value={formData.downloadUrl}
-                        onChange={handleInputChange}
-                        required
-                        />
-                    </Form.Group>
-                    <Form.Group className="mb-3" controlId="new-anime-subtitle">
-                        <Form.Label>Subtitle:</Form.Label>
-                        <Form.Control 
-                        type="text" 
-                        placeholder="Please enter the subtitle" 
-                        name="subtitle"
-                        value={formData.subtitle}
-                        onChange={handleInputChange}
-                        required
-                        />
-                    </Form.Group>
+                    <Row>
+                        <Col xs={8}>
+                            <Form.Group className="mb-3" controlId="new-anime-download-url">
+                                <Form.Label>Download URL:</Form.Label>
+                                <Form.Control 
+                                type="url" 
+                                placeholder="Please enter the download URL" 
+                                name="downloadUrl"
+                                value={formData.downloadUrl}
+                                onChange={handleInputChange}
+                                required
+                                />
+                            </Form.Group>
+                        </Col>
+                        <Col xs={4}>
+                            <Form.Group className="mb-3" controlId="new-anime-subtitle">
+                                <Form.Label>Subtitle:</Form.Label>
+                                <Form.Control 
+                                type="text" 
+                                placeholder="Please enter the subtitle" 
+                                name="subtitle"
+                                value={formData.subtitle}
+                                onChange={handleInputChange}
+                                required
+                                />
+                            </Form.Group>
+                        </Col>
+                    </Row>
                     {!animeId && <Form.Group className="mb-3" controlId="new-anime-cover-url">
                         <Form.Label>Cover URL:</Form.Label>
                         <Form.Control 
@@ -134,6 +215,100 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                         required
                         />
                     </Form.Group>}
+                    <Row>
+                        <Col xs={8}>
+                            <Form.Group className="mb-3" controlId="new-anime-tmdb-id">
+                                <Form.Label>TMDB ID:</Form.Label>
+                                <InputGroup>
+                                    <Form.Control 
+                                    type="text" 
+                                    placeholder="Please enter the TMDB ID" 
+                                    name="tmdbId"
+                                    value={formData.tmdbId}
+                                    onChange={handleInputChange}
+                                    required
+                                    />
+                                    {formData.tmdbId && (
+                                        <Button
+                                            variant="outline-secondary"
+                                            size="sm"
+                                            onClick={() => window.open(animeListManager.getAnime(animeId).getTmdbUrl(formData.tmdbId), '_blank', 'noopener,noreferrer')}
+                                            title="Open on TMDB"
+                                        >
+                                            Open
+                                        </Button>
+                                    )}
+                                </InputGroup>
+                            </Form.Group>
+                        </Col>
+                        <Col xs={4}>
+                            <Form.Group className="mb-3" controlId="new-tmdb-season-id">
+                                <Form.Label>TMDB Season:</Form.Label>
+                                <Form.Control 
+                                type="text" 
+                                placeholder="TMDBSeason" 
+                                name="tmdbSeasonId"
+                                value={formData.tmdbSeasonId}
+                                onChange={handleInputChange}
+                                />
+                            </Form.Group>
+                        </Col>
+                    </Row>
+                    <Form.Group className="mb-3" controlId="new-anime-preferred-file-name">
+                        <Form.Label>Preferred File Name:</Form.Label>
+                        <Form.Control 
+                        type="text" 
+                        placeholder="Please enter your preferred file name" 
+                        name="preferredFileName"
+                        value={formData.preferredFileName}
+                        onChange={handleInputChange}
+                        />
+                    </Form.Group>
+                    <Form.Group className="mb-3">
+                        <div className="d-flex justify-content-between align-items-center mb-2">
+                            <Form.Label className="mb-0">Search Keywords:</Form.Label>
+                            <Button
+                                variant="outline-primary"
+                                size="sm"
+                                onClick={addSearchKeywordRow}
+                                title="Add keyword"
+                            >
+                                +
+                            </Button>
+                        </div>
+                        {formData.searchKeywords.map((row, index) => (
+                            <Row key={index} className="mb-2">
+                                <Col xs={8}>
+                                    <Form.Control
+                                        type="text"
+                                        placeholder="Keyword"
+                                        value={row.keyword}
+                                        onChange={(e) => handleSearchKeywordChange(index, 'keyword', e.target.value)}
+                                    />
+                                </Col>
+                                <Col xs={3}>
+                                    <Form.Control
+                                        type="number"
+                                        placeholder="Offset"
+                                        value={row.offset}
+                                        onChange={(e) => handleSearchKeywordChange(index, 'offset', e.target.value)}
+                                    />
+                                </Col>
+                                <Col xs={1} className="d-flex align-items-center justify-content-end py-2 pt-1">
+                                    <Button
+                                        variant="outline-danger"
+                                        size="sm"
+                                        onClick={() => removeSearchKeywordRow(index)}
+                                        disabled={formData.searchKeywords.length === 1}
+                                        title="Remove keyword"
+                                    >
+                                        &times;
+                                    </Button>
+                                </Col>
+                            </Row>
+                        ))}
+                    </Form.Group>
+                    
                 </Form>
                     
                 </Modal.Body>

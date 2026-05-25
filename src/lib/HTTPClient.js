@@ -33,6 +33,21 @@ class HTTPClient {
         }
     }
 
+    async getAnimeKeywords(animeId) {
+        try {
+            const response = await this.axios.get(`/api/anime/${animeId}/searchkeywords`)
+            return response.data.success && response.data.data ? response.data.data : []
+        } catch (error) {
+            console.error('Error getting customer collection data:', error);
+            return {
+                success: false,
+                message: error.response?.data?.message || 'Failed to get customer collection data',
+                data: null
+            };
+        }
+ 
+    }
+
     async collectAnime(animeData) {
         try {
             const response = await this.axios.post(`/api/collection/anime/localized/add`, animeData)
@@ -61,7 +76,7 @@ class HTTPClient {
         }
     }
 
-    async updateAnimeCollection({animeId, mikananiId, subtitle}) {
+    async updateAnimeCollection({animeId, mikananiId, subtitle, addtionalInfo}) {
         let requestBody = [{
             contentType: 2,
             contentId: animeId,
@@ -79,7 +94,13 @@ class HTTPClient {
             status: mikananiId ? 1 : 0,
             context: mikananiId || '',
         }]
-        return await this.updateBulkCollectionStatus(requestBody)
+        await this.updateBulkCollectionStatus(requestBody)
+        return await this.updateAdditionalAnimeData(animeId, addtionalInfo)
+    }
+    async updateAdditionalAnimeData(animeId, {tmdbId, tmdbSeasonId, preferredFileName, searchKeywords}) {
+        let requestBody = {tmdbId, tmdbSeasonId, preferredFileName, searchKeywords}
+        const response = await this.axios.post(`/api/anime/${animeId}/update`, requestBody)   
+        return response.data
     }
 
     async updateCollectionStatus({contentType, contentId, refId, statusType, status, context}) {
