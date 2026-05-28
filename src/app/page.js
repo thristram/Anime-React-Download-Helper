@@ -4,12 +4,13 @@ import { useState, useEffect, useContext } from 'react';
 import { ToastContainer, toast } from 'react-toastify';
 import { AppContext } from '@/AppContext';
 import TrackAnimeProgressComponent from '@/components/TrackAnimeProgress.component';
+import AnimeDownloadFolderComponent from '@/components/AnimeDownloadFolder.component';
 import OutputTextComponent from '@/components/OutputText.component';
 import animeListManager from '@/lib/AnimeListManager';
 import InputTextComponent from '@/components/InputText.component';
 
 export default function Home() {
-  const [requestMethod, setRequestMethod] = useState(3);
+  const [requestMethod, setRequestMethod] = useState(5);
   const { updateCurrentTab, updateOutputText, currentTab } = useContext(AppContext);
   const [refreshTick, setRefreshTick] = useState(0);
 
@@ -65,12 +66,15 @@ export default function Home() {
             <option value={2}>Remove TC</option>
             <option value={3}>Track Progress</option>
             <option value={4}>Extract Magnet Links</option>
+            <option value={5}>Review Download Folder</option>
             </select>
           </form>
         </div>
         {(requestMethod === 1 || requestMethod === 2 || requestMethod === 4) && <InputTextComponent />}
         {requestMethod === 3 && <TrackAnimeProgressComponent key={refreshTick}/>}
-        {(requestMethod === 1 || requestMethod === 2 || requestMethod === 4) && <OutputTextComponent />}
+        {requestMethod === 5 && <AnimeDownloadFolderComponent/>}
+        {(requestMethod === 1 || requestMethod === 2 || requestMethod === 4 || requestMethod === 5) && <OutputTextComponent />}
+        
         <ToastContainer />
       </div>
 

@@ -47,6 +47,21 @@ class HTTPClient {
         }
  
     }
+    async listDownloadFolder(pathList) {
+        console.log("listDownloadFolder: ", JSON.stringify(pathList))
+        try {
+            const response = await this.axios.post(`/api/downloads/scan`, pathList)
+            return response.data.success && response.data.data ? response.data.data : []
+        } catch (error) {
+            console.error('Error list download folder data:', error);
+            return {
+                success: false,
+                message: error.response?.data?.message || 'Failed to get customer collection data',
+                data: null
+            };
+        }
+ 
+    }
 
     async collectAnime(animeData) {
         try {

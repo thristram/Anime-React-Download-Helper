@@ -144,6 +144,7 @@ class AnimeData {
     getDisplayName(){
         return this.name ? this.name : this.origionalName;
     }
+
     getRating(){
         return this.rating ? this.rating.toFixed(1) : "N/A";
     }

@@ -1,0 +1,132 @@
+'use client';
+
+import React, { useState, useContext } from 'react';
+import animeListManager from '@/lib/AnimeListManager';
+import downloadManager from '@/lib/DownloadManagr';
+import AnimeDownloadFile from '@/lib/AnimeDownloadFile';
+import { AppContext } from '@/AppContext';
+import { Button, Tooltip, OverlayTrigger, Accordion, Card, useAccordionButton, Table } from 'react-bootstrap';
+
+const CustomToggle = ({ children, eventKey }) => {
+    const decoratedOnClick = useAccordionButton(eventKey, () =>
+      console.log('totally custom!'),
+    );
+  
+    return (
+      <button
+        className="btn btn-sm btn-outline-primary justify-content-end align-items-end float-end"
+        type="button"
+        onClick={decoratedOnClick}
+      >
+        {children}
+      </button>
+    );
+  }
+const copyTextToClipboard = (text) => {
+    navigator.clipboard.writeText(text);
+    console.log('Text copied to clipboard successfully!' + text);
+}
+const AnimeDownloadFileComponent = (fileId) => {
+    const fileObject = downloadManager.getFileById(fileId.fileId);
+    console.log(fileId.fileId);
+    if(!fileObject) return null;
+    const animeObject = animeListManager.getAnime(fileObject.animeId);
+    if(!animeObject) return null;
+    return (
+        <Accordion defaultActiveKey="0">
+            
+            <Card>
+                <Card.Header>
+                    <div className="row align-items-center">
+                        <div className="col-auto d-flex align-items-center">
+                            <div 
+                                className="rounded-2"
+                                style={{ width: "60px", height: "60px", backgroundImage: `url(${animeObject.imgUrl}`, backgroundSize: "cover", backgroundPosition: "center" }}
+                            ></div>
+                        </div>
+                        <div className="col">
+                            <h5 className="mb-0">{fileObject.getDisplayName()}</h5>
+                            <small className="text-muted">{fileObject.fullPath}</small>
+                        </div>
+                        <div className="col-auto d-flex align-items-center">
+                            <CustomToggle eventKey="1">+</CustomToggle>
+                        </div>
+                    </div>
+                    
+                </Card.Header>
+                <Accordion.Collapse eventKey="1">
+                <Card.Body>
+                <h5>File Details:</h5>
+                <Table responsive="sm" hover>
+                    
+                    <tbody>
+                    <tr>
+                        <td className="fw-bold">File Name</td>
+                        <td>{fileObject.name}</td>
+                        <td><i className="bi bi-arrow-right"></i></td>
+                        <td>{fileObject.preferredFileName}</td>
+                        
+
+                    </tr>
+                    <tr>
+                        <td className="fw-bold">File Path</td>
+                        <td>{fileObject.fullPath}</td>
+                        <td><i className="bi bi-arrow-right"></i></td>
+                        <td>{fileObject.preferredFolderPath}/{fileObject.preferredFileName}</td>
+
+                    </tr>
+                    <tr>
+                        <td className="fw-bold">File Size</td>
+                        <td>{fileObject.getFileSize()}</td>
+                        <td></td>
+                        <td></td>
+     
+                    </tr>
+                    <tr>
+                        <td className="fw-bold">Extension</td>
+                        <td>{fileObject.extension}</td>
+                        <td></td>
+                        <td></td>
+     
+                    </tr>
+                    <tr>
+                        <td className="fw-bold">Preferred</td>
+                        <td><i className={fileObject.isPreferred ? "bi bi-check-lg text-success" : "bi bi-x-lg text-danger"}></i></td>
+                        <td></td>
+                        <td></td>
+     
+                    </tr>
+                    </tbody>
+                </Table>
+                <h5>Steps:</h5>
+                <Table responsive="sm" hover>
+                    
+                    <tbody>
+                    {fileObject.steps.map((step, index) => {
+                        
+                        return (
+                            <tr key={index}>
+                                <td className="fw-bold">{index + 1}</td>
+                                <td style={{"minWidth": "80px"}}><i className={step.pathExist ? "bi bi-check-lg text-success" : "bi bi-x-lg text-danger"}></i> Path</td>
+                                <td style={{"minWidth": "100px"}}><i className={step.pathExist ? "bi bi-check-lg text-success" : "bi bi-x-lg text-danger"}></i> Matched</td>
+                                <td>{step.type}</td>
+                                <td><pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', marginBottom: 0 }}><code>{step.command}</code></pre></td>
+                                <td><Button variant="primary btn-sm" onClick={() => {
+                                    copyTextToClipboard(step.command);
+                                }}><i className="bi bi-clipboard"></i></Button></td>
+                            </tr>
+                        )
+                    })}
+                    
+                    
+                    </tbody>
+                </Table>
+                </Card.Body>
+                </Accordion.Collapse>
+            </Card>
+        </Accordion>
+
+    )
+}
+
+export default AnimeDownloadFileComponent;
