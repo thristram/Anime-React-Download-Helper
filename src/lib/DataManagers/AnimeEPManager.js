@@ -1,4 +1,5 @@
-import AnimeEPData from './AnimeEPData.js';
+import AnimeEPData from '../DataTypes/AnimeEPData.js';
+import CollectionManager from '../DataManagers/CollectionManager.js';
 
 class AnimeEPManager {
     constructor(animeId) {
@@ -88,14 +89,6 @@ class AnimeEPManager {
         }
     }
 
-    exportRemoteEpCollectionStatusListByEpisodeIds(episodeIds){
-        let collectionStatusList = [];
-        for(let i in episodeIds){
-            let episode = this.getEpById(episodeIds[i]);
-            collectionStatusList.push(episode.exportDownloadStatus(this.animeId));
-        }
-        return collectionStatusList;
-    }
 
     // Update Methods
     
@@ -107,18 +100,21 @@ class AnimeEPManager {
         return episode.updateDownloadStatus(status);
     }
 
-    updateAllRemainingEpStatusToCompleted() {
+    async updateAllRemainingEpStatusToCompleted() {
         let affectedEpIds = [];
         let epList = this.getSortedEpData(0);
+        const collectionManager = new CollectionManager()
         for(let i in epList){
             let episode = epList[i];
             if(!episode.isDownloaded()){
-                console.log("bulkUpdateAnimeEPStatus: " + this.animeId + "-" + episode.id);
+                console.log("bulkUpdateAnimeEPStatusByAnimeId: " + this.animeId + "-" + episode.id);
                 affectedEpIds.push(episode.id);
                 episode.updateDownloadStatus(1);
+                collectionManager.buildEpisodeDownloadCollectionItem(this.animeId, episode.id, 1, false);
             }
         }
-        return this.exportRemoteEpCollectionStatusListByEpisodeIds(affectedEpIds);
+        await collectionManager.updateRemoteCollectionStatus();
+        return affectedEpIds
     }
     
     // Internal Methods

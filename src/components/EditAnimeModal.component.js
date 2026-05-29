@@ -3,7 +3,7 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { Modal, Button, Form, InputGroup, Row, Col } from 'react-bootstrap';
 import { toast } from 'react-toastify';
-import animeListManager from '@/lib/AnimeListManager';
+import animeListManager from '@/lib/DataManagers/AnimeListManager';
 import { AppContext } from '@/AppContext';
 
 const EditAnimeModalComponent = ({ show, onHide, animeId }) => {

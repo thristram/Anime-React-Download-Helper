@@ -2,8 +2,8 @@
 
 import React, { useState, useContext } from 'react';
 import { toast } from 'react-toastify';
-import animeListManager from '@/lib/AnimeListManager';
-import downloadCommendsManager from '@/lib/DownloadCommendsManager';
+import animeListManager from '@/lib/DataManagers/AnimeListManager';
+import downloadCommendsManager from '@/lib/DataManagers/DownloadCommendsManager';
 import { AppContext } from '@/AppContext';
 
 const OutputTextComponent = ({animeObject}) => {

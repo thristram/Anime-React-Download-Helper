@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useContext } from 'react';
-import animeListManager from '@/lib/AnimeListManager';
+import animeListManager from '@/lib/DataManagers/AnimeListManager';
 import { AppContext } from '@/AppContext';
 import { Button, Tooltip, OverlayTrigger } from 'react-bootstrap';
 
@@ -138,7 +138,7 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                         {!animeObject.isCompleted() && animeObject.hasFinishedAir() &&
                         <div className="btn-group mb-3" role="group" aria-label="First group" key={`progress-${animeObject.id}-complete-all`}>
                             <button type="button" className="btn btn-outline-primary btn-sm" onClick={async () => {
-                                    await animeListManager.bulkUpdateAnimeEPStatus(animeObject.id)
+                                    await animeListManager.bulkUpdateAnimeEPStatusByAnimeId(animeObject.id)
                                     setTick(tick + 1)
                                 }}>Complete All</button>
                         </div>

@@ -1,4 +1,4 @@
-import animeListManager from './AnimeListManager';
+import animeListManager from '../DataManagers/AnimeListManager';
 class AnimeDownloadFile {
     
     constructor(id) {
@@ -13,12 +13,13 @@ class AnimeDownloadFile {
         this.isPreferred = false
         this.preferredFileName = ""
         this.preferredFolderPath = ""
-        this.steps = []
+        this.tasks = []
     }
 
     initFromRemoteData(remoteData){
         this.id = remoteData.id
         this.name = remoteData.name
+        this.displayName = remoteData.displayName
         this.fullPath = remoteData.fullPath
         this.extension = remoteData.extension
         this.size = remoteData.size
@@ -29,17 +30,12 @@ class AnimeDownloadFile {
         this.preferredFileName = remoteData.preferredFileName
         this.preferredFolderPath = remoteData.preferredFolderPath
         this.offset = remoteData.offset
-        this.steps = remoteData.steps
+        this.tasks = remoteData.tasks
         this.getFileSize();
     }
     
     getDisplayName(){
-        const anime = animeListManager.getAnime(this.animeId);
-        let season = anime.tmdbSeasonId ? anime.tmdbSeasonId : 1;
-        let episode = this.episodeNumber ? this.episodeNumber + (this.offset || 0) : 1;
-        let seasonStr = String(season).padStart(2, '0');
-        let episodeStr = String(episode).padStart(2, '0');
-        return `${anime.getDisplayName()} S${seasonStr}E${episodeStr}`;
+        return this.displayName
     }
 
 
@@ -71,7 +67,7 @@ export default AnimeDownloadFile;
                 "isPreferred": true,
                 "preferredFileName": "日本三國 (2026) S01E08.mkv",
                 "preferredFolderPath": "/日本三国 S1",
-                "steps": [
+                "tasks": [
                     {
                         "initialized": true,
                         "pathExist": true,

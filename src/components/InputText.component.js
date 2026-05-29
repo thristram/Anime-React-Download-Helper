@@ -2,9 +2,9 @@
 
 import React, { useState, useContext, useEffect, useCallback } from 'react';
 import { toast } from 'react-toastify';
-import animeListManager from '@/lib/AnimeListManager';
+import animeListManager from '@/lib/DataManagers/AnimeListManager';
 import { AppContext } from '@/AppContext';
-import downloadCommendsManager from '@/lib/DownloadCommendsManager';
+import downloadCommendsManager from '@/lib/DataManagers/DownloadCommendsManager';
 
 const InputTextComponent = ({animeObject}) => {
     const {outputText, currentTab, updateOutputText, getPreviousTab } = useContext(AppContext);

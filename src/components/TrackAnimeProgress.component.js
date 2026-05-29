@@ -3,7 +3,7 @@
 import React, { useState, useContext, useEffect  } from 'react';
 import { Accordion, Button } from 'react-bootstrap';
 import { AppContext } from '@/AppContext';
-import animeListManager from '@/lib/AnimeListManager';
+import animeListManager from '@/lib/DataManagers/AnimeListManager';
 import AnimeContentComponent from '@/components/AnimeContent.component';
 import EditAnimeModalComponent from '@/components/EditAnimeModal.component';
 

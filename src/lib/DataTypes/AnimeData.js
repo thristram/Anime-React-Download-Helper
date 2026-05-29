@@ -1,7 +1,8 @@
-import uniqueIdHelper from './helpers/uniqueIdHelper.js';
-import httpClient from './HTTPClient.js';
-import keywordHelper from './helpers/keywordHelper.js';
-import AnimeEPManager from './AnimeEPManager.js';
+import uniqueIdHelper from '../helpers/uniqueIdHelper.js';
+import httpClient from '../HTTPClient.js';
+import keywordHelper from '../helpers/keywordHelper.js';
+import AnimeEPManager from '../DataManagers/AnimeEPManager.js';
+import CollectionManager from '../DataManagers/CollectionManager.js';
 
 class AnimeData {
     constructor(anime = {}) {
@@ -129,16 +130,12 @@ class AnimeData {
                     break;
             }
         }
+
+
+        let collectionManager = new CollectionManager()
+        collectionManager.buildUpdateAnimeWatchStatusCollectionItem(this.id, this.watchStatus);
+        await collectionManager.updateRemoteCollectionStatus();
         
-        this.lastUpdate = new Date()
-        await httpClient.updateCollectionStatus({
-            contentType: 2,
-            contentId: this.id,
-            refId: this.id,
-            statusType: 50,
-            status: this.watchStatus,
-            context: '',
-        });
     }
 
     getDisplayName(){
@@ -275,29 +272,19 @@ class AnimeData {
     
     async updateEpStatus(episodeId, status, remoteUpdate = true){
         let updatedStatus = this.episodesManager.updateAnimeEpStatusByEpisodeId(episodeId, status);
-        this.lastUpdate = new Date()
         if(remoteUpdate && updatedStatus !== false){
-            await httpClient.updateCollectionStatus({
-                contentType: 7,
-                contentId: parseInt(episodeId),
-                refId: this.id,
-                statusType: 51,
-                status: updatedStatus,
-                context: '',
-            });
+            const collectionManager = new CollectionManager()
+            collectionManager.buildEpisodeDownloadCollectionItemByStatus(this.id, episodeId, updatedStatus);
+            await collectionManager.updateRemoteCollectionStatus();
         }
     }
     async updateInterestStatus(){
         this.interested = !this.interested;
         this.lastUpdate = new Date()
-        await httpClient.updateCollectionStatus({
-            contentType: 2,
-            contentId: this.id,
-            refId: this.id,
-            statusType: 3,
-            status: this.interested ? 1 : 0,
-            context: '',
-        });
+        let collectionManager = new CollectionManager()
+        collectionManager.buildUpdateAnimeInterestCollectionItem(this.id, this.interested);
+        await collectionManager.updateRemoteCollectionStatus();
+
     }
     hasSeriesFilterItem(filterArray = []){
         let seriesString = this.series.map(item => `${item.year}-${item.month}`);
@@ -327,67 +314,6 @@ class AnimeData {
             subtitle: this.subtitle,
         }
     }
-    exportRemoteData() {
-        let remoteData = []
-        // Type 2: Anime Collected
-        remoteData.push({
-            contentType: 2,
-            contentId: this.id,
-            refId: this.id,
-            customerId: 60000215,
-            statusType: 65,
-            status: 1,
-            context: '',
-            date: this.lastUpdate,
-        })
-        // Type 3: Anime Interested
-        remoteData.push({
-            contentType: 2,
-            contentId: this.id,
-            refId: this.id,
-            customerId: 60000215,
-            statusType: 3,
-            status: this.interested ? 1 : 0,
-            context: '',
-            date: this.lastUpdate,
-        })
-        // Type 66: Anime Subtitle
-        remoteData.push({
-            contentType: 2,
-            contentId: this.id,
-            refId: this.id,
-            customerId: 60000215,
-            statusType: 66,
-            status: this.subtitle ? 1 : 0,
-            context: this.subtitle ? this.subtitle : '',
-            date: this.lastUpdate,
-        })
-        // Type 67: Anime Mikanani Id
-        remoteData.push({
-            contentType: 2,
-            contentId: this.id,
-            refId: this.id,
-            customerId: 60000215,
-            statusType: 67,
-            status: this.mikananiId ? 1 : 0,
-            context: this.mikananiId || '',
-            date: this.lastUpdate,
-        })
-
-        // Type 50: Anime Watch Status
-        remoteData.push({
-            contentType: 2,
-            contentId: this.id,
-            refId: this.id,
-            customerId: 60000215,
-            statusType: 50,
-            status: this.watchStatus,
-            context: '',
-            date: this.lastUpdate,
-        })
-        return remoteData;
-    }
-    
     exportSaveData() {
         const saveData = {
             name: this.name,

@@ -1,7 +1,7 @@
-import AnimeData from './AnimeData';
+import AnimeData from '../DataTypes/AnimeData';
 import AnimeSeriesManager from './AnimeSeriesManager';
-import httpClient from './HTTPClient';
-import keywordHelper from './helpers/keywordHelper.js';
+import httpClient from '../HTTPClient';
+import keywordHelper from '../helpers/keywordHelper.js';
 /**
  * Global Anime Data Manager
  * Handles storage, processing, and management of anime data
@@ -280,18 +280,34 @@ class AnimeListManager {
       return list;
     }
     // Episode Management
-    updateAnimeEpStatus(animeId, episodeId) {
+    updateAnimeEpStatus(animeId, episodeId, status) {
       let anime = this.getAnime(animeId);
       if(anime){
         anime.updateEpStatus(episodeId, status);
       }
     }
 
-    async bulkUpdateAnimeEPStatus(animeId){
+    /*
+    episodeList = [
+      {
+        animeId: 1,
+        episodeId: 1,
+        status: 1
+      }
+    ]
+    */
+
+    async bulkUpdateAnimeEPStatusByAnimeEpisodeList(episodeList){
+      
+      if(anime){
+        anime.episodesManager.updateAnimeEpStatusByEpisodeId(episodeId, status);
+      }
+    }
+
+    async bulkUpdateAnimeEPStatusByAnimeId(animeId){
       let anime = this.getAnime(animeId);
       if(anime){
-        let collectionStatusList = anime.episodesManager.updateAllRemainingEpStatusToCompleted();
-        await httpClient.updateBulkCollectionStatus(collectionStatusList);
+        await anime.episodesManager.updateAllRemainingEpStatusToCompleted();
       }
     }
 

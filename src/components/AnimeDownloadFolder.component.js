@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { AppContext } from '@/AppContext';
 import { Spinner, Alert } from 'react-bootstrap';
-import downloadManager from '@/lib/DownloadManagr';
+import downloadManager from '@/lib/DataManagers/DownloadManagr';
 import AnimeDownloadFileComponent from './AnimeDownloadFile.component';
 
 const AnimeDownloadFolderComponent = () => {

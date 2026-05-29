@@ -6,7 +6,7 @@ import { AppContext } from '@/AppContext';
 import TrackAnimeProgressComponent from '@/components/TrackAnimeProgress.component';
 import AnimeDownloadFolderComponent from '@/components/AnimeDownloadFolder.component';
 import OutputTextComponent from '@/components/OutputText.component';
-import animeListManager from '@/lib/AnimeListManager';
+import animeListManager from '@/lib/DataManagers/AnimeListManager';
 import InputTextComponent from '@/components/InputText.component';
 
 export default function Home() {

@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, useContext } from 'react';
-import animeListManager from '@/lib/AnimeListManager';
-import downloadManager from '@/lib/DownloadManagr';
-import AnimeDownloadFile from '@/lib/AnimeDownloadFile';
+import animeListManager from '@/lib/DataManagers/AnimeListManager';
+import downloadManager from '@/lib/DataManagers/DownloadManagr';
+import AnimeDownloadFile from '@/lib/DataTypes/AnimeDownloadFile';
 import { AppContext } from '@/AppContext';
 import { Button, Tooltip, OverlayTrigger, Accordion, Card, useAccordionButton, Table } from 'react-bootstrap';
 
@@ -28,7 +28,7 @@ const copyTextToClipboard = (text) => {
 }
 const AnimeDownloadFileComponent = (fileId) => {
     const fileObject = downloadManager.getFileById(fileId.fileId);
-    console.log(fileId.fileId);
+    console.log(fileObject);
     if(!fileObject) return null;
     const animeObject = animeListManager.getAnime(fileObject.animeId);
     if(!animeObject) return null;
@@ -98,21 +98,21 @@ const AnimeDownloadFileComponent = (fileId) => {
                     </tr>
                     </tbody>
                 </Table>
-                <h5>Steps:</h5>
+                <h5>Tasks:</h5>
                 <Table responsive="sm" hover>
                     
                     <tbody>
-                    {fileObject.steps.map((step, index) => {
+                    {fileObject.tasks.map((task, index) => {
                         
                         return (
                             <tr key={index}>
                                 <td className="fw-bold">{index + 1}</td>
-                                <td style={{"minWidth": "80px"}}><i className={step.pathExist ? "bi bi-check-lg text-success" : "bi bi-x-lg text-danger"}></i> Path</td>
-                                <td style={{"minWidth": "100px"}}><i className={step.pathExist ? "bi bi-check-lg text-success" : "bi bi-x-lg text-danger"}></i> Matched</td>
-                                <td>{step.type}</td>
-                                <td><pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', marginBottom: 0 }}><code>{step.command}</code></pre></td>
+                                <td style={{"minWidth": "80px"}}><i className={task.pathExist ? "bi bi-check-lg text-success" : "bi bi-x-lg text-danger"}></i> Path</td>
+                                <td style={{"minWidth": "100px"}}><i className={task.initialized ? "bi bi-check-lg text-success" : "bi bi-x-lg text-danger"}></i> Matched</td>
+                                <td>{task.type}</td>
+                                <td><pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', marginBottom: 0 }}><code>{task.command}</code></pre></td>
                                 <td><Button variant="primary btn-sm" onClick={() => {
-                                    copyTextToClipboard(step.command);
+                                    copyTextToClipboard(task.command);
                                 }}><i className="bi bi-clipboard"></i></Button></td>
                             </tr>
                         )

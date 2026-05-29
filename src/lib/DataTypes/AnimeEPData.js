@@ -70,16 +70,6 @@ class AnimeEPData {
         return this.status === 1 || this.status === 4;
     }
 
-    exportDownloadStatus(animeId){
-        return {
-            contentType: 7,
-            contentId: this.id,
-            refId: animeId,
-            statusType: 51,
-            status: this.status,
-            context: '',
-        };
-    }
 
     setSortId(sortId){
         this.sortId = sortId;
