@@ -124,6 +124,7 @@ class AnimeListManager {
             preferredFolderPath: formData.preferredFolderPath,
             nsfwFolder: formData.nsfwFolder,
             searchKeywords: formData.searchKeywords,
+            tmdbEpisodeOffset: Number(formData.tmdbEpisodeOffset),
           }
 
         });

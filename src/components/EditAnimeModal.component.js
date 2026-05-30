@@ -20,6 +20,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
         preferredFolderPath: '',
         nsfwFolder: false,
         tmdbSeasonId: 1,
+        tmdbEpisodeOffset: 0,
         searchKeywords: [{ keyword: '', offset: 0, isPreferred: false }]
     });
 
@@ -120,6 +121,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
             preferredFileName: formData.preferredFileName,
             preferredFolderPath: formData.preferredFolderPath,
             tmdbSeasonId: formData.tmdbSeasonId,
+            tmdbEpisodeOffset: formData.tmdbEpisodeOffset,
             nsfwFolder: formData.nsfwFolder,
             searchKeywords: formData.searchKeywords
                 .filter(row => row.keyword && row.keyword.trim() !== '')
@@ -168,6 +170,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
             downloadUrl: anime ? (anime.downloadUrl || '') : '',
             tmdbId: anime ? (anime.tmdbId || '') : '',
             tmdbSeasonId: anime ? (anime.tmdbSeasonId || 1) : 1,
+            tmdbEpisodeOffset: anime ? (anime.tmdbEpisodeOffset || 0) : 0,
             preferredFileName: anime ? (anime.preferredFileName || '') : '',
             preferredFolderPath: anime ? (anime.preferredFolderPath || '') : '',
             nsfwFolder: anime ? (anime.nsfwFolder || false) : false,
@@ -235,7 +238,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                         />
                     </Form.Group>}
                     <Row>
-                        <Col xs={8}>
+                        <Col xs={4}>
                             <Form.Group className="mb-3" controlId="new-anime-tmdb-id">
                                 <Form.Label>TMDB ID:</Form.Label>
                                 <InputGroup>
@@ -258,6 +261,18 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                                         </Button>
                                     )}
                                 </InputGroup>
+                            </Form.Group>
+                        </Col>
+                        <Col xs={4}>
+                            <Form.Group className="mb-3" controlId="new-tmdb-season-id">
+                                <Form.Label>TMDB Offset</Form.Label>
+                                <Form.Control 
+                                type="text" 
+                                placeholder="TMDBEpisodeOffset" 
+                                name="tmdbEpisodeOffset"
+                                value={formData.tmdbEpisodeOffset}
+                                onChange={handleInputChange}
+                                />
                             </Form.Group>
                         </Col>
                         <Col xs={4}>

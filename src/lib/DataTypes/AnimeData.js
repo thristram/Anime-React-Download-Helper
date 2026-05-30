@@ -21,6 +21,7 @@ class AnimeData {
         this.bgmId = ""
         this.tmdbId = ""
         this.tmdbSeasonId = 1
+        this.tmdbEpisodeOffset = 0
         this.preferredFileName = ''
         this.preferredFolderPath = ''
         this.nsfwFolder = false
@@ -57,6 +58,7 @@ class AnimeData {
         this.subtitle = formData.subtitle
         this.tmdbId = formData.tmdbId
         this.tmdbSeasonId = formData.tmdbSeasonId
+        this.tmdbEpisodeOffset = formData.tmdbEpisodeOffset
         this.preferredFileName = formData.preferredFileName
         this.preferredFolderPath = formData.preferredFolderPath
         this.nsfwFolder = formData.nsfwFolder
@@ -69,6 +71,7 @@ class AnimeData {
         this.bgmId = remoteData.bgmId || ''
         this.tmdbId = (remoteData.tmdbId && parseInt(remoteData.tmdbId) && parseInt(remoteData.tmdbId) > 0) ? parseInt(remoteData.tmdbId) : '' || ''
         this.tmdbSeasonId = remoteData.tmdbSeasonId || 1
+        this.tmdbEpisodeOffset = remoteData.tmdbEpisodeOffset || 0
         this.preferredFileName = remoteData.preferredFileName || ''
         this.preferredFolderPath = remoteData.preferredFolderPath || ''
         this.nsfwFolder = remoteData.nsfwFolder || false
