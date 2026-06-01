@@ -12,18 +12,7 @@ import InputTextComponent from '@/components/InputText.component';
 export default function Home() {
   const [requestMethod, setRequestMethod] = useState(5);
   const { updateCurrentTab, updateOutputText, currentTab } = useContext(AppContext);
-  const [refreshTick, setRefreshTick] = useState(0);
 
-  useEffect(() => {
-    async function initFromRemoteData() { 
-      await animeListManager.initFromRemoteData();
-      setRefreshTick(refreshTick + 1);
-    }
-    initFromRemoteData();
-    
-  }, [updateCurrentTab]);
-
-  
   useEffect(() => {
     // Import Bootstrap JavaScript
     import('bootstrap/dist/js/bootstrap.bundle.min.js');
@@ -71,7 +60,7 @@ export default function Home() {
           </form>
         </div>
         {(requestMethod === 1 || requestMethod === 2 || requestMethod === 4) && <InputTextComponent />}
-        {requestMethod === 3 && <TrackAnimeProgressComponent key={refreshTick}/>}
+        {requestMethod === 3 && <TrackAnimeProgressComponent />}
         {requestMethod === 5 && <AnimeDownloadFolderComponent/>}
         {(requestMethod === 1 || requestMethod === 2 || requestMethod === 4 || requestMethod === 5) && <OutputTextComponent />}
         

@@ -62,13 +62,95 @@ pnpm dev
 ├── src/
 │   ├── app/              # Next.js app directory
 │   ├── components/       # React components
-│   ├── context/          # React context providers
+│   ├── AppContext.js     # App-wide React context and hooks
 │   └── lib/              # Core business logic
-│       ├── helpers/      # Utility functions
-│       └── ...
+│       ├── appBootstrap.js       # Application-level anime data preload
+│       ├── DataManagers/         # Anime list, download, series managers
+│       ├── DataTypes/            # Domain models
+│       └── helpers/              # Utility functions
 ├── schema/               # YAML schema definitions
 └── public/               # Static assets
 ```
+
+## Application-level anime data preload
+
+Remote anime collection data is loaded once when the app starts, not per screen. `AppProvider` (in `src/AppContext.js`) calls `startAnimeDataPreload()` on mount. The preload logic lives in `src/lib/appBootstrap.js` and wraps `animeListManager.initFromRemoteData()`.
+
+### Load lifecycle
+
+| Status    | Meaning                                      |
+|-----------|----------------------------------------------|
+| `idle`    | Preload has not started yet                  |
+| `loading` | Fetching collection and anime data           |
+| `ready`   | `animeListManager` is initialized            |
+| `error`   | Preload failed; `error` holds the failure    |
+
+Multiple callers share the same in-flight promise. After a successful load, later calls resolve immediately.
+
+### React components
+
+Use the `useAnimeDataReady()` hook from `@/AppContext`:
+
+```javascript
+import { useAnimeDataReady } from '@/AppContext';
+import animeListManager from '@/lib/DataManagers/AnimeListManager';
+
+const MyComponent = () => {
+  const { isReady, isLoading, error, status } = useAnimeDataReady();
+
+  if (isLoading) return <div>Loading anime data...</div>;
+  if (error) return <div>Failed to load anime data</div>;
+  if (!isReady) return null;
+
+  // animeListManager is ready
+  return <div>{animeListManager.animeList.length} anime loaded</div>;
+};
+```
+
+You can also read these fields from `AppContext` directly:
+
+- `isAnimeDataReady`
+- `isAnimeDataLoading`
+- `animeDataLoadError`
+- `animeDataLoadStatus`
+
+`TrackAnimeProgress` uses this pattern instead of calling `initFromRemoteData()` locally.
+
+### Non-React code
+
+Subscribe or await from utilities and managers:
+
+```javascript
+import {
+  subscribeAnimeDataLoad,
+  ensureAnimeDataLoaded,
+  getAnimeDataLoadState,
+} from '@/lib/appBootstrap';
+
+// Listen for state changes (callback runs immediately with current state)
+const unsubscribe = subscribeAnimeDataLoad(({ isReady, isLoading, error }) => {
+  if (isReady) {
+    // run logic after data is available
+  }
+});
+
+// Or await the shared promise
+await ensureAnimeDataLoaded();
+
+// Snapshot without subscribing
+const { isReady, status } = getAnimeDataLoadState();
+
+unsubscribe();
+```
+
+### API reference (`appBootstrap.js`)
+
+| Export                    | Description                                                                 |
+|---------------------------|-----------------------------------------------------------------------------|
+| `startAnimeDataPreload()` | Fire-and-forget preload (used by `AppProvider`)                             |
+| `ensureAnimeDataLoaded()` | Returns a promise that resolves when data is ready                          |
+| `subscribeAnimeDataLoad(callback)` | Subscribe to lifecycle updates; returns unsubscribe function     |
+| `getAnimeDataLoadState()` | Current `{ status, error, isReady, isLoading }` snapshot                    |
 
 ## Available Scripts
 

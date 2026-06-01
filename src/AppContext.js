@@ -1,6 +1,12 @@
 'use client'
 
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useContext } from "react";
+import {
+    getAnimeDataLoadState,
+    startAnimeDataPreload,
+    subscribeAnimeDataLoad,
+} from '@/lib/appBootstrap';
+
 export const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
@@ -9,6 +15,13 @@ export function AppProvider({ children }) {
     const [currentTab, setCurrentTab] = useState(0);
     const [refreshTick, setRefreshTick] = useState(0);
     const [tabHistory, setTabHistory] = useState([0]); // Initialize with current tab
+    const [animeDataLoad, setAnimeDataLoad] = useState(() => getAnimeDataLoadState());
+
+    useEffect(() => {
+        const unsubscribe = subscribeAnimeDataLoad(setAnimeDataLoad);
+        startAnimeDataPreload();
+        return unsubscribe;
+    }, []);
 
   
     const updateIdForEdit = newValue => {
@@ -65,7 +78,11 @@ export function AppProvider({ children }) {
         outputText,
         updateOutputText,
         currentTab,
-        updateCurrentTab
+        updateCurrentTab,
+        isAnimeDataReady: animeDataLoad.isReady,
+        isAnimeDataLoading: animeDataLoad.isLoading,
+        animeDataLoadError: animeDataLoad.error,
+        animeDataLoadStatus: animeDataLoad.status,
     }
   
     return (
@@ -73,5 +90,18 @@ export function AppProvider({ children }) {
         {children}
       </AppContext.Provider>
     );
-  }
-  
+}
+
+/** React hook for components that need to wait for app-level anime data preload. */
+export function useAnimeDataReady() {
+    const context = useContext(AppContext);
+    if (!context) {
+        throw new Error('useAnimeDataReady must be used within AppProvider');
+    }
+    return {
+        isReady: context.isAnimeDataReady,
+        isLoading: context.isAnimeDataLoading,
+        error: context.animeDataLoadError,
+        status: context.animeDataLoadStatus,
+    };
+}

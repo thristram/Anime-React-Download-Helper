@@ -65,6 +65,9 @@ class AnimeEPData {
         let sortId = this.sortId ? ` (${this.sortId})` : '';
         return name + sortId;
     }
+    isCompleted(){
+        return this.status === 1 || this.status === 4;
+    }
 
     isDownloaded(){
         return this.status === 1 || this.status === 4;

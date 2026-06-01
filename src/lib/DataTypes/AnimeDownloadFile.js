@@ -13,6 +13,7 @@ class AnimeDownloadFile {
         this.isPreferred = false
         this.preferredFileName = ""
         this.preferredFolderPath = ""
+        this.episodeId = 0
         this.tasks = []
     }
 
@@ -31,6 +32,7 @@ class AnimeDownloadFile {
         this.preferredFolderPath = remoteData.preferredFolderPath
         this.offset = remoteData.offset
         this.tasks = remoteData.tasks
+        this.episodeId = Number(remoteData.episodeId) ?? 0
         this.getFileSize();
     }
     

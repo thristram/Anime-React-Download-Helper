@@ -2,7 +2,7 @@
 
 import React, { useState, useContext, useEffect  } from 'react';
 import { Accordion, Button } from 'react-bootstrap';
-import { AppContext } from '@/AppContext';
+import { AppContext, useAnimeDataReady } from '@/AppContext';
 import animeListManager from '@/lib/DataManagers/AnimeListManager';
 import AnimeContentComponent from '@/components/AnimeContent.component';
 import EditAnimeModalComponent from '@/components/EditAnimeModal.component';
@@ -25,30 +25,19 @@ const TrackAnimeProgressComponent = () => {
         return Array.isArray(initialSeries) ? [...initialSeries] : [];
     });
 
-    const [isInitialized, setIsInitialized] = useState(animeListManager.initialized);
     const { refreshTick } = useContext(AppContext);
+    const { isReady: isAnimeDataReady } = useAnimeDataReady();
 
     useEffect(() => {
-        let isMounted = true;
-        animeListManager.initFromRemoteData().then(() => {
-            if (!isMounted) {
-                return;
-            }
-            setIsInitialized(true);
-            const currentSeries = animeListManager.seriesManager.getSelectedSeries();
-            setSelectedSeries(Array.isArray(currentSeries) ? [...currentSeries] : []);
-        });
-
-        return () => {
-            isMounted = false;
-        };
-
-        
-    }, []);
-
+        if (!isAnimeDataReady) {
+            return;
+        }
+        const currentSeries = animeListManager.seriesManager.getSelectedSeries();
+        setSelectedSeries(Array.isArray(currentSeries) ? [...currentSeries] : []);
+    }, [isAnimeDataReady]);
 
     useEffect(() => {
-        if (!isInitialized) {
+        if (!isAnimeDataReady) {
             return;
         }
         const handleDataUpdate = () => {
@@ -59,10 +48,10 @@ const TrackAnimeProgressComponent = () => {
         return () => {
             animeListManager.removeListener(handleDataUpdate);
         };
-    }, [isInitialized]);
+    }, [isAnimeDataReady]);
 
     useEffect(() => {
-        if (!isInitialized) {
+        if (!isAnimeDataReady) {
             return;
         }
 
@@ -92,7 +81,7 @@ const TrackAnimeProgressComponent = () => {
             openAccordion("0");
         }
         
-    }, [selectedSeries, refreshTick, isInitialized])
+    }, [selectedSeries, refreshTick, isAnimeDataReady])
 
     useEffect(() => {
         setSelectedWatchStatus([]);
@@ -145,7 +134,7 @@ const TrackAnimeProgressComponent = () => {
         setActiveAccordionKey(key);
       };
 
-    if (!isInitialized) {
+    if (!isAnimeDataReady) {
         return (
             <div className="text-center py-5">
                 <h5>Loading anime data...</h5>

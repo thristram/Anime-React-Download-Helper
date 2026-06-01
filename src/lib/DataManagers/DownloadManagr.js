@@ -36,13 +36,15 @@ class DownloadManager {
         })
         if(this.rawData.files){
             for(let key in this.rawData.files){
-                let fileId = key
+                let fileId = this.rawData.files[key].id
                 let fileData = new AnimeDownloadFile(fileId)
                 fileData.initFromRemoteData(this.rawData.files[key])
                 this.fileList.push(fileId)
+                
                 this.fileMap[fileId] = fileData
             }
         }
+        console.log("fileData: ", this.fileList)
         this.getDownloadCommends()
 
     }

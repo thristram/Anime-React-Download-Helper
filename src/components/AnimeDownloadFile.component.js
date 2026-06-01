@@ -4,8 +4,10 @@ import React, { useState, useContext } from 'react';
 import animeListManager from '@/lib/DataManagers/AnimeListManager';
 import downloadManager from '@/lib/DataManagers/DownloadManagr';
 import AnimeDownloadFile from '@/lib/DataTypes/AnimeDownloadFile';
-import { AppContext } from '@/AppContext';
+import { AppContext, useAnimeDataReady  } from '@/AppContext';
+
 import { Button, Tooltip, OverlayTrigger, Accordion, Card, useAccordionButton, Table } from 'react-bootstrap';
+import AnimeContentProgressBarComponent from '@/components/AnimeContentProgressBar.component';
 
 const CustomToggle = ({ children, eventKey }) => {
     const decoratedOnClick = useAccordionButton(eventKey, () =>
@@ -26,12 +28,32 @@ const copyTextToClipboard = (text) => {
     navigator.clipboard.writeText(text);
     console.log('Text copied to clipboard successfully!' + text);
 }
+const getMarkCompletedButtonStyle = (episodeObject, preferred) => {
+    console.log("getMarkCompletedButtonStyle: ", episodeObject.isCompleted(), preferred);
+    // return "outline-primary btn-sm";
+    if(episodeObject.isCompleted()){
+        switch(Number(episodeObject.status)){
+            case 1: return "primary";
+            case 2: return "success";
+            case 3: return "success";
+            case 4: return "warning";
+            default: return "outline-secondary";
+        }
+        return preferred ? "primary" : "warning";
+    }   else {
+        return preferred ? "outline-primary" : "outline-warning";
+    }
+    return "outline-primary btn-sm";
+}
 const AnimeDownloadFileComponent = (fileId) => {
-    const fileObject = downloadManager.getFileById(fileId.fileId);
+    if(!fileId) return null;
+    let fileObject = downloadManager.getFileById(fileId.fileId);
     console.log(fileObject);
     if(!fileObject) return null;
-    const animeObject = animeListManager.getAnime(fileObject.animeId);
+    let animeObject = animeListManager.getAnime(fileObject.animeId);
     if(!animeObject) return null;
+    let episodeObject = animeObject.episodesManager ? animeObject.episodesManager.getEpById(Number(fileObject.episodeId)) : null;
+    
     return (
         <Accordion defaultActiveKey="0">
             
@@ -48,9 +70,18 @@ const AnimeDownloadFileComponent = (fileId) => {
                             <h5 className="mb-0">{fileObject.getDisplayName()}</h5>
                             <small className="text-muted">{fileObject.fullPath}</small>
                         </div>
+                        {episodeObject && 
+                            <div className="col-auto d-flex align-items-center">
+                                <Button variant={getMarkCompletedButtonStyle(episodeObject, fileObject.isPreferred) + " btn-sm"} onClick={() => {
+                                    // copyTextToClipboard(fileObject.fullPath);
+                                }}>{episodeObject.isCompleted() ? "Completed" : "Mark Completed"} (EP {episodeObject ? episodeObject.sort : "N/A"})</Button>
+                            </div>
+                            
+                        }
                         <div className="col-auto d-flex align-items-center">
-                            <CustomToggle eventKey="1">+</CustomToggle>
+                            <CustomToggle eventKey="1"><i className="bi bi-chevron-down"></i></CustomToggle>
                         </div>
+                        
                     </div>
                     
                 </Card.Header>
@@ -96,6 +127,14 @@ const AnimeDownloadFileComponent = (fileId) => {
                         <td></td>
      
                     </tr>
+                    <tr>
+                        <td className="fw-bold">Episodes</td>
+                        <td><AnimeContentProgressBarComponent animeId={animeObject.id} /></td>
+                        <td></td>
+                        <td></td>
+     
+                    </tr>
+                    
                     </tbody>
                 </Table>
                 <h5>Tasks:</h5>

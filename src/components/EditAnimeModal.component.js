@@ -265,7 +265,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                         </Col>
                         <Col xs={4}>
                             <Form.Group className="mb-3" controlId="new-tmdb-season-id">
-                                <Form.Label>TMDB Offset</Form.Label>
+                                <Form.Label>BGM - TMDB Offset</Form.Label>
                                 <Form.Control 
                                 type="text" 
                                 placeholder="TMDBEpisodeOffset" 
