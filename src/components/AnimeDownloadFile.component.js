@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useContext } from 'react';
+import { toast } from 'react-toastify';
 import animeListManager from '@/lib/DataManagers/AnimeListManager';
 import downloadManager from '@/lib/DataManagers/DownloadManagr';
 import AnimeDownloadFile from '@/lib/DataTypes/AnimeDownloadFile';
@@ -71,13 +72,19 @@ const AnimeDownloadFileComponent = (fileId) => {
                             <small className="text-muted">{fileObject.fullPath}</small>
                         </div>
                         {episodeObject && 
-                            <div className="col-auto d-flex align-items-center">
+                            <div className="col-auto d-flex align-items-center pe-0">
                                 <Button variant={getMarkCompletedButtonStyle(episodeObject, fileObject.isPreferred) + " btn-sm"} onClick={() => {
                                     // copyTextToClipboard(fileObject.fullPath);
                                 }}>{episodeObject.isCompleted() ? "Completed" : "Mark Completed"} (EP {episodeObject ? episodeObject.sort : "N/A"})</Button>
                             </div>
                             
                         }
+                        <div className="col-auto d-flex align-items-center pe-0">
+                            <Button variant="outline-primary btn-sm" onClick={() => {
+                                copyTextToClipboard(fileObject.getAllCommands().join(";"));
+                                toast.success("Commands copied to clipboard");
+                            }}><i className="bi bi-clipboard"></i></Button>
+                        </div>
                         <div className="col-auto d-flex align-items-center">
                             <CustomToggle eventKey="1"><i className="bi bi-chevron-down"></i></CustomToggle>
                         </div>
@@ -152,6 +159,7 @@ const AnimeDownloadFileComponent = (fileId) => {
                                 <td><pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', marginBottom: 0 }}><code>{task.command}</code></pre></td>
                                 <td><Button variant="primary btn-sm" onClick={() => {
                                     copyTextToClipboard(task.command);
+                                    toast.success("Commands copied to clipboard");
                                 }}><i className="bi bi-clipboard"></i></Button></td>
                             </tr>
                         )

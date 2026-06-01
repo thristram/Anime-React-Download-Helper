@@ -53,6 +53,10 @@ class AnimeDownloadFile {
         this.fileSize = `${value.toFixed(2)} ${units[unitIndex]}`;
         return this.fileSize;
     }
+
+    getAllCommands(){
+        return this.tasks.map(task => task.command);
+    }
 }
 
 export default AnimeDownloadFile;
