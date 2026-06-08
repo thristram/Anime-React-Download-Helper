@@ -57,6 +57,9 @@ class AnimeDownloadFile {
     getAllCommands(){
         return this.tasks.map(task => task.command);
     }
+    isReady(){
+        return this.tasks.every(task => task.initialized && task.pathExist);
+    }
 }
 
 export default AnimeDownloadFile;

@@ -11,6 +11,7 @@ const AnimeDownloadFolderComponent = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [fileIds, setFileIds] = useState([]);
+    const [pathIds, setPathIds] = useState([]);
     const { updateOutputText } = useContext(AppContext);
     const updateOutputTextRef = useRef(updateOutputText);
     updateOutputTextRef.current = updateOutputText;
@@ -28,6 +29,7 @@ const AnimeDownloadFolderComponent = () => {
                 await downloadManager.relistDownloadFolder();
                 if (cancelled) return;
                 setFileIds([...downloadManager.fileList]);
+                setPathIds([...downloadManager.pathList]);
                 updateOutputTextRef.current?.(downloadManager.generateDownloadCommands());
             } catch (err) {
                 if (cancelled) return;
@@ -62,11 +64,45 @@ const AnimeDownloadFolderComponent = () => {
 
     return (
         <div>
-            {fileIds.map((fileId) => {
-                const file = downloadManager.getFileById(fileId);
-                if (!file) return null;
-                return <AnimeDownloadFileComponent fileId={fileId} key={fileId} />;
-            })}
+            <div className="mb-3 function-tab function-tab-3">
+                
+                <div className="row mb-0 mt-4" id="series-filter">
+                    <div className="col-md-10 mb-1">
+
+                        <div className="mb-3" style={{display: "inline-block"}} key={`series-year`} suppressHydrationWarning>
+                            {pathIds.map((pathId) => {
+                                const pathInfo = downloadManager.getPathById(pathId)
+                                console.log("pathInfo: ", pathInfo)
+                                if(!pathInfo.getDisplayName()) return null;
+                                return (
+                                    <div className="filter-header-group mr-3" key={pathInfo.pathId}>
+                                        {pathInfo.exist ? (
+                                                <span className="me-2 filter-header-success filter-header">
+                                                    <i className="bi bi-check-circle-fill text-success mt--1"></i>&nbsp;&nbsp;{pathInfo.getDisplayName()}:{' (Online)'}
+                                                </span>
+                                                
+                                            ) : (
+                                                <span className="me-2 filter-header-danger filter-header">
+                                                    <i className="bi bi-x-circle-fill text-danger"></i>&nbsp;&nbsp;{pathInfo.getDisplayName()}:{' (Offline)'}
+                                                </span>
+                                        )}
+                                        
+                                    </div>
+                                );
+                            })}
+                        </div>    
+                          
+
+                    </div>
+                </div>
+            </div>
+            <div>
+                {fileIds.map((fileId) => {
+                    const file = downloadManager.getFileById(fileId);
+                    if (!file) return null;
+                    return <AnimeDownloadFileComponent fileId={fileId} key={fileId} />;
+                })}
+            </div>
         </div>
     );
 };

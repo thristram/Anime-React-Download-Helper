@@ -123,6 +123,11 @@
   background-color: var(--bs-primary-bg-subtle);
 }
 
+.filter-header-danger {
+  border-left: 2px solid var(--bs-danger);
+  background-color: var(--bs-danger-bg-subtle);
+}
+
 .filter-header-success {
   border-left: 2px solid var(--bs-success);
   background-color: var(--bs-success-bg-subtle);

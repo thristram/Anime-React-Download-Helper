@@ -11,6 +11,7 @@ import { Button, Tooltip, OverlayTrigger, Accordion, Card, useAccordionButton, T
 import AnimeContentProgressBarComponent from '@/components/AnimeContentProgressBar.component';
 
 const CustomToggle = ({ children, eventKey }) => {
+    
     const decoratedOnClick = useAccordionButton(eventKey, () =>
       console.log('totally custom!'),
     );
@@ -47,6 +48,7 @@ const getMarkCompletedButtonStyle = (episodeObject, preferred) => {
     return "outline-primary btn-sm";
 }
 const AnimeDownloadFileComponent = (fileId) => {
+    const [tick, setTick] = useState(0);
     if(!fileId) return null;
     let fileObject = downloadManager.getFileById(fileId.fileId);
     console.log(fileObject);
@@ -56,11 +58,15 @@ const AnimeDownloadFileComponent = (fileId) => {
     let episodeObject = animeObject.episodesManager ? animeObject.episodesManager.getEpById(Number(fileObject.episodeId)) : null;
     
     return (
+        
         <Accordion defaultActiveKey="0">
             
             <Card>
                 <Card.Header>
                     <div className="row align-items-center">
+                        <div className="col-auto d-flex align-items-center" style={{ width: "30px"}}>
+                            <i className={fileObject.isReady() ? "bi bi-check-circle-fill text-success" : "bi bi-x-circle-fill text-danger"}></i>
+                        </div>
                         <div className="col-auto d-flex align-items-center">
                             <div 
                                 className="rounded-2"
@@ -72,9 +78,12 @@ const AnimeDownloadFileComponent = (fileId) => {
                             <small className="text-muted">{fileObject.fullPath}</small>
                         </div>
                         {episodeObject && 
-                            <div className="col-auto d-flex align-items-center pe-0">
+                            <div className="col-auto d-flex align-items-center pe-0" key={`${animeObject.id}-${episodeObject.id}-${tick}`}>
                                 <Button variant={getMarkCompletedButtonStyle(episodeObject, fileObject.isPreferred) + " btn-sm"} onClick={() => {
                                     // copyTextToClipboard(fileObject.fullPath);
+                                    animeListManager.updateAnimeEpStatus(animeObject.id, episodeObject.id);
+                                    setTick(tick + 1);
+                                    toast.success("Episode marked as completed");
                                 }}>{episodeObject.isCompleted() ? "Completed" : "Mark Completed"} (EP {episodeObject ? episodeObject.sort : "N/A"})</Button>
                             </div>
                             
@@ -129,7 +138,7 @@ const AnimeDownloadFileComponent = (fileId) => {
                     </tr>
                     <tr>
                         <td className="fw-bold">Preferred</td>
-                        <td><i className={fileObject.isPreferred ? "bi bi-check-lg text-success" : "bi bi-x-lg text-danger"}></i></td>
+                        <td><i className={fileObject.isPreferred ? "bi bi-check-circle-fill text-success" : "bi bi-x-circle-fill text-danger"}></i></td>
                         <td></td>
                         <td></td>
      
@@ -146,17 +155,28 @@ const AnimeDownloadFileComponent = (fileId) => {
                 </Table>
                 <h5>Tasks:</h5>
                 <Table responsive="sm" hover>
-                    
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th className='text-center'>Path</th>
+                            <td className='text-center'>Matched</td>
+                            <td>Type</td>
+                            <td>Target Path</td>
+                            <td></td>
+                        </tr>   
+                    </thead>
                     <tbody>
+                         
                     {fileObject.tasks.map((task, index) => {
                         
                         return (
+                            
                             <tr key={index}>
                                 <td className="fw-bold">{index + 1}</td>
-                                <td style={{"minWidth": "80px"}}><i className={task.pathExist ? "bi bi-check-lg text-success" : "bi bi-x-lg text-danger"}></i> Path</td>
-                                <td style={{"minWidth": "100px"}}><i className={task.initialized ? "bi bi-check-lg text-success" : "bi bi-x-lg text-danger"}></i> Matched</td>
+                                <td  className='text-center'><i className={task.pathExist ? "bi bi-check-circle-fill text-success" : "bi bi-x-circle-fill text-danger"}></i></td>
+                                <td  className='text-center'><i className={task.initialized ? "bi bi-check-circle-fill text-success" : "bi bi-x-circle-fill text-danger"}></i></td>
                                 <td>{task.type}</td>
-                                <td><pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', marginBottom: 0 }}><code>{task.command}</code></pre></td>
+                                <td><pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', marginBottom: 0 }}><code>{task.destinationPath}</code></pre></td>
                                 <td><Button variant="primary btn-sm" onClick={() => {
                                     copyTextToClipboard(task.command);
                                     toast.success("Commands copied to clipboard");

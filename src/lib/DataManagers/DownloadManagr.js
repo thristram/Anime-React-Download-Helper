@@ -1,6 +1,7 @@
 import httpClient from '../HTTPClient';
 import AnimeDownloadFile from '../DataTypes/AnimeDownloadFile';
 import CollectionManager from '../DataManagers/CollectionManager.js';
+import AnimeDownloadPath from '../DataTypes/AnimeDownloadPath';
 
 class DownloadManager {
     constructor() {
@@ -18,6 +19,8 @@ class DownloadManager {
         this.fileMap = {}
 
         this.commandList = []
+        this.pathList = []
+        this.pathMap = {}
     }
 
     async relistDownloadFolder(){
@@ -31,9 +34,8 @@ class DownloadManager {
             storageNSFWPath: this.storageNSFWPath,
             remoteTempPath: this.remoteTempPath,
             archiveTempPath: this.archiveTempPath
-
-            
         })
+
         if(this.rawData.files){
             for(let key in this.rawData.files){
                 let fileId = this.rawData.files[key].id
@@ -44,9 +46,24 @@ class DownloadManager {
                 this.fileMap[fileId] = fileData
             }
         }
+        if(this.rawData.pathExist){
+            this.pathList = []
+            this.pathMap = {}
+            for(let key in this.rawData.pathExist){
+                let pathId = this.rawData.pathExist[key].pathId
+                let path = this.rawData.pathExist[key].path
+                let exist = this.rawData.pathExist[key].exist
+                let pathData = new AnimeDownloadPath(pathId, path, exist)
+                this.pathList.push(pathId)
+                this.pathMap[pathId] = pathData
+            }
+        }
         console.log("fileData: ", this.fileList)
         this.getDownloadCommends()
 
+    }
+    getPathById(pathId){
+        return this.pathMap[pathId] ?? null
     }
     getDownloadCommends(){
         let commands = []
