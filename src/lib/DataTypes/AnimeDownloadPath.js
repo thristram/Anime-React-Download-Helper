@@ -6,12 +6,12 @@ class AnimeDownloadPath {
     }
     getDisplayName(){
         switch(this.pathId){
-            case "storagePath":
+            case "sourcePath":
                 return "Local Source"
             case "remotePath":
-                return "PickPak SMB"
+                return "PickPak WebDAV"
             case "storagePath":
-                return "NAS"
+                return "NAS SMB"
             case "archivePath":
                 return "Archive"
             default:

@@ -2,6 +2,7 @@ import httpClient from '../HTTPClient';
 import AnimeDownloadFile from '../DataTypes/AnimeDownloadFile';
 import CollectionManager from '../DataManagers/CollectionManager.js';
 import AnimeDownloadPath from '../DataTypes/AnimeDownloadPath';
+import animeListManager from '../DataManagers/AnimeListManager.js';
 
 class DownloadManager {
     constructor() {
@@ -69,8 +70,10 @@ class DownloadManager {
         let commands = []
         for(let fileId in this.fileMap){
             const fileData = this.fileMap[fileId]
-            for(let task of fileData.tasks){
-                commands.push(task.command)
+            if(fileData.isReady()){
+                for(let task of fileData.tasks){
+                    commands.push(task.command)
+                }
             }
         }
         this.commandList = commands
@@ -84,17 +87,20 @@ class DownloadManager {
         return this.fileMap[fileId]
     }
 
-    async updateDownloadStatus(){
+    async markAllAsComplete(){
         const collectionManager = new CollectionManager()
+        
         for(let fileId in this.fileMap){
             const fileData = this.fileMap[fileId]
-            const anime = animeListManager.getAnime(fileData.animeId)
-            if(anime){
+            if(fileData.isReady()){
                 collectionManager.buildEpisodeDownloadCollectionItem(fileData.animeId, fileData.episodeId, true, fileData.isPreferred);
+                animeListManager.updateAnimeEpStatus(fileData.animeId, fileData.episodeId, fileData.isPreferred ? 1 : 4);
             }
         }
         await collectionManager.updateRemoteCollectionStatus();
     }
+
+
 
 }
 

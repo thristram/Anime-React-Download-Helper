@@ -4,10 +4,12 @@ import React, { useEffect, useState, useContext, useRef } from 'react';
 import { AppContext } from '@/AppContext';
 import { Spinner, Alert } from 'react-bootstrap';
 import { ensureAnimeDataLoaded } from '@/lib/appBootstrap';
+import { toast } from 'react-toastify';
 import downloadManager from '@/lib/DataManagers/DownloadManagr';
 import AnimeDownloadFileComponent from './AnimeDownloadFile.component';
 
 const AnimeDownloadFolderComponent = () => {
+    const [tick, setTick] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [fileIds, setFileIds] = useState([]);
@@ -90,13 +92,21 @@ const AnimeDownloadFolderComponent = () => {
                                     </div>
                                 );
                             })}
-                        </div>    
+                        </div>   
+                        
                           
 
                     </div>
+                    <div className="col-md-2 text-end">
+                        <button type="button" className="btn btn-primary btn-sm" onClick={async () => {
+                            await downloadManager.markAllAsComplete();
+                            toast.success('All episodes marked as completed');
+                            setTick(tick + 1);
+                        }}>Mark All as Completed</button>
+                    </div> 
                 </div>
             </div>
-            <div>
+            <div key={tick}>
                 {fileIds.map((fileId) => {
                     const file = downloadManager.getFileById(fileId);
                     if (!file) return null;

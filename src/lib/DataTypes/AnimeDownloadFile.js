@@ -26,7 +26,7 @@ class AnimeDownloadFile {
         this.size = remoteData.size
         this.modifiedAt = remoteData.modifiedAt
         this.episodeNumber = remoteData.episodeNumber
-        this.animeId = remoteData.animeId
+        this.animeId = Number(remoteData.animeId) ?? 0
         this.isPreferred = remoteData.isPreferred
         this.preferredFileName = remoteData.preferredFileName
         this.preferredFolderPath = remoteData.preferredFolderPath
