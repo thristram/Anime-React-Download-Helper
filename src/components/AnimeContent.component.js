@@ -29,7 +29,7 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                         )
                     ].join(' ')
                 }>
-                <div className="col-sm-12 col-md-3 col-lg-2 text-start mb-4 anime-left">
+                <div className="col-auto text-start mb-4 anime-left flex-shrink-0" style={{ width: "160px" }}>
                     <a
                         href={animeObject.downloadUrl ?? "#"}
                         target={animeObject.downloadUrl ? "_blank" : undefined}
@@ -45,7 +45,7 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                         />
                     </a>
                 </div>
-                <div className="col-sm-12 col-md-9 col-lg-10 text-start anime-right">
+                <div className="col text-start anime-right" style={{ minWidth: 0 }}>
                 <div className="row">
                     <div className="col">
                         <div className="d-flex align-items-center gap-2">

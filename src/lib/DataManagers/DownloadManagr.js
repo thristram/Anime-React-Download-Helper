@@ -24,6 +24,14 @@ class DownloadManager {
         this.pathMap = {}
     }
 
+    clearAllData(){
+        this.fileList = []
+        this.fileMap = {}
+        this.commandList = []
+        this.pathList = []
+        this.pathMap = {}
+    }
+
     async relistDownloadFolder(){
         console.log("relistDownloadFolder: ", this.sourcePath, this.remotePath, this.remoteIncomingPath, this.storagePath, this.archivePath, this.storageNSFWPath)
         this.rawData = await httpClient.listDownloadFolder({
@@ -36,7 +44,8 @@ class DownloadManager {
             remoteTempPath: this.remoteTempPath,
             archiveTempPath: this.archiveTempPath
         })
-
+        
+        this.clearAllData()
         if(this.rawData.files){
             for(let key in this.rawData.files){
                 let fileId = this.rawData.files[key].id

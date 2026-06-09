@@ -11,7 +11,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" data-bs-theme="dark">
-      <body className="py-4">
+      <body className="p-0">
       <svg xmlns="http://www.w3.org/2000/svg" className="d-none">
             <symbol id="check2" viewBox="0 0 16 16">
               <path

@@ -237,7 +237,7 @@ const TrackAnimeProgressComponent = () => {
                         Ongoing Anime&nbsp;<span id="new-anime-count">{`(${ongoingCount}/${completedCount + ongoingCount})`}</span>
                     </Accordion.Header>
                     <Accordion.Body>
-                        <div className="container" id="new-anime-content"> 
+                        <div className="container anime-collapsable-content" id="new-anime-content"> 
                             {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false, watchStatus: selectedWatchStatus, interested: selectedInterestedStatus}).map(anime => {
                                 return <AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
                             })}
@@ -250,7 +250,7 @@ const TrackAnimeProgressComponent = () => {
                         Downloaded Anime&nbsp;<span id="finished-anime-count">{`(${completedCount}/${completedCount + ongoingCount})`}</span>
                     </Accordion.Header>
                     <Accordion.Body>
-                        <div className="container" id="finished-anime-content">
+                        <div className="container anime-collapsable-content" id="finished-anime-content">
                             {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: true, watchStatus: selectedWatchStatus, interested: selectedInterestedStatus}).map(anime => {
                                 return <AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
                             })}
