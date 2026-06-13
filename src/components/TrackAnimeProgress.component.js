@@ -32,29 +32,21 @@ const TrackAnimeProgressComponent = () => {
         if (!isAnimeDataReady) {
             return;
         }
+        // animeListManager.selectSeriesByYearMonth();
         const currentSeries = animeListManager.seriesManager.getSelectedSeries();
         setSelectedSeries(Array.isArray(currentSeries) ? [...currentSeries] : []);
+        
+        console.log("SelectedSeries updated from component 1: ", currentSeries);
     }, [isAnimeDataReady]);
 
+    
     useEffect(() => {
-        if (!isAnimeDataReady) {
-            return;
-        }
-        const handleDataUpdate = () => {
-            const currentSeries = animeListManager.seriesManager.getSelectedSeries();
-            setSelectedSeries(Array.isArray(currentSeries) ? [...currentSeries] : []);
-        };
-        animeListManager.addListener(handleDataUpdate);
-        return () => {
-            animeListManager.removeListener(handleDataUpdate);
-        };
-    }, [isAnimeDataReady]);
-
-    useEffect(() => {
+        console.log("SelectedSeries from effect: ", selectedSeries);
         if (!isAnimeDataReady) {
             return;
         }
 
+        console.log("SelectedSeries from effect 2: ", selectedSeries);
         const totalCount = animeListManager.animeListBySeriesCache.length;
         const ongoingCount = animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false}).length;
         const completedCount = totalCount - ongoingCount;
@@ -100,6 +92,7 @@ const TrackAnimeProgressComponent = () => {
 
     const selectedSeriesHandler = (year, month) => {
         const updated = animeListManager.selectSeriesByYearMonth(year, month);
+        console.log("SelectedSeries updated from handler: ", updated);
         setSelectedSeries(Array.isArray(updated) ? [...updated] : []);
     }
 

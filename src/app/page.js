@@ -9,6 +9,9 @@ import AnimeDownloadFolderComponent from '@/components/AnimeDownloadFolder.compo
 import OutputTextComponent from '@/components/OutputText.component';
 import animeListManager from '@/lib/DataManagers/AnimeListManager';
 import InputTextComponent from '@/components/InputText.component';
+import userSettingsManager from '@/lib/DataManagers/UserSettingsManager';
+
+
 
 const NAV_ITEMS = [
   { value: 1, label: 'Download Files', icon: 'bi-download' },
@@ -19,12 +22,21 @@ const NAV_ITEMS = [
 ];
 
 export default function Home() {
-  const [requestMethod, setRequestMethod] = useState(5);
+  
+  const [requestMethod, setRequestMethod] = useState(0);
   const { updateCurrentTab, updateOutputText, currentTab } = useContext(AppContext);
 
   useEffect(() => {
     import('bootstrap/dist/js/bootstrap.bundle.min.js');
+    
+    if(userSettingsManager.localStorage === null){
+      userSettingsManager.setLocalStorage(localStorage);
+      if(requestMethod === 0){
+        setRequestMethod(Number(userSettingsManager.getSettingsByKey('selectedTabs')));
+      }
+    }
     if (requestMethod !== currentTab) {
+      console.log("selectedTabs: requestMethod !== currentTab: requestMethod: ", requestMethod, currentTab);
       updateCurrentTab(requestMethod);
     }
     switch (requestMethod) {

@@ -90,20 +90,18 @@ class AnimeListManager {
         bgmId: keywordHelper.getBgmIdFromUrl(formData.imgUrl),
         mikananiId: keywordHelper.getMikananiIdFromUrl(formData.downloadUrl),
         subtitle: formData.subtitle,
-        addtionalInfo: {
-          tmdbId: formData.tmdbId,
-          tmdbSeasonId: formData.tmdbSeasonId,
-          preferredFileName: formData.preferredFileName,
-          preferredFolderPath: formData.preferredFolderPath,
-          nsfwFolder: formData.nsfwFolder,
-          searchKeywords: formData.searchKeywords,
-        }
       });
       if(remoteAnimeData.success){
         newAnime.initFromRemoteAnimeData(remoteAnimeData.data);
         newAnime.lastUpdate = new Date();
         this.animeData[newAnime.id] = newAnime;
         this.animeList.push(newAnime.id);
+
+        // Remove bgmId from formData to avoid updating it
+        formData.bgmId = undefined;
+        await this.updateAnimeFromFormData(newAnime.id, formData);
+
+        // Process anime progress to update the series list
         this.processAnimeProgress();
         return {success: true, data: newAnime};
       }
@@ -216,13 +214,16 @@ class AnimeListManager {
     }
     
     getFilteredAnimeList(filter){
+      console.log("getFilteredAnimeList filter selectedSeries: ", filter.series);
       // filter = {series, completed, watchStatus, interested}
 
       let list = []
       if(filter.series && Array.isArray(filter.series) && filter.series.length > 0){
-        list = this.animeListBySeriesCache;
-      } else {
-        list = this.getAllAnime()
+        if(this.animeListBySeriesCache.length < 1 && this.seriesManager.getSelectedSeries().length > 0){
+          list = this.getFilteredAnimeListBySeries(this.getAllAnime(), this.seriesManager.getSelectedSeries());
+        } else {
+          list = this.animeListBySeriesCache;
+        }
       }
       if(typeof filter.completed === 'boolean'){
         list = this.getFilteredAnimeListByDownloaded(list, filter.completed);
@@ -313,8 +314,10 @@ class AnimeListManager {
     }
 
     selectSeriesByYearMonth(year, month){
+      console.log("AnimeListManager: selectSeriesByYearMonth SelectedSeries updatedSeries: ", month, year);
       let updatedSeries = this.seriesManager.selectSeriesByYearMonth(year, month);
       this.animeListBySeriesCache = this.getFilteredAnimeListBySeries(this.getAllAnime(), updatedSeries)
+      console.log("animeListBySeriesCache: ", this.animeListBySeriesCache);
       return updatedSeries;
     }
 

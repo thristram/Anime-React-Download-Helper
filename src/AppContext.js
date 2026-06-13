@@ -6,6 +6,8 @@ import {
     startAnimeDataPreload,
     subscribeAnimeDataLoad,
 } from '@/lib/appBootstrap';
+import userSettingsManager from '@/lib/DataManagers/UserSettingsManager';
+
 
 export const AppContext = createContext(null);
 
@@ -17,10 +19,13 @@ export function AppProvider({ children }) {
     const [tabHistory, setTabHistory] = useState([0]); // Initialize with current tab
     const [animeDataLoad, setAnimeDataLoad] = useState(() => getAnimeDataLoadState());
 
+    
+
     useEffect(() => {
         const unsubscribe = subscribeAnimeDataLoad(setAnimeDataLoad);
         startAnimeDataPreload();
         return unsubscribe;
+        
     }, []);
 
   
@@ -43,6 +48,9 @@ export function AppProvider({ children }) {
         }
         
         setCurrentTab(newValue);
+        
+        
+        userSettingsManager.setLocalSettingsByKey('selectedTabs', newValue);
         
         // Update tab history, preventing consecutive duplicates
         setTabHistory(prevHistory => {
