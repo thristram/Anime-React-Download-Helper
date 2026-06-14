@@ -31,7 +31,13 @@ class DownloadManager {
         this.pathList = []
         this.pathMap = {}
     }
-
+    async getTorrentLinkList(){
+        this.rawData = await httpClient.listTorrentLink()
+        console.log("getTorrentLinkListssss: " , this.rawData)
+        this.clearAllData()
+        this.parseAnimeDownloadFiles()
+        this.getDownloadCommends()
+    }
     async relistDownloadFolder(){
         console.log("relistDownloadFolder: ", this.sourcePath, this.remotePath, this.remoteIncomingPath, this.storagePath, this.archivePath, this.storageNSFWPath)
         this.rawData = await httpClient.listDownloadFolder({
@@ -46,16 +52,7 @@ class DownloadManager {
         })
         
         this.clearAllData()
-        if(this.rawData.files){
-            for(let key in this.rawData.files){
-                let fileId = this.rawData.files[key].id
-                let fileData = new AnimeDownloadFile(fileId)
-                fileData.initFromRemoteData(this.rawData.files[key])
-                this.fileList.push(fileId)
-                
-                this.fileMap[fileId] = fileData
-            }
-        }
+        this.parseAnimeDownloadFiles()
         if(this.rawData.pathExist){
             this.pathList = []
             this.pathMap = {}
@@ -72,6 +69,19 @@ class DownloadManager {
         this.getDownloadCommends()
 
     }
+
+    parseAnimeDownloadFiles(){
+        if(this.rawData.files){
+            for(let key in this.rawData.files){
+                let fileId = this.rawData.files[key].id
+                let fileData = new AnimeDownloadFile(fileId)
+                fileData.initFromRemoteData(this.rawData.files[key])
+                this.fileList.push(fileId)
+                
+                this.fileMap[fileId] = fileData
+            }
+        }
+    }
     getPathById(pathId){
         return this.pathMap[pathId] ?? null
     }
@@ -85,11 +95,12 @@ class DownloadManager {
                 }
             }
         }
+        console.log("commands: " , commands)
         this.commandList = commands
     }
-    generateDownloadCommands(){
+    generateDownloadCommands(separator = ";"){
         
-        return this.commandList.join(";")
+        return this.commandList.join(separator)
     }
 
     getFileById(fileId){
@@ -115,5 +126,6 @@ class DownloadManager {
 
   // Create and export singleton instance
   const downloadManager = new DownloadManager();
-  console.log(downloadManager);
-  export default downloadManager;
+  const torrentManager = new DownloadManager();
+
+  export { downloadManager, torrentManager};

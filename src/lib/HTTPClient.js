@@ -47,6 +47,15 @@ class HTTPClient {
         }
  
     }
+
+    async listTorrentLink() {
+        try {
+            const response = await this.axios.get(`/api/downloads/torrent/mikanani`)
+            return response.data.success && response.data.data ? response.data.data : []
+        } catch (error) {
+            console.error('Error list torrent link data:', error);
+        }
+    }
     async listDownloadFolder(pathList) {
         console.log("listDownloadFolder: ", JSON.stringify(pathList))
         try {

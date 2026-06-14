@@ -3,7 +3,7 @@
 import React, { useState, useContext } from 'react';
 import { toast } from 'react-toastify';
 import animeListManager from '@/lib/DataManagers/AnimeListManager';
-import downloadManager from '@/lib/DataManagers/DownloadManagr';
+import { downloadManager } from '@/lib/DataManagers/DownloadManagr';
 import AnimeDownloadFile from '@/lib/DataTypes/AnimeDownloadFile';
 import { AppContext, useAnimeDataReady  } from '@/AppContext';
 

@@ -5,10 +5,12 @@ import { AppContext } from '@/AppContext';
 import { Spinner, Alert } from 'react-bootstrap';
 import { ensureAnimeDataLoaded } from '@/lib/appBootstrap';
 import { toast } from 'react-toastify';
-import downloadManager from '@/lib/DataManagers/DownloadManagr';
+import { downloadManager, torrentManager } from '@/lib/DataManagers/DownloadManagr';
 import AnimeDownloadFileComponent from './AnimeDownloadFile.component';
+import AnimeTorrentFileComponent from './AnimeTorrentFile.component';
+import { UI_TAB } from '@/enum';
 
-const AnimeDownloadFolderComponent = () => {
+const AnimeDownloadFolderComponent = ({ type }) => {
     const [tick, setTick] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -17,22 +19,32 @@ const AnimeDownloadFolderComponent = () => {
     const { updateOutputText } = useContext(AppContext);
     const updateOutputTextRef = useRef(updateOutputText);
     updateOutputTextRef.current = updateOutputText;
+    
 
     useEffect(() => {
         let cancelled = false;
-
         (async () => {
             setLoading(true);
             setError(null);
+            
             try {
                 await ensureAnimeDataLoaded();
                 if (cancelled) return;
-
-                await downloadManager.relistDownloadFolder();
-                if (cancelled) return;
-                setFileIds([...downloadManager.fileList]);
-                setPathIds([...downloadManager.pathList]);
-                updateOutputTextRef.current?.(downloadManager.generateDownloadCommands());
+                console.log("type: " , type)
+                if(type === UI_TAB.REVIEW_DOWNLOAD_FOLDER){
+                    await downloadManager.relistDownloadFolder();
+                    if (cancelled) return;
+                    setFileIds([...downloadManager.fileList]);
+                    setPathIds([...downloadManager.pathList]);
+                    updateOutputTextRef.current?.(downloadManager.generateDownloadCommands());
+                } else if(type === UI_TAB.REVIEW_TORRENT_LINK){
+                    console.log("getTorrentLinkList")
+                    await torrentManager.getTorrentLinkList();
+                    console.log("getTorrentLinkList")
+                    if (cancelled) return;
+                    setFileIds([...torrentManager.fileList]);
+                    updateOutputTextRef.current?.(torrentManager.generateDownloadCommands("\n"));
+                }
             } catch (err) {
                 if (cancelled) return;
                 console.error('Failed to load download folder view:', err);
@@ -45,13 +57,13 @@ const AnimeDownloadFolderComponent = () => {
         })();
 
         return () => { cancelled = true; };
-    }, []);
+    }, [type]);
 
     if (loading) {
         return (
             <div className="d-flex align-items-center gap-2 p-3">
                 <Spinner animation="border" size="sm" />
-                <span>Loading anime data and download folder...</span>
+                <span>{type === UI_TAB.REVIEW_DOWNLOAD_FOLDER ? "Loading anime data and download folder..." : "Loading new episodes..."}</span>
             </div>
         );
     }
@@ -61,12 +73,12 @@ const AnimeDownloadFolderComponent = () => {
     }
 
     if (fileIds.length === 0) {
-        return <Alert variant="info">No files found in download folder.</Alert>;
+        return <Alert variant="info">{type === UI_TAB.REVIEW_DOWNLOAD_FOLDER ? "No files found in download folder." : "No new episodes found."}</Alert>;
     }
 
     return (
         <div>
-            <div className="mb-3 function-tab function-tab-3">
+            {type === UI_TAB.REVIEW_DOWNLOAD_FOLDER && <div className="mb-3 function-tab function-tab-3">
                 
                 <div className="row mb-0 mt-4" id="series-filter">
                     <div className="col-md-10 mb-1">
@@ -106,11 +118,13 @@ const AnimeDownloadFolderComponent = () => {
                     </div> 
                 </div>
             </div>
+            }
             <div key={tick}>
                 {fileIds.map((fileId) => {
-                    const file = downloadManager.getFileById(fileId);
+                    const manager = (type === UI_TAB.REVIEW_DOWNLOAD_FOLDER) ? downloadManager : torrentManager;
+                    const file = manager.getFileById(fileId);
                     if (!file) return null;
-                    return <AnimeDownloadFileComponent fileId={fileId} key={fileId} />;
+                    return (type === UI_TAB.REVIEW_DOWNLOAD_FOLDER) ? <AnimeDownloadFileComponent fileId={fileId} key={fileId} /> : <AnimeTorrentFileComponent fileId={fileId} key={fileId} />;
                 })}
             </div>
         </div>

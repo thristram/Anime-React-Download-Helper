@@ -10,7 +10,7 @@ import OutputTextComponent from '@/components/OutputText.component';
 import animeListManager from '@/lib/DataManagers/AnimeListManager';
 import InputTextComponent from '@/components/InputText.component';
 import userSettingsManager from '@/lib/DataManagers/UserSettingsManager';
-
+import { UI_TAB, UI_TAB_LABEL, UI_TAB_ICON } from '@/enum';
 
 
 const NAV_ITEMS = [
@@ -75,11 +75,11 @@ export default function Home() {
             }
           }}
         >
-          {NAV_ITEMS.map((item) => (
-            <Nav.Item key={item.value}>
-              <Nav.Link eventKey={String(item.value)} className="text-start">
-                <i className={`bi ${item.icon} me-2`} aria-hidden="true"></i>
-                {item.label}
+          {Object.keys(UI_TAB).map((item) => (
+            <Nav.Item key={UI_TAB[item]}>
+              <Nav.Link eventKey={String(UI_TAB[item])} className="text-start">
+                <i className={`bi ${UI_TAB_ICON[item]} me-2`} aria-hidden="true"></i>
+                {UI_TAB_LABEL[item]}
               </Nav.Link>
             </Nav.Item>
           ))}
@@ -89,12 +89,14 @@ export default function Home() {
       <div className="b-example-vr" aria-hidden="true"></div>
 
       <Container fluid className="app-main py-4">
-        {(requestMethod === 1 || requestMethod === 2 || requestMethod === 4) && <InputTextComponent />}
-        {requestMethod === 3 && <TrackAnimeProgressComponent />}
-        {requestMethod === 5 && <AnimeDownloadFolderComponent />}
-        {(requestMethod === 1 || requestMethod === 2 || requestMethod === 4 || requestMethod === 5) && <OutputTextComponent />}
+        
+        {[UI_TAB.DOWNLOAD_FILES, UI_TAB.EXTRACT_MAGNET_LINKS, UI_TAB.REMOVE_TC].includes(requestMethod) && <InputTextComponent />}
+        {[UI_TAB.TRACK_PROGRESS].includes(requestMethod) && <TrackAnimeProgressComponent />}
+        {[UI_TAB.REVIEW_DOWNLOAD_FOLDER, UI_TAB.REVIEW_TORRENT_LINK].includes(requestMethod) && <AnimeDownloadFolderComponent type={requestMethod} />}
+        {[UI_TAB.DOWNLOAD_FILES, UI_TAB.EXTRACT_MAGNET_LINKS, UI_TAB.REMOVE_TC, UI_TAB.REVIEW_DOWNLOAD_FOLDER, UI_TAB.REVIEW_TORRENT_LINK].includes(requestMethod) && <OutputTextComponent />}
 
         <ToastContainer />
+
       </Container>
     </Container>
   );
