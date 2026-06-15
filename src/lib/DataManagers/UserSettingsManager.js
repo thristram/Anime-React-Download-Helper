@@ -5,7 +5,10 @@ class UserSettingsManager {
         this.localStorage = null
         this.openId = "60000215"
         this.localSettings = {
-            "selectedTabs": null
+            "selectedTabs": null,
+            "storagePath": "/Volumes/SeattleMedia/",
+            // "storagePath" : "/Volumes/Movies/",
+            "currentSeason": "2026-04"
         };
         this.remoteSettings = {};
         

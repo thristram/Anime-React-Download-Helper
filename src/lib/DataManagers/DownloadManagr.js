@@ -3,17 +3,26 @@ import AnimeDownloadFile from '../DataTypes/AnimeDownloadFile';
 import CollectionManager from '../DataManagers/CollectionManager.js';
 import AnimeDownloadPath from '../DataTypes/AnimeDownloadPath';
 import animeListManager from '../DataManagers/AnimeListManager.js';
+import userSettingsManager from '../DataManagers/UserSettingsManager.js';
 
 class DownloadManager {
     constructor() {
         this.sourcePath =  "/Volumes/Data/Incoming/incoming"
+        this.archivePath = "/Volumes/Data/新新番"
+        this.archiveTempPath = "/Volumes/Data/Incoming/temp"
+
+        // Configurable Paths
+        this.storagePath = "/Volumes/SeattleMedia/Anime/TV版"
+        this.storageNSFWPath = "/Volumes/SeattleMedia/Inside"
+
         this.remotePath = "/Volumes/dav.mypikpak.com/1新番 Box 2026 Spring"
         this.remoteIncomingPath = "/Volumes/dav.mypikpak.com/1新番 Box 2026 Spring/incoming"
-        this.storagePath = "/Volumes/SeattleMedia/Anime/TV版"
-        this.archivePath = "/Volumes/Data/新新番"
-        this.storageNSFWPath = "/Volumes/SeattleMedia/Inside"
         this.remoteTempPath = "/Volumes/dav.mypikpak.com/1新番 Box 2026 Spring/temp"
-        this.archiveTempPath = "/Volumes/Data/Incoming/temp"
+
+        // Path Base
+        this.storagePathBase = "Anime/TV版"
+        this.storageNSFWPathBase = "Inside"
+
 
         this.rawData = {}
         this.fileList = []
@@ -22,6 +31,13 @@ class DownloadManager {
         this.commandList = []
         this.pathList = []
         this.pathMap = {}
+
+        this.updatePathSettings()
+    }
+
+    updatePathSettings(){
+        this.storagePath = userSettingsManager.getSettingsByKey("storagePath") + this.storagePathBase
+        this.storageNSFWPath = userSettingsManager.getSettingsByKey("storagePath") + this.storageNSFWPathBase
     }
 
     clearAllData(){
