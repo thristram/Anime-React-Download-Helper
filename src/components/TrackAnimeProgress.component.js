@@ -127,6 +127,57 @@ const TrackAnimeProgressComponent = () => {
         setActiveAccordionKey(key);
       };
 
+    const renderOngoingAnime = () => {
+        const ongoingAnime = animeListManager.getFilteredAnimeList({
+            series: selectedSeries,
+            completed: false,
+            watchStatus: selectedWatchStatus,
+            interested: selectedInterestedStatus,
+        });
+
+        if (!animeListManager.seriesManager.isCurrentSeasonSelected()) {
+            return ongoingAnime.map(anime => (
+                <AnimeContentComponent
+                    animeObject={anime}
+                    onModalOpen={openModal}
+                    key={anime.id + "-" + refreshTick}
+                />
+            ));
+        }
+
+        let dayListFromNow = [];
+        for(let i = 0; i < 7; i++){
+            dayListFromNow.push((new Date().getDate() + i - 1) % 7);
+        }
+
+        return dayListFromNow.flatMap(dayOffset => {
+            const animesForDay = ongoingAnime.filter(
+                anime => animeListManager.getUpdateDateNumberByRawDate(anime.startDate) === dayOffset
+            );
+            if (animesForDay.length === 0) {
+                return [];
+            }
+
+            const animeUpdateDate = new Date(animesForDay[0].startDate).setDate(new Date(animesForDay[0].startDate).getDate() + 1)
+
+            return (
+                <div key={`ongoing-day-${dayOffset}`}>
+                    <div className="row p-2 rounded-2 pt-3 bg-secondary mb-4">
+                        <h5>{new Date(animeUpdateDate).toLocaleDateString("zh-CN", { weekday: "long" }) }</h5>
+                    </div>
+                    
+                    {animesForDay.map(anime => (
+                        <AnimeContentComponent
+                            animeObject={anime}
+                            onModalOpen={openModal}
+                            key={anime.id + "-" + refreshTick}
+                        />
+                    ))}
+                </div>
+            );
+        });
+    };
+
     if (!isAnimeDataReady) {
         return (
             <div className="text-center py-5">
@@ -231,29 +282,7 @@ const TrackAnimeProgressComponent = () => {
                     </Accordion.Header>
                     <Accordion.Body>
                         <div className="container anime-collapsable-content" id="new-anime-content"> 
-                            {() => {
-                                if(!animeListManager.seriesManager.isCurrentSeasonSelected()){
-                                    return animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false, watchStatus: selectedWatchStatus, interested: selectedInterestedStatus}).map(anime => {
-                                        <AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
-                                    })
-                                } else {
-                                    
-                                    // for(let d of [0,1,2,3,4,5,6,7]){
-                                    //     const updateDate = animeListManager.getUpdateDateNumberByRawDate(anime.startDate);
-                                    //     if(updateDate === d){
-                                    //         return (
-                                    //             <div key={anime.id + "-" + refreshTick}>
-                                    //             <h5>{animeListManager.getFormattedDateUI(anime.startDate, d)}</h5>   
-                                    //             {}<AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
-                                    //             </div>
-                                    //         )
-                                    //     }
-                                    // }
-                                    return animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false, watchStatus: selectedWatchStatus, interested: selectedInterestedStatus}).map(anime => {
-                                        <AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
-                                    })
-                                }
-                            }}
+                            {renderOngoingAnime()}
                         </div>
                     </Accordion.Body>
                 </Accordion.Item>
