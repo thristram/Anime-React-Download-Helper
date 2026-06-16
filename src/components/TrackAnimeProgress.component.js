@@ -231,9 +231,29 @@ const TrackAnimeProgressComponent = () => {
                     </Accordion.Header>
                     <Accordion.Body>
                         <div className="container anime-collapsable-content" id="new-anime-content"> 
-                            {animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false, watchStatus: selectedWatchStatus, interested: selectedInterestedStatus}).map(anime => {
-                                return <AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
-                            })}
+                            {() => {
+                                if(!animeListManager.seriesManager.isCurrentSeasonSelected()){
+                                    return animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false, watchStatus: selectedWatchStatus, interested: selectedInterestedStatus}).map(anime => {
+                                        <AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
+                                    })
+                                } else {
+                                    
+                                    // for(let d of [0,1,2,3,4,5,6,7]){
+                                    //     const updateDate = animeListManager.getUpdateDateNumberByRawDate(anime.startDate);
+                                    //     if(updateDate === d){
+                                    //         return (
+                                    //             <div key={anime.id + "-" + refreshTick}>
+                                    //             <h5>{animeListManager.getFormattedDateUI(anime.startDate, d)}</h5>   
+                                    //             {}<AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
+                                    //             </div>
+                                    //         )
+                                    //     }
+                                    // }
+                                    return animeListManager.getFilteredAnimeList({series: selectedSeries, completed: false, watchStatus: selectedWatchStatus, interested: selectedInterestedStatus}).map(anime => {
+                                        <AnimeContentComponent animeObject={anime} onModalOpen={openModal} key={anime.id + "-" + refreshTick}/>
+                                    })
+                                }
+                            }}
                         </div>
                     </Accordion.Body>
                 </Accordion.Item>
