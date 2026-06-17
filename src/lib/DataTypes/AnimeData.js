@@ -306,6 +306,9 @@ class AnimeData {
         const currentDate = new Date();
         return currentDate > endAirDate;
     }
+    getUpdateDateNumber() {
+        return new Date(this.startDate || new Date()).getDay();
+    }
     isCompleted(){
         return this.episodesManager.isCompleted();
     }

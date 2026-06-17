@@ -149,10 +149,14 @@ const TrackAnimeProgressComponent = () => {
         for(let i = 0; i < 7; i++){
             dayListFromNow.push((new Date().getDate() + i - 1) % 7);
         }
+        console.log("dayListFromNow", dayListFromNow)
 
         return dayListFromNow.flatMap(dayOffset => {
             const animesForDay = ongoingAnime.filter(
-                anime => animeListManager.getUpdateDateNumberByRawDate(anime.startDate) === dayOffset
+                anime => {
+                    console.log("anime.getUpdateDateNumber()", anime.getUpdateDateNumber(), dayOffset)
+                    return anime.getUpdateDateNumber() === dayOffset
+                }
             );
             if (animesForDay.length === 0) {
                 return [];

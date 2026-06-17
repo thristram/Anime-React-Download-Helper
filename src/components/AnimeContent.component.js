@@ -78,7 +78,7 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                         ))}
 
                         
-                        <span>{animeObject.subtitle || "N/A"} · Air Date: {animeListManager.getFormattedDateUI(animeObject.startDate, 1)} · Update Every {animeListManager.getFormattedUpdateDate(animeObject.startDate)}</span>
+                        <span>{animeObject.subtitle || "N/A"} · Air Date: {animeListManager.getFormattedDateUI(animeObject.startDate, 1)} · {animeListManager.getFormattedUpdateDate(animeObject.startDate)}</span>
                         
                     </div>
                     <div className="col-md-auto text-end">

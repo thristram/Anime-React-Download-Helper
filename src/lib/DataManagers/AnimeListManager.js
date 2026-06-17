@@ -336,16 +336,10 @@ class AnimeListManager {
       return new Date(datePlus).toLocaleDateString('en-US', { dateStyle: 'short' });
     }
 
-    getUpdateDateNumberByRawDate(rawDate) {
-      const date = new Date(rawDate ? rawDate : new Date());
-      const datePlus = new Date(date).setDate(new Date(date).getDate() + 1);
-      return new Date(datePlus).getDate();
-    }
-  
     getFormattedUpdateDate(rawDate) {
       const date = new Date(rawDate ? rawDate : new Date());
       const datePlus = new Date(date).setDate(new Date(date).getDate() + 1);
-      return new Date(datePlus).toLocaleDateString("en-US", { weekday: "long" });
+      return new Date(datePlus).toLocaleDateString("zh-CN", { weekday: "long" });
     }
 
   getProgressButtonStyle(status, baseStatus) {
