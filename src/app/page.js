@@ -24,6 +24,7 @@ const NAV_ITEMS = [
 export default function Home() {
   
   const [requestMethod, setRequestMethod] = useState(0);
+  const [requestMethodLabel, setRequestMethodLabel] = useState('');
   const { updateCurrentTab, updateOutputText, currentTab } = useContext(AppContext);
 
   useEffect(() => {
@@ -47,6 +48,12 @@ export default function Home() {
         break;
       default:
         break;
+    }
+    for(let key in UI_TAB){
+      if(UI_TAB[key] === requestMethod){
+        setRequestMethodLabel(UI_TAB_LABEL[key]);
+        break;
+      }
     }
   }, [requestMethod, updateCurrentTab, updateOutputText, currentTab]);
 
@@ -89,7 +96,8 @@ export default function Home() {
       <div className="b-example-vr" aria-hidden="true"></div>
 
       <Container fluid className="app-main py-4">
-        
+
+        <h3 className="mb-4">{requestMethodLabel}</h3>
         {[UI_TAB.DOWNLOAD_FILES, UI_TAB.EXTRACT_MAGNET_LINKS, UI_TAB.REMOVE_TC].includes(requestMethod) && <InputTextComponent />}
         {[UI_TAB.TRACK_PROGRESS].includes(requestMethod) && <TrackAnimeProgressComponent />}
         {[UI_TAB.REVIEW_DOWNLOAD_FOLDER, UI_TAB.REVIEW_TORRENT_LINK].includes(requestMethod) && <AnimeDownloadFolderComponent type={requestMethod} />}

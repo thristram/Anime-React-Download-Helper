@@ -194,7 +194,7 @@ const TrackAnimeProgressComponent = () => {
         <div>
             <div className="mb-3 function-tab function-tab-3">
                 
-                <div className="row mb-5 mt-5" id="series-filter">
+                <div className="row mb-5" id="series-filter">
                     <div className="col-md-10 mb-1">
                     
                     {animeListManager.seriesManager.getSeriesYearlist().map(year => (

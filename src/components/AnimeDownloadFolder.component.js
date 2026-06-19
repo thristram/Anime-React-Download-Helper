@@ -69,10 +69,10 @@ const AnimeDownloadFolderComponent = ({ type }) => {
 
     if (loading) {
         return (
-            <div className="d-flex align-items-center gap-2 p-3">
-                <Spinner animation="border" size="sm" />
-                <span>{type === UI_TAB.REVIEW_DOWNLOAD_FOLDER ? "Loading anime data and download folder..." : "Loading new episodes..."}</span>
-            </div>
+                <div className="d-flex align-items-center gap-2 p-3">
+                    <Spinner animation="border" size="sm" />
+                    <span>{type === UI_TAB.REVIEW_DOWNLOAD_FOLDER ? "Loading anime data and download folder..." : "Loading new episodes..."}</span>
+                </div>
         );
     }
 
@@ -90,7 +90,7 @@ const AnimeDownloadFolderComponent = ({ type }) => {
         <div>
             {type === UI_TAB.REVIEW_DOWNLOAD_FOLDER && <div className="mb-3 function-tab function-tab-3">
                 
-                <div className="row mb-0 mt-4" id="series-filter">
+                <div className="row mb-0" id="series-filter">
                     <div className="col-md-10 mb-1">
 
                         <div className="mb-3" style={{display: "inline-block"}} key={`series-year`} suppressHydrationWarning>
