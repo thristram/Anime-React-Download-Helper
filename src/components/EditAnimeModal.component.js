@@ -5,6 +5,18 @@ import { Modal, Button, Form, InputGroup, Row, Col } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import animeListManager from '@/lib/DataManagers/AnimeListManager';
 import { AppContext } from '@/AppContext';
+import { Typeahead } from 'react-bootstrap-typeahead';
+import { DEFAULT_SUBTITLE_LIST } from '@/defaults';
+
+const subtitleToSelectedOption = (subtitle) => {
+    if (!subtitle) {
+        return [];
+    }
+    const match = DEFAULT_SUBTITLE_LIST.find(
+        (opt) => opt.label === subtitle || opt.id === subtitle
+    );
+    return match ? [match] : [{ id: subtitle, label: subtitle }];
+};
 
 const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
     const { refreshAnimeList, updateOutputText } = useContext(AppContext);
@@ -23,6 +35,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
         tmdbEpisodeOffset: 0,
         searchKeywords: [{ keyword: '', offset: 0, isPreferred: false }]
     });
+    const [selectedSubtitle, setSelectedSubtitle] = useState([]);
 
     // Load existing data when editing
     useEffect(() => {
@@ -32,6 +45,7 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                 ...prev,
                 searchKeywords: [{ keyword: '', offset: 0, isPreferred: false }]
             }));
+            setSelectedSubtitle([]);
             return;
         }
 
@@ -65,6 +79,21 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
 
         return () => { cancelled = true; };
     }, [animeId, show]);
+
+    const handleSubtitleChange = (selected) => {
+        setSelectedSubtitle(selected);
+        setFormData(prev => ({
+            ...prev,
+            subtitle: selected.length > 0 ? selected[0].label : ''
+        }));
+    };
+
+    const handleSubtitleInputChange = (text) => {
+        setFormData(prev => ({ ...prev, subtitle: text }));
+        if (!text) {
+            setSelectedSubtitle([]);
+        }
+    };
 
     // Handle input changes
     const handleInputChange = (e) => {
@@ -112,6 +141,11 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
     // Handle form submission
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!formData.subtitle?.trim()) {
+            toast.error('Subtitle is required');
+            return;
+        }
         
         const animeData = {
             subtitle: formData.subtitle,
@@ -163,9 +197,11 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                 isPreferred: !!k.isPreferred
             }))
             : [{ keyword: '', offset: 0, isPreferred: false }];
+        const subtitle = anime ? (anime.subtitle || '') : '';
+        setSelectedSubtitle(subtitleToSelectedOption(subtitle));
         setFormData({
             name: anime ? (anime.getDisplayName() || '') : '',
-            subtitle: anime ? (anime.subtitle || '') : '',
+            subtitle,
             imgUrl: anime ? (anime.imgUrl || '') : '',
             downloadUrl: anime ? (anime.downloadUrl || '') : '',
             tmdbId: anime ? (anime.tmdbId || '') : '',
@@ -215,13 +251,26 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
                         <Col xs={4}>
                             <Form.Group className="mb-3" controlId="new-anime-subtitle">
                                 <Form.Label>Subtitle:</Form.Label>
-                                <Form.Control 
-                                type="text" 
-                                placeholder="Please enter the subtitle" 
-                                name="subtitle"
-                                value={formData.subtitle}
-                                onChange={handleInputChange}
-                                required
+                                <Typeahead
+                                    id="new-anime-subtitle-typeahead"
+                                    labelKey="label"
+                                    options={DEFAULT_SUBTITLE_LIST}
+                                    selected={selectedSubtitle}
+                                    onChange={handleSubtitleChange}
+                                    onInputChange={handleSubtitleInputChange}
+                                    filterBy={(option, { text }) => {
+                                        const query = text.toLowerCase().trim();
+                                        if (!query) {
+                                            return true;
+                                        }
+                                        const label = (option.label || '').toLowerCase();
+                                        const searchQuery = (option.query || '').toLowerCase();
+                                        return label.includes(query) || searchQuery.includes(query);
+                                    }}
+                                    allowNew
+                                    newSelectionPrefix="Add: "
+                                    placeholder="Please enter the subtitle"
+                                    clearButton
                                 />
                             </Form.Group>
                         </Col>

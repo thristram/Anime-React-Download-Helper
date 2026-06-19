@@ -7,7 +7,6 @@ import { UI_SEASON_DISPLAY_TYPE } from '@/enum';
 import { toast } from 'react-toastify';
 import { Typeahead } from 'react-bootstrap-typeahead';
 import { DEFAULT_SEASON_ID_LIST, DEFAULT_STORAGE_PATH } from '@/defaults';
-import 'react-bootstrap-typeahead/css/Typeahead.css';
 
 const SettingsComponent = () => {
     const [seasonIdList] = useState(DEFAULT_SEASON_ID_LIST);

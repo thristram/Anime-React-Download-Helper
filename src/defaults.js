@@ -9,16 +9,24 @@ const getSeasonIdList = () => {
 }
 
 const DEFAULT_STORAGE_PATH = {
-    "SEATTLE_MEDIA": "/Volumes/SeattleMedia/",
-    "MOVIE_4T": "/Volumes/Movie 4T/",
-    "LOCAL": "/Volumes/Data/",
+    SEATTLE_MEDIA: "/Volumes/SeattleMedia/",
+    MOVIE_4T: "/Volumes/Movie 4T/",
+    LOCAL: "/Volumes/Data/",
 };
 
 const DEFAULT_SEASON_ID_LIST = getSeasonIdList();
 
-
+const DEFAULT_SUBTITLE_LIST = [
+    {id: "Lolihouse", label: "Lolihouse", query: "Lolihouse"},
+    {id: "Jiyukan", label: "桜都字幕组", query: "yingdu"},
+    {id: "芝士动物朋友", label: "芝士动物朋友", query: "zhishi"},
+    {id: "拨雪寻春", label: "拨雪寻春", query: "boxuexunchun"},
+    {id: "ANi", label: "ANi", query: "ani"},
+    {id: "黑白字幕组", label: "黑白字幕组", query: "heibai"},
+]
 
 export {
     DEFAULT_STORAGE_PATH,
     DEFAULT_SEASON_ID_LIST,
+    DEFAULT_SUBTITLE_LIST,
 };
