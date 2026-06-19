@@ -281,6 +281,8 @@ class AnimeListManager {
       }
       return list;
     }
+
+
     // Episode Management
     updateAnimeEpStatus(animeId, episodeId, status) {
       let anime = this.getAnime(animeId);

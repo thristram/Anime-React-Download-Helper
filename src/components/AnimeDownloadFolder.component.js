@@ -19,6 +19,14 @@ const AnimeDownloadFolderComponent = ({ type }) => {
     const { updateOutputText } = useContext(AppContext);
     const updateOutputTextRef = useRef(updateOutputText);
     updateOutputTextRef.current = updateOutputText;
+
+    const updateDownloadCommands = () => {
+        if(type === UI_TAB.REVIEW_DOWNLOAD_FOLDER){
+            updateOutputTextRef.current?.(downloadManager.generateDownloadCommands(";", false));
+        } else if(type === UI_TAB.REVIEW_TORRENT_LINK){
+            updateOutputTextRef.current?.(torrentManager.generateDownloadCommands("\n", true));
+        }
+    }
     
 
     useEffect(() => {
@@ -36,14 +44,14 @@ const AnimeDownloadFolderComponent = ({ type }) => {
                     if (cancelled) return;
                     setFileIds([...downloadManager.fileList]);
                     setPathIds([...downloadManager.pathList]);
-                    updateOutputTextRef.current?.(downloadManager.generateDownloadCommands());
+                    updateOutputTextRef.current?.(downloadManager.generateDownloadCommands(";", false));
                 } else if(type === UI_TAB.REVIEW_TORRENT_LINK){
                     console.log("getTorrentLinkList")
                     await torrentManager.getTorrentLinkList();
                     console.log("getTorrentLinkList")
                     if (cancelled) return;
                     setFileIds([...torrentManager.fileList]);
-                    updateOutputTextRef.current?.(torrentManager.generateDownloadCommands("\n"));
+                    updateOutputTextRef.current?.(torrentManager.generateDownloadCommands("\n", true));
                 }
             } catch (err) {
                 if (cancelled) return;
@@ -75,6 +83,8 @@ const AnimeDownloadFolderComponent = ({ type }) => {
     if (fileIds.length === 0) {
         return <Alert variant="info">{type === UI_TAB.REVIEW_DOWNLOAD_FOLDER ? "No files found in download folder." : "No new episodes found."}</Alert>;
     }
+
+    
 
     return (
         <div>
@@ -124,7 +134,7 @@ const AnimeDownloadFolderComponent = ({ type }) => {
                     const manager = (type === UI_TAB.REVIEW_DOWNLOAD_FOLDER) ? downloadManager : torrentManager;
                     const file = manager.getFileById(fileId);
                     if (!file) return null;
-                    return (type === UI_TAB.REVIEW_DOWNLOAD_FOLDER) ? <AnimeDownloadFileComponent fileId={fileId} key={fileId} /> : <AnimeTorrentFileComponent fileId={fileId} key={fileId} />;
+                    return (type === UI_TAB.REVIEW_DOWNLOAD_FOLDER) ? <AnimeDownloadFileComponent fileId={fileId} key={fileId} /> : <AnimeTorrentFileComponent fileId={fileId} updateDownloadCommands={updateDownloadCommands} key={fileId} />;
                 })}
             </div>
         </div>

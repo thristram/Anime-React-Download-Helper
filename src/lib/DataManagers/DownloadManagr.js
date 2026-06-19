@@ -32,6 +32,8 @@ class DownloadManager {
         this.pathList = []
         this.pathMap = {}
 
+        this.selectedFileList = []
+
         this.updatePathSettings()
     }
 
@@ -46,6 +48,7 @@ class DownloadManager {
         this.commandList = []
         this.pathList = []
         this.pathMap = {}
+        this.selectedFileList = []
     }
     async getTorrentLinkList(){
         this.rawData = await httpClient.listTorrentLink()
@@ -53,6 +56,23 @@ class DownloadManager {
         this.clearAllData()
         this.parseAnimeDownloadFiles()
         this.getDownloadCommends()
+
+        for(let fileId in this.fileMap){
+            const fileData = this.fileMap[fileId]
+            if(fileData && fileData.animeId && fileData.episodeId){
+            const animeObject = animeListManager.getAnime(fileData.animeId);
+                const episodeObject = animeObject.episodesManager.getEpById(fileData.episodeId);
+                const episodeStatus = Number(episodeObject.getStatus());
+
+                if(episodeStatus === 1){
+                    this.setFileSelected(fileId, false);
+                } else if(episodeStatus === 4 && fileData.isPreferred){
+                    this.setFileSelected(fileId, true);
+                } else {
+                    this.setFileSelected(fileId, true);
+                }
+            }
+        }
     }
     async relistDownloadFolder(){
         console.log("relistDownloadFolder: ", this.sourcePath, this.remotePath, this.remoteIncomingPath, this.storagePath, this.archivePath, this.storageNSFWPath)
@@ -101,12 +121,15 @@ class DownloadManager {
     getPathById(pathId){
         return this.pathMap[pathId] ?? null
     }
-    getDownloadCommends(){
+    getDownloadCommends(onlySelected = false){
         let commands = []
         for(let fileId in this.fileMap){
             const fileData = this.fileMap[fileId]
             if(fileData.isReady()){
                 for(let task of fileData.tasks){
+                    if(onlySelected && !this.isFileSelected(fileId)){
+                        continue;
+                    }
                     commands.push(task.command)
                 }
             }
@@ -114,13 +137,33 @@ class DownloadManager {
         console.log("commands: " , commands)
         this.commandList = commands
     }
-    generateDownloadCommands(separator = ";"){
-        
+    
+    generateDownloadCommands(separator = ";", onlySelected = false){
+        this.getDownloadCommends(onlySelected)
         return this.commandList.join(separator)
     }
 
+
     getFileById(fileId){
         return this.fileMap[fileId]
+    }
+
+    isFileSelected(fileId) {
+        return this.selectedFileList.includes(fileId);
+    }
+
+    setFileSelected(fileId, selected) {
+        if (selected) {
+            if (!this.selectedFileList.includes(fileId)) {
+                this.selectedFileList.push(fileId);
+            }
+            return;
+        }
+        this.selectedFileList = this.selectedFileList.filter(id => id !== fileId);
+    }
+
+    toggleFileSelected(fileId) {
+        this.setFileSelected(fileId, !this.isFileSelected(fileId));
     }
 
     async markAllAsComplete(){

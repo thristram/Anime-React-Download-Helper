@@ -60,6 +60,9 @@ class AnimeEPData {
         return this.status;
     }
 
+    getStatus(){
+        return this.status;
+    }
     getDisplayName(){
         let name = this.name ? this.name : (this.origionalName ? this.origionalName : `Episode ${this.sort}`);
         let sortId = this.sortId ? ` (${this.sortId})` : '';

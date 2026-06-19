@@ -7,7 +7,7 @@ import { torrentManager } from '@/lib/DataManagers/DownloadManagr';
 import AnimeDownloadFile from '@/lib/DataTypes/AnimeDownloadFile';
 import { AppContext, useAnimeDataReady  } from '@/AppContext';
 
-import { Button, Tooltip, OverlayTrigger, Accordion, Card, useAccordionButton, Table } from 'react-bootstrap';
+import { Button, Tooltip, OverlayTrigger, Accordion, Card, useAccordionButton, Table, Form } from 'react-bootstrap';
 import AnimeContentProgressBarComponent from '@/components/AnimeContentProgressBar.component';
 
 const CustomToggle = ({ children, eventKey }) => {
@@ -47,10 +47,10 @@ const getMarkCompletedButtonStyle = (episodeObject, preferred) => {
     }
     return "outline-primary btn-sm";
 }
-const AnimeTorrentFileComponent = (fileId) => {
+const AnimeTorrentFileComponent = ({ fileId, updateDownloadCommands }) => {
     const [tick, setTick] = useState(0);
     if(!fileId) return null;
-    let fileObject = torrentManager.getFileById(fileId.fileId);
+    let fileObject = torrentManager.getFileById(fileId);
     console.log(fileObject);
     if(!fileObject) return null;
     let animeObject = animeListManager.getAnime(fileObject.animeId);
@@ -65,7 +65,17 @@ const AnimeTorrentFileComponent = (fileId) => {
                 <Card.Header>
                     <div className="row align-items-center">
                         <div className="col-auto d-flex align-items-center" style={{ width: "30px"}}>
-                            <i className={fileObject.isReady() ? "bi bi-check-circle-fill text-success" : "bi bi-x-circle-fill text-danger"}></i>
+                            <Form.Check
+                                type="checkbox"
+                                id={`torrent-file-select-${fileObject.id}`}
+                                checked={torrentManager.isFileSelected(fileObject.id)}
+                                onChange={(e) => {
+                                    torrentManager.setFileSelected(fileObject.id, e.target.checked);
+                                    updateDownloadCommands()
+                                    setTick(tick + 1);
+                                }}
+                                aria-label={`Select ${fileObject.name}`}
+                            />
                         </div>
                         <div className="col-auto d-flex align-items-center">
                             <div 
