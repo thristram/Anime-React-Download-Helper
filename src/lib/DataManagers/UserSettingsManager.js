@@ -1,4 +1,5 @@
 'use client'
+import { UI_SEASON_DISPLAY_TYPE } from '@/enum';
 
 class UserSettingsManager {
     constructor() {
@@ -8,7 +9,7 @@ class UserSettingsManager {
             "selectedTabs": null,
             "storagePath": "/Volumes/SeattleMedia/",
             // "storagePath" : "/Volumes/Movies/",
-            "currentSeason": "2026-04"
+            "currentSeason": "2026-07"
         };
         this.remoteSettings = {};
         
@@ -40,6 +41,7 @@ class UserSettingsManager {
     }
     setLocalSettingsByKey(key, value) {
         if(!this.localStorage){
+            console.log("localStorage is not set");
             return;
         }
         console.log("setLocalSettingsByKey: ", key, value);
@@ -53,6 +55,43 @@ class UserSettingsManager {
         }
         return null;
     }
+
+    getSeasonPathText(seasonId, displayType = UI_SEASON_DISPLAY_TYPE.PATH){
+        if(!seasonId){
+            seasonId = this.getSettingsByKey('currentSeason');
+        }
+        const currentSeasonYear = seasonId.split('-')[0];
+        const currentSeasonMonth = Number(seasonId.split('-')[1]);
+        let prefix = "";
+        let text = "";
+        switch(displayType){
+            case UI_SEASON_DISPLAY_TYPE.PATH:
+                prefix = "1新番 Box ";
+                text = `${prefix}${currentSeasonYear}`;
+                switch(currentSeasonMonth){
+                    case 4:
+                        text += " Spring";
+                        break;
+                    case 7:
+                        text += " Summer";
+                        break;
+                    case 10:
+                        text += " Fall";
+                        break;
+                    case 1:
+                        text += " Winter";
+                        break;
+        
+                }
+                return text;
+            case UI_SEASON_DISPLAY_TYPE.TEXT:
+                prefix = "";
+                return `${prefix}${currentSeasonYear}年${currentSeasonMonth}月新番`;
+
+        }
+    }
+       
+    
 }
 
 export default new UserSettingsManager();

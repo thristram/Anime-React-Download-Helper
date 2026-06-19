@@ -7,6 +7,7 @@ const UI_TAB = {
     EXTRACT_MAGNET_LINKS: 4,
     REVIEW_DOWNLOAD_FOLDER: 5,
     REVIEW_TORRENT_LINK: 6,
+    SETTINGS: 100,
 }
 
 const UI_TAB_LABEL = {
@@ -16,6 +17,7 @@ const UI_TAB_LABEL = {
     EXTRACT_MAGNET_LINKS: "Extract Magnet Links",
     REVIEW_DOWNLOAD_FOLDER: "Review Download Folder",
     REVIEW_TORRENT_LINK: "Review Torrent Link",
+    SETTINGS: "Settings",
 }
 
 const UI_TAB_ICON = {
@@ -25,6 +27,12 @@ const UI_TAB_ICON = {
     EXTRACT_MAGNET_LINKS: "bi-magnet",
     REVIEW_DOWNLOAD_FOLDER: "bi-folder2-open",
     REVIEW_TORRENT_LINK: "bi-magnet",
+    SETTINGS: "bi-gear",
+}
+
+const UI_SEASON_DISPLAY_TYPE = {
+    PATH: "path",
+    TEXT: "text",
 }
 
 // WORKER ENUM
@@ -59,6 +67,17 @@ const FILE_TASK_TYPE = {
     COLLECTION: "collection",
 }
 
+const PATH_TYPE = {
+    SOURCE: "sourcePath",
+    ARCHIVE: "archivePath",
+    ARCHIVE_TEMP: "archiveTempPath",
+    REMOTE: "remotePath",
+    REMOTE_INCOMING: "remoteIncomingPath",
+    REMOTE_TEMP: "remoteTempPath",
+    STORAGE: "storagePath",
+    STORAGE_NSFW: "storageNSFWPath",
+}
+
 export { 
     WORKER_JOB_STATUS,
     FILE_MANAGER_TYPE,
@@ -68,4 +87,6 @@ export {
     UI_TAB,
     UI_TAB_LABEL,
     UI_TAB_ICON,
+    PATH_TYPE,
+    UI_SEASON_DISPLAY_TYPE,
 };

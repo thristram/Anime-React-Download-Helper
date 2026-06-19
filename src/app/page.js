@@ -10,6 +10,7 @@ import OutputTextComponent from '@/components/OutputText.component';
 import animeListManager from '@/lib/DataManagers/AnimeListManager';
 import InputTextComponent from '@/components/InputText.component';
 import userSettingsManager from '@/lib/DataManagers/UserSettingsManager';
+import SettingsComponent from '@/components/Settings.component';
 import { UI_TAB, UI_TAB_LABEL, UI_TAB_ICON } from '@/enum';
 
 
@@ -102,7 +103,7 @@ export default function Home() {
         {[UI_TAB.TRACK_PROGRESS].includes(requestMethod) && <TrackAnimeProgressComponent />}
         {[UI_TAB.REVIEW_DOWNLOAD_FOLDER, UI_TAB.REVIEW_TORRENT_LINK].includes(requestMethod) && <AnimeDownloadFolderComponent type={requestMethod} />}
         {[UI_TAB.DOWNLOAD_FILES, UI_TAB.EXTRACT_MAGNET_LINKS, UI_TAB.REMOVE_TC, UI_TAB.REVIEW_DOWNLOAD_FOLDER, UI_TAB.REVIEW_TORRENT_LINK].includes(requestMethod) && <OutputTextComponent />}
-
+        {[UI_TAB.SETTINGS].includes(requestMethod) && <SettingsComponent />}
         <ToastContainer />
 
       </Container>

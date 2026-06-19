@@ -4,6 +4,7 @@ import CollectionManager from '../DataManagers/CollectionManager.js';
 import AnimeDownloadPath from '../DataTypes/AnimeDownloadPath';
 import animeListManager from '../DataManagers/AnimeListManager.js';
 import userSettingsManager from '../DataManagers/UserSettingsManager.js';
+import { PATH_TYPE } from '../../enum.js';
 
 class DownloadManager {
     constructor() {
@@ -15,9 +16,9 @@ class DownloadManager {
         this.storagePath = "/Volumes/SeattleMedia/Anime/TV版"
         this.storageNSFWPath = "/Volumes/SeattleMedia/Inside"
 
-        this.remotePath = "/Volumes/dav.mypikpak.com/1新番 Box 2026 Spring"
-        this.remoteIncomingPath = "/Volumes/dav.mypikpak.com/1新番 Box 2026 Spring/incoming"
-        this.remoteTempPath = "/Volumes/dav.mypikpak.com/1新番 Box 2026 Spring/temp"
+        this.remotePath = `/Volumes/dav.mypikpak.com/${userSettingsManager.getSeasonPathText()}`
+        this.remoteIncomingPath = `/Volumes/dav.mypikpak.com/${userSettingsManager.getSeasonPathText()}/incoming`
+        this.remoteTempPath = `/Volumes/dav.mypikpak.com/${userSettingsManager.getSeasonPathText()}/temp`
 
         // Path Base
         this.storagePathBase = "Anime/TV版"
@@ -34,13 +35,35 @@ class DownloadManager {
 
         this.selectedFileList = []
 
-        this.updatePathSettings()
     }
 
-    updatePathSettings(){
-        this.storagePath = userSettingsManager.getSettingsByKey("storagePath") + this.storagePathBase
-        this.storageNSFWPath = userSettingsManager.getSettingsByKey("storagePath") + this.storageNSFWPathBase
+    getPath(pathId){
+        switch(pathId){
+            case PATH_TYPE.SOURCE:
+                return this.sourcePath;
+            case PATH_TYPE.ARCHIVE:
+                return this.archivePath;   
+            case PATH_TYPE.ARCHIVE_TEMP:
+                return this.archiveTempPath;
+            case PATH_TYPE.REMOTE:
+                this.remotePath = `/Volumes/dav.mypikpak.com/${userSettingsManager.getSeasonPathText()}`
+                return this.remotePath;
+            case PATH_TYPE.REMOTE_INCOMING:
+                this.remoteIncomingPath = `/Volumes/dav.mypikpak.com/${userSettingsManager.getSeasonPathText()}/incoming`
+                return this.remoteIncomingPath;
+            case PATH_TYPE.REMOTE_TEMP:
+                this.remoteTempPath = `/Volumes/dav.mypikpak.com/${userSettingsManager.getSeasonPathText()}/temp`
+                return this.remoteTempPath;
+            case PATH_TYPE.STORAGE:
+                this.storagePath = userSettingsManager.getSettingsByKey("storagePath") + this.storagePathBase
+                return this.storagePath;
+            case PATH_TYPE.STORAGE_NSFW:
+                this.storageNSFWPath = userSettingsManager.getSettingsByKey("storagePath") + this.storageNSFWPathBase
+                return this.storageNSFWPath;
+            
+        }
     }
+
 
     clearAllData(){
         this.fileList = []
@@ -75,16 +98,24 @@ class DownloadManager {
         }
     }
     async relistDownloadFolder(){
-        console.log("relistDownloadFolder: ", this.sourcePath, this.remotePath, this.remoteIncomingPath, this.storagePath, this.archivePath, this.storageNSFWPath)
+        console.log(
+            "relistDownloadFolder: ",
+            this.getPath(PATH_TYPE.SOURCE),
+            this.getPath(PATH_TYPE.REMOTE), 
+            this.getPath(PATH_TYPE.REMOTE_INCOMING), 
+            this.getPath(PATH_TYPE.STORAGE), 
+            this.getPath(PATH_TYPE.ARCHIVE), 
+            this.getPath(PATH_TYPE.STORAGE_NSFW)
+        )
         this.rawData = await httpClient.listDownloadFolder({
-            sourcePath: this.sourcePath, 
-            remotePath: this.remotePath, 
-            remoteIncomingPath: this.remoteIncomingPath,
-            storagePath: this.storagePath, 
-            archivePath: this.archivePath, 
-            storageNSFWPath: this.storageNSFWPath,
-            remoteTempPath: this.remoteTempPath,
-            archiveTempPath: this.archiveTempPath
+            sourcePath: this.getPath(PATH_TYPE.SOURCE), 
+            remotePath: this.getPath(PATH_TYPE.REMOTE), 
+            remoteIncomingPath: this.getPath(PATH_TYPE.REMOTE_INCOMING),
+            storagePath: this.getPath(PATH_TYPE.STORAGE), 
+            archivePath: this.getPath(PATH_TYPE.ARCHIVE), 
+            storageNSFWPath: this.getPath(PATH_TYPE.STORAGE_NSFW),
+            remoteTempPath: this.getPath(PATH_TYPE.REMOTE_TEMP),
+            archiveTempPath: this.getPath(PATH_TYPE.ARCHIVE_TEMP)
         })
         
         this.clearAllData()
