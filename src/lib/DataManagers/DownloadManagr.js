@@ -9,9 +9,9 @@ import { DEFAULT_REMOTE_PATH_PREFIX } from '../../defaults.js';
 
 class DownloadManager {
     constructor() {
-        this.sourcePath =  "/Volumes/Data/Incoming/incoming"
-        this.archivePath = "/Volumes/Data/新新番"
-        this.archiveTempPath = "/Volumes/Data/Incoming/temp"
+        this.sourcePath = ""
+        this.archivePath = ""
+        this.archiveTempPath = ""
 
         // Configurable Paths
         this.storagePath = ""
@@ -41,10 +41,13 @@ class DownloadManager {
     getPath(pathId){
         switch(pathId){
             case PATH_TYPE.SOURCE:
+                this.sourcePath = userSettingsManager.getSettingsByKey("sourcePath") + "Incoming/incoming"
                 return this.sourcePath;
             case PATH_TYPE.ARCHIVE:
+                this.archivePath = userSettingsManager.getSettingsByKey("sourcePath") + "新新番"
                 return this.archivePath;   
             case PATH_TYPE.ARCHIVE_TEMP:
+                this.archiveTempPath = userSettingsManager.getSettingsByKey("sourcePath") + "Incoming/temp"
                 return this.archiveTempPath;
             case PATH_TYPE.REMOTE:
                 this.remotePath = `${DEFAULT_REMOTE_PATH_PREFIX}${userSettingsManager.getSeasonPathText()}`

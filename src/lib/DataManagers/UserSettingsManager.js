@@ -8,6 +8,7 @@ class UserSettingsManager {
         this.localSettings = {
             "selectedTabs": null,
             "storagePath": "/Volumes/SeattleMedia/",
+            "sourcePath": "/Volumes/Data/",
             // "storagePath" : "/Volumes/Movies/",
             "currentSeason": "2026-07"
         };

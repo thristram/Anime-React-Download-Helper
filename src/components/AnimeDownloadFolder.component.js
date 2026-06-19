@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useContext, useRef } from 'react';
 import { AppContext } from '@/AppContext';
-import { Spinner, Alert } from 'react-bootstrap';
+import { Spinner, Alert, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { ensureAnimeDataLoaded } from '@/lib/appBootstrap';
 import { toast } from 'react-toastify';
 import { downloadManager, torrentManager } from '@/lib/DataManagers/DownloadManagr';
@@ -26,6 +26,61 @@ const AnimeDownloadFolderComponent = ({ type }) => {
         } else if(type === UI_TAB.REVIEW_TORRENT_LINK){
             updateOutputTextRef.current?.(torrentManager.generateDownloadCommands("\n", true));
         }
+    }
+
+    const getPathOnlineInfo = (showButton = false) => {
+        if(type === UI_TAB.REVIEW_DOWNLOAD_FOLDER){
+            return (
+                <div className="mb-3 function-tab function-tab-3">
+                
+                <div className="row mb-0" id="series-filter">
+                    <div className="col-md-10 mb-1">
+                    
+                        <div className="mb-3" style={{display: "inline-block"}} key={`series-year`} suppressHydrationWarning>
+                            {pathIds.map((pathId) => {
+                                const pathInfo = downloadManager.getPathById(pathId)
+                                console.log("pathInfo: ", pathInfo)
+                                if(!pathInfo.getDisplayName()) return null;
+                                return (
+                                    <OverlayTrigger 
+                                        key={pathInfo.pathId}
+                                        placement="top"
+                                        overlay={<Tooltip data-bs-theme="dark">{pathInfo.path}</Tooltip>}
+                                    >
+                                    <div className="filter-header-group mr-3" key={pathInfo.pathId}>
+                                        {pathInfo.exist ? (
+                                                <span className="me-2 filter-header-success filter-header">
+                                                    <i className="bi bi-check-circle-fill text-success mt--1"></i>&nbsp;&nbsp;{pathInfo.getDisplayName()}:{' (Online)'}
+                                                </span>
+                                                
+                                            ) : (
+                                                <span className="me-2 filter-header-danger filter-header">
+                                                    <i className="bi bi-x-circle-fill text-danger"></i>&nbsp;&nbsp;{pathInfo.getDisplayName()}:{' (Offline)'}
+                                                </span>
+                                        )}
+                                        
+                                    </div>
+                                    </OverlayTrigger>
+                                );
+                            })}
+                        </div>   
+   
+
+                    </div>
+                    {showButton && <div className="col-md-2 text-end">
+                        <button type="button" className="btn btn-primary btn-sm" onClick={async () => {
+                            await downloadManager.markAllAsComplete();
+                            toast.success('All episodes marked as completed');
+                            setTick(tick + 1);
+                        }}>Mark All as Completed</button>
+                    </div> }
+                </div>
+            </div>
+            )
+        } else if(type === UI_TAB.REVIEW_TORRENT_LINK){
+            return null;
+        }
+        return userSettingsManager.getSettingsByKey("storagePath") + downloadManager.storagePathBase
     }
     
 
@@ -81,54 +136,19 @@ const AnimeDownloadFolderComponent = ({ type }) => {
     }
 
     if (fileIds.length === 0) {
-        return <Alert variant="info">{type === UI_TAB.REVIEW_DOWNLOAD_FOLDER ? "No files found in download folder." : "No new episodes found."}</Alert>;
+        return (
+            <div>
+                { getPathOnlineInfo() }
+                <Alert variant="info">{type === UI_TAB.REVIEW_DOWNLOAD_FOLDER ? "No files found in download folder." : "No new episodes found."}</Alert>
+            </div>
+    );
     }
 
     
 
     return (
         <div>
-            {type === UI_TAB.REVIEW_DOWNLOAD_FOLDER && <div className="mb-3 function-tab function-tab-3">
-                
-                <div className="row mb-0" id="series-filter">
-                    <div className="col-md-10 mb-1">
-
-                        <div className="mb-3" style={{display: "inline-block"}} key={`series-year`} suppressHydrationWarning>
-                            {pathIds.map((pathId) => {
-                                const pathInfo = downloadManager.getPathById(pathId)
-                                console.log("pathInfo: ", pathInfo)
-                                if(!pathInfo.getDisplayName()) return null;
-                                return (
-                                    <div className="filter-header-group mr-3" key={pathInfo.pathId}>
-                                        {pathInfo.exist ? (
-                                                <span className="me-2 filter-header-success filter-header">
-                                                    <i className="bi bi-check-circle-fill text-success mt--1"></i>&nbsp;&nbsp;{pathInfo.getDisplayName()}:{' (Online)'}
-                                                </span>
-                                                
-                                            ) : (
-                                                <span className="me-2 filter-header-danger filter-header">
-                                                    <i className="bi bi-x-circle-fill text-danger"></i>&nbsp;&nbsp;{pathInfo.getDisplayName()}:{' (Offline)'}
-                                                </span>
-                                        )}
-                                        
-                                    </div>
-                                );
-                            })}
-                        </div>   
-                        
-                          
-
-                    </div>
-                    <div className="col-md-2 text-end">
-                        <button type="button" className="btn btn-primary btn-sm" onClick={async () => {
-                            await downloadManager.markAllAsComplete();
-                            toast.success('All episodes marked as completed');
-                            setTick(tick + 1);
-                        }}>Mark All as Completed</button>
-                    </div> 
-                </div>
-            </div>
-            }
+            { getPathOnlineInfo(true) }
             <div key={tick}>
                 {fileIds.map((fileId) => {
                     const manager = (type === UI_TAB.REVIEW_DOWNLOAD_FOLDER) ? downloadManager : torrentManager;
