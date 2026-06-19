@@ -6,11 +6,11 @@ import userSettingsManager from '@/lib/DataManagers/UserSettingsManager';
 import { UI_SEASON_DISPLAY_TYPE } from '@/enum';
 import { toast } from 'react-toastify';
 import { Typeahead } from 'react-bootstrap-typeahead';
-import { DEFAULT_SEASON_ID_LIST, DEFAULT_STORAGE_PATH } from '@/defaults';
+import { DEFAULT_SEASON_ID_LIST, DEFAULT_NAS_STORAGE_PATH } from '@/defaults';
 
 const SettingsComponent = () => {
     const [seasonIdList] = useState(DEFAULT_SEASON_ID_LIST);
-    const [storagePathList] = useState(DEFAULT_STORAGE_PATH);
+    const [storagePathList] = useState(DEFAULT_NAS_STORAGE_PATH);
     const [selectedSeasonId, setSelectedSeasonId] = useState(userSettingsManager.getSettingsByKey('currentSeason'));
     const [storagePath, setStoragePath] = useState(userSettingsManager.getSettingsByKey('storagePath'));
 

@@ -8,10 +8,17 @@ const getSeasonIdList = () => {
     return seasonIdList;
 }
 
-const DEFAULT_STORAGE_PATH = {
+const DEFAULT_NAS_STORAGE_PATH = {
     SEATTLE_MEDIA: "/Volumes/SeattleMedia/",
+    ATLANTA_MEDIA: "/Volumes/Movies/",
     MOVIE_4T: "/Volumes/Movie 4T/",
-    LOCAL: "/Volumes/Data/",
+    EXTERNAL_HDD: "/Volumes/Data/",
+};
+
+const DEFAULT_LOCAL_STORAGE_PATH = {
+    NEW_ANIME: "/Users/thristram/Movies/新新番/",
+    MOVIE_4T: "/Volumes/Movie 4T/",
+    EXTERNAL_HDD: "/Volumes/Data/",
 };
 
 const DEFAULT_SEASON_ID_LIST = getSeasonIdList();
@@ -25,8 +32,12 @@ const DEFAULT_SUBTITLE_LIST = [
     {id: "黑白字幕组", label: "黑白字幕组", query: "heibai"},
 ]
 
+const DEFAULT_REMOTE_PATH_PREFIX = "/Volumes/dav.mypikpak.com/"
+
 export {
-    DEFAULT_STORAGE_PATH,
+    DEFAULT_NAS_STORAGE_PATH,
     DEFAULT_SEASON_ID_LIST,
     DEFAULT_SUBTITLE_LIST,
+    DEFAULT_REMOTE_PATH_PREFIX,
+    DEFAULT_LOCAL_STORAGE_PATH,
 };

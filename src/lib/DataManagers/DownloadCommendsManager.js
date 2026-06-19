@@ -1,10 +1,11 @@
 import userSettingsManager from './UserSettingsManager';
+import { DEFAULT_REMOTE_PATH_PREFIX } from '../../defaults.js';
 
 class DownloadCommendsManager {
     constructor() {
         this.hostSplitter = `\n`;
         this.remoteHost = "http://dav.mypikpak.com/"
-        this.staticPath = "/Volumes/dav.mypikpak.com"
+        this.staticPath = DEFAULT_REMOTE_PATH_PREFIX
         this.subtitleExt = {
             "tc": ["tc", "cht","jpn&cht", "cht&jpn","jpn-cht","jpn-cht","tcjp","jptc"],
             "sc": ["sc", "chs","jpn&chs", "chs&jpn","jpn-chs","jpn-chs","scjp","jpsc"],

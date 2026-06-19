@@ -5,6 +5,7 @@ import AnimeDownloadPath from '../DataTypes/AnimeDownloadPath';
 import animeListManager from '../DataManagers/AnimeListManager.js';
 import userSettingsManager from '../DataManagers/UserSettingsManager.js';
 import { PATH_TYPE } from '../../enum.js';
+import { DEFAULT_REMOTE_PATH_PREFIX } from '../../defaults.js';
 
 class DownloadManager {
     constructor() {
@@ -13,12 +14,12 @@ class DownloadManager {
         this.archiveTempPath = "/Volumes/Data/Incoming/temp"
 
         // Configurable Paths
-        this.storagePath = "/Volumes/SeattleMedia/Anime/TV版"
-        this.storageNSFWPath = "/Volumes/SeattleMedia/Inside"
+        this.storagePath = ""
+        this.storageNSFWPath = ""
 
-        this.remotePath = `/Volumes/dav.mypikpak.com/${userSettingsManager.getSeasonPathText()}`
-        this.remoteIncomingPath = `/Volumes/dav.mypikpak.com/${userSettingsManager.getSeasonPathText()}/incoming`
-        this.remoteTempPath = `/Volumes/dav.mypikpak.com/${userSettingsManager.getSeasonPathText()}/temp`
+        this.remotePath = ``
+        this.remoteIncomingPath = ``
+        this.remoteTempPath = ``
 
         // Path Base
         this.storagePathBase = "Anime/TV版"
@@ -46,13 +47,13 @@ class DownloadManager {
             case PATH_TYPE.ARCHIVE_TEMP:
                 return this.archiveTempPath;
             case PATH_TYPE.REMOTE:
-                this.remotePath = `/Volumes/dav.mypikpak.com/${userSettingsManager.getSeasonPathText()}`
+                this.remotePath = `${DEFAULT_REMOTE_PATH_PREFIX}${userSettingsManager.getSeasonPathText()}`
                 return this.remotePath;
             case PATH_TYPE.REMOTE_INCOMING:
-                this.remoteIncomingPath = `/Volumes/dav.mypikpak.com/${userSettingsManager.getSeasonPathText()}/incoming`
+                this.remoteIncomingPath = `${DEFAULT_REMOTE_PATH_PREFIX}${userSettingsManager.getSeasonPathText()}/incoming`
                 return this.remoteIncomingPath;
             case PATH_TYPE.REMOTE_TEMP:
-                this.remoteTempPath = `/Volumes/dav.mypikpak.com/${userSettingsManager.getSeasonPathText()}/temp`
+                this.remoteTempPath = `${DEFAULT_REMOTE_PATH_PREFIX}${userSettingsManager.getSeasonPathText()}/temp`
                 return this.remoteTempPath;
             case PATH_TYPE.STORAGE:
                 this.storagePath = userSettingsManager.getSettingsByKey("storagePath") + this.storagePathBase
