@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useContext, useRef } from 'react';
 import { AppContext } from '@/AppContext';
-import { Spinner, Alert, OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { Spinner, Alert, OverlayTrigger, Tooltip, Accordion } from 'react-bootstrap';
 import { ensureAnimeDataLoaded } from '@/lib/appBootstrap';
 import { toast } from 'react-toastify';
 import { downloadManager, torrentManager } from '@/lib/DataManagers/DownloadManagr';
@@ -16,6 +16,11 @@ const AnimeDownloadFolderComponent = ({ type }) => {
     const [error, setError] = useState(null);
     const [fileIds, setFileIds] = useState([]);
     const [pathIds, setPathIds] = useState([]);
+    const [torrentStatusCount, setTorrentStatusCount] = useState({
+        total: 0,
+        selected: 0,
+        unselected: 0,
+    });
     const { updateOutputText } = useContext(AppContext);
     const updateOutputTextRef = useRef(updateOutputText);
     updateOutputTextRef.current = updateOutputText;
@@ -24,7 +29,21 @@ const AnimeDownloadFolderComponent = ({ type }) => {
         if(type === UI_TAB.REVIEW_DOWNLOAD_FOLDER){
             updateOutputTextRef.current?.(downloadManager.generateDownloadCommands(";", false));
         } else if(type === UI_TAB.REVIEW_TORRENT_LINK){
+            getTorrentStatusCount();
             updateOutputTextRef.current?.(torrentManager.generateDownloadCommands("\n", true));
+        }
+    }
+    const getTorrentStatusCount = () => {
+        
+        if(type === UI_TAB.REVIEW_TORRENT_LINK){
+            const total = torrentManager.fileList.length;
+            const selected = torrentManager.fileList.filter(file => torrentManager.isFileSelected(file)).length;
+            const unselected = total - selected;
+            setTorrentStatusCount({
+                total: total,
+                selected: selected,
+                unselected: unselected,
+            });
         }
     }
 
@@ -106,6 +125,8 @@ const AnimeDownloadFolderComponent = ({ type }) => {
                     console.log("getTorrentLinkList")
                     if (cancelled) return;
                     setFileIds([...torrentManager.fileList]);
+                    
+                    getTorrentStatusCount();
                     updateOutputTextRef.current?.(torrentManager.generateDownloadCommands("\n", true));
                 }
             } catch (err) {
@@ -142,20 +163,45 @@ const AnimeDownloadFolderComponent = ({ type }) => {
                 <Alert variant="info">{type === UI_TAB.REVIEW_DOWNLOAD_FOLDER ? "No files found in download folder." : "No new episodes found."}</Alert>
             </div>
     );
-    }
+    } else 
 
     
 
     return (
         <div>
             { getPathOnlineInfo(true) }
+            <div data-selected={torrentStatusCount.selected} key={"torrent-status-count-" + torrentStatusCount.selected}>
+                {type === UI_TAB.REVIEW_TORRENT_LINK && torrentStatusCount.selected === 0 && <div>
+                    <Alert variant="info">No new torrents found.</Alert>
+                </div>}
+            </div>
             <div key={tick}>
+                
                 {fileIds.map((fileId) => {
                     const manager = (type === UI_TAB.REVIEW_DOWNLOAD_FOLDER) ? downloadManager : torrentManager;
                     const file = manager.getFileById(fileId);
                     if (!file) return null;
+                    if(type === UI_TAB.REVIEW_TORRENT_LINK && !manager.isFileSelected(fileId)) return null;
                     return (type === UI_TAB.REVIEW_DOWNLOAD_FOLDER) ? <AnimeDownloadFileComponent fileId={fileId} key={fileId} /> : <AnimeTorrentFileComponent fileId={fileId} updateDownloadCommands={updateDownloadCommands} key={fileId} />;
                 })}
+
+                {type === UI_TAB.REVIEW_TORRENT_LINK && <Accordion defaultActiveKey="1">
+                    <Accordion.Item eventKey="0" className="mt-3">
+                        <Accordion.Header>
+                            Downloaded Torrent&nbsp;<span id="new-torrent-count">{`(${torrentStatusCount.unselected}/${torrentStatusCount.total})`}</span>
+                        </Accordion.Header>
+                        <Accordion.Body>
+                        {fileIds.map((fileId) => {
+                            const manager = torrentManager;
+                            const file = manager.getFileById(fileId);
+                            if (!file) return null;
+                            if(type === UI_TAB.REVIEW_TORRENT_LINK && manager.isFileSelected(fileId)) return null;
+                            return (type === UI_TAB.REVIEW_DOWNLOAD_FOLDER) ? <AnimeDownloadFileComponent fileId={fileId} key={fileId} /> : <AnimeTorrentFileComponent fileId={fileId} updateDownloadCommands={updateDownloadCommands} key={fileId} />;
+                        })}
+                        </Accordion.Body>
+                    </Accordion.Item>
+
+                </Accordion>}
             </div>
         </div>
     );
