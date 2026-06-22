@@ -2,12 +2,13 @@
 
 import React, { useEffect, useState, useContext, useRef } from 'react';
 import { AppContext } from '@/AppContext';
-import { Spinner, Alert, OverlayTrigger, Tooltip, Accordion } from 'react-bootstrap';
+import { Spinner, Alert, OverlayTrigger, Tooltip, Accordion, Form, Button, InputGroup } from 'react-bootstrap';
 import { ensureAnimeDataLoaded } from '@/lib/appBootstrap';
 import { toast } from 'react-toastify';
 import { downloadManager, torrentManager } from '@/lib/DataManagers/DownloadManagr';
 import AnimeDownloadFileComponent from './AnimeDownloadFile.component';
 import AnimeTorrentFileComponent from './AnimeTorrentFile.component';
+import userSettingsManager from '@/lib/DataManagers/UserSettingsManager';
 import { UI_TAB } from '@/enum';
 
 const AnimeDownloadFolderComponent = ({ type }) => {
@@ -16,6 +17,8 @@ const AnimeDownloadFolderComponent = ({ type }) => {
     const [error, setError] = useState(null);
     const [fileIds, setFileIds] = useState([]);
     const [pathIds, setPathIds] = useState([]);
+    const [rssUrl, setRssUrl] = useState(userSettingsManager.getSettingsByKey("torrentRSS"));
+    const [rssUrlChanged, setRssUrlChanged] = useState(0);
     const [torrentStatusCount, setTorrentStatusCount] = useState({
         total: 0,
         selected: 0,
@@ -32,6 +35,13 @@ const AnimeDownloadFolderComponent = ({ type }) => {
             getTorrentStatusCount();
             updateOutputTextRef.current?.(torrentManager.generateDownloadCommands("\n", true));
         }
+    }
+
+    const handleRssUrlChange = (e) => {
+        setRssUrl(e.target.value);
+    }
+    const fetchFromRssUrl = () => {
+        setRssUrlChanged(rssUrlChanged + 1);
     }
     const getTorrentStatusCount = () => {
         
@@ -120,9 +130,7 @@ const AnimeDownloadFolderComponent = ({ type }) => {
                     setPathIds([...downloadManager.pathList]);
                     updateOutputTextRef.current?.(downloadManager.generateDownloadCommands(";", false));
                 } else if(type === UI_TAB.REVIEW_TORRENT_LINK){
-                    console.log("getTorrentLinkList")
-                    await torrentManager.getTorrentLinkList();
-                    console.log("getTorrentLinkList")
+                    await torrentManager.getTorrentLinkList(rssUrl);
                     if (cancelled) return;
                     setFileIds([...torrentManager.fileList]);
                     
@@ -141,7 +149,7 @@ const AnimeDownloadFolderComponent = ({ type }) => {
         })();
 
         return () => { cancelled = true; };
-    }, [type]);
+    }, [type, rssUrlChanged]);
 
     if (loading) {
         return (
@@ -169,6 +177,13 @@ const AnimeDownloadFolderComponent = ({ type }) => {
 
     return (
         <div>
+            <Form.Group controlId="formBasicEmail" className="mb-3">
+                <Form.Label>RSS URL</Form.Label>
+                <InputGroup>
+                    <Form.Control type="text" placeholder="Enter RSS URL" value={rssUrl} onChange={handleRssUrlChange} />
+                    <Button variant="primary" onClick={fetchFromRssUrl}>Fetch New Torrents</Button>
+                </InputGroup>
+            </Form.Group>
             { getPathOnlineInfo(true) }
             <div data-selected={torrentStatusCount.selected} key={"torrent-status-count-" + torrentStatusCount.selected}>
                 {type === UI_TAB.REVIEW_TORRENT_LINK && torrentStatusCount.selected === 0 && <div>

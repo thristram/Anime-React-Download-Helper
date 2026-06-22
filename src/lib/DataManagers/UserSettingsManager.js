@@ -10,7 +10,8 @@ class UserSettingsManager {
             "storagePath": "/Volumes/SeattleMedia/",
             "sourcePath": "/Volumes/Data/",
             // "storagePath" : "/Volumes/Movies/",
-            "currentSeason": "2026-07"
+            "currentSeason": "2026-07",
+            "torrentRSS": "https://mikanani.me/RSS/MyBangumi?token=1fLKubYSJC1sjoDS1ZHzbXQOFy23wBjIYsvN4cuhOIU%3d"
         };
         this.remoteSettings = {};
         

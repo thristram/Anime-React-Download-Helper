@@ -48,9 +48,9 @@ class HTTPClient {
  
     }
 
-    async listTorrentLink() {
+    async listTorrentLink(rssUrl) {
         try {
-            const response = await this.axios.get(`/api/downloads/torrent/mikanani`)
+            const response = await this.axios.post(`/api/downloads/torrent/mikanani`, {rssUrl})
             return response.data.success && response.data.data ? response.data.data : []
         } catch (error) {
             console.error('Error list torrent link data:', error);

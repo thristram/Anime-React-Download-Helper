@@ -77,8 +77,8 @@ class DownloadManager {
         this.pathMap = {}
         this.selectedFileList = []
     }
-    async getTorrentLinkList(){
-        this.rawData = await httpClient.listTorrentLink()
+    async getTorrentLinkList(rssUrl){
+        this.rawData = await httpClient.listTorrentLink(rssUrl)
         console.log("getTorrentLinkListssss: " , this.rawData)
         this.clearAllData()
         this.parseAnimeDownloadFiles()
