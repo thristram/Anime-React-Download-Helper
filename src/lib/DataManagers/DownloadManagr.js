@@ -90,12 +90,13 @@ class DownloadManager {
             const animeObject = animeListManager.getAnime(fileData.animeId);
                 const episodeObject = animeObject.episodesManager.getEpById(fileData.episodeId);
                 const episodeStatus = Number(episodeObject.getStatus());
-
+                
                 if(episodeStatus === 1){
                     this.setFileSelected(fileId, false);
                 } else if(episodeStatus === 4 && fileData.isPreferred){
+                    console.log("episodeStatus: ", episodeStatus, fileData.isPreferred);
                     this.setFileSelected(fileId, true);
-                } else {
+                } else if(episodeStatus === 0) {
                     this.setFileSelected(fileId, true);
                 }
             }
