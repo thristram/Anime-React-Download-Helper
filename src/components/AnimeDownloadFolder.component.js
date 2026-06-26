@@ -177,13 +177,13 @@ const AnimeDownloadFolderComponent = ({ type }) => {
 
     return (
         <div>
-            <Form.Group controlId="formBasicEmail" className="mb-3">
+            {type === UI_TAB.REVIEW_TORRENT_LINK && <Form.Group controlId="formBasicEmail" className="mb-3">
                 <Form.Label>RSS URL</Form.Label>
                 <InputGroup>
                     <Form.Control type="text" placeholder="Enter RSS URL" value={rssUrl} onChange={handleRssUrlChange} />
                     <Button variant="primary" onClick={fetchFromRssUrl}>Fetch New Torrents</Button>
                 </InputGroup>
-            </Form.Group>
+            </Form.Group>}
             { getPathOnlineInfo(true) }
             <div data-selected={torrentStatusCount.selected} key={"torrent-status-count-" + torrentStatusCount.selected}>
                 {type === UI_TAB.REVIEW_TORRENT_LINK && torrentStatusCount.selected === 0 && <div>

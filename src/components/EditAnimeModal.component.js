@@ -142,10 +142,10 @@ const EditAnimeModalComponent = ({ show, onHide, animeId }) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!formData.subtitle?.trim()) {
-            toast.error('Subtitle is required');
-            return;
-        }
+        // if (!formData.subtitle?.trim()) {
+        //     toast.error('Subtitle is required');
+        //     return;
+        // }
         
         const animeData = {
             subtitle: formData.subtitle,
