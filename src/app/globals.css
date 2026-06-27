@@ -172,6 +172,14 @@ html {
   color: #fff;
 }
 
+.app-sidebar .nav-item .nav .nav-link {
+  font-size: 0.95rem;
+}
+
+.app-sidebar .nav-item .nav .nav-link:not(.active) {
+  background-color: transparent;
+}
+
 .app-main {
   overflow-y: auto;
   max-height: 100vh;

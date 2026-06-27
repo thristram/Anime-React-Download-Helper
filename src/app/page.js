@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useContext } from 'react';
-import { Container, Nav, Stack } from 'react-bootstrap';
+import { Container, Nav, Stack, Collapse } from 'react-bootstrap';
 import { ToastContainer } from 'react-toastify';
 import { AppContext } from '@/AppContext';
 import TrackAnimeProgressComponent from '@/components/TrackAnimeProgress.component';
@@ -12,6 +12,9 @@ import InputTextComponent from '@/components/InputText.component';
 import userSettingsManager from '@/lib/DataManagers/UserSettingsManager';
 import SettingsComponent from '@/components/Settings.component';
 import { UI_TAB, UI_TAB_LABEL, UI_TAB_ICON } from '@/enum';
+
+const UTILITY_TAB_KEYS = ['DOWNLOAD_FILES', 'REMOVE_TC', 'EXTRACT_MAGNET_LINKS'];
+const UTILITY_TABS = UTILITY_TAB_KEYS.map((key) => UI_TAB[key]);
 
 
 const NAV_ITEMS = [
@@ -26,6 +29,7 @@ export default function Home() {
   
   const [requestMethod, setRequestMethod] = useState(0);
   const [requestMethodLabel, setRequestMethodLabel] = useState('');
+  const [utilitiesOpen, setUtilitiesOpen] = useState(() => UTILITY_TABS.includes(Number(userSettingsManager.getSettingsByKey('selectedTabs'))));
   const { updateCurrentTab, updateOutputText, currentTab } = useContext(AppContext);
 
   useEffect(() => {
@@ -58,6 +62,12 @@ export default function Home() {
     }
   }, [requestMethod, updateCurrentTab, updateOutputText, currentTab]);
 
+  useEffect(() => {
+    if (UTILITY_TABS.includes(requestMethod)) {
+      setUtilitiesOpen(true);
+    }
+  }, [requestMethod]);
+
   const handleSwitchTab = (newTabValue) => {
     setRequestMethod(newTabValue);
   };
@@ -76,21 +86,66 @@ export default function Home() {
         <Nav
           variant="pills"
           className="flex-column mb-auto"
-          activeKey={String(requestMethod)}
+          activeKey={requestMethod > 0 ? String(requestMethod) : undefined}
           onSelect={(selectedKey) => {
             if (selectedKey !== null) {
               handleSwitchTab(Number(selectedKey));
             }
           }}
         >
-          {Object.keys(UI_TAB).map((item) => (
-            <Nav.Item key={UI_TAB[item]}>
-              <Nav.Link eventKey={String(UI_TAB[item])} className="text-start">
-                <i className={`bi ${UI_TAB_ICON[item]} me-2`} aria-hidden="true"></i>
-                {UI_TAB_LABEL[item]}
-              </Nav.Link>
-            </Nav.Item>
-          ))}
+          {(() => {
+            let utilitiesRendered = false;
+
+            return Object.keys(UI_TAB).map((item) => {
+              if (UTILITY_TAB_KEYS.includes(item)) {
+                if (utilitiesRendered) {
+                  return null;
+                }
+                utilitiesRendered = true;
+
+                return (
+                  <Nav.Item key="utilities">
+                    <button
+                      type="button"
+                      className="nav-link w-100 text-start d-flex justify-content-between align-items-center"
+                      onClick={() => setUtilitiesOpen((open) => !open)}
+                      aria-expanded={utilitiesOpen}
+                    >
+                      <span>
+                        <i className="bi bi-tools me-2" aria-hidden="true"></i>
+                        Utilities
+                      </span>
+                      <i className={`bi bi-chevron-${utilitiesOpen ? 'down' : 'right'}`} aria-hidden="true"></i>
+                    </button>
+                    <Collapse in={utilitiesOpen}>
+                      <nav className="nav flex-column ps-3">
+                        {UTILITY_TAB_KEYS.map((utilityKey) => (
+                          <Nav.Item key={UI_TAB[utilityKey]}>
+                            <Nav.Link
+                              eventKey={String(UI_TAB[utilityKey])}
+                              className="text-start py-2"
+                            >
+                              <i className={`bi ${UI_TAB_ICON[utilityKey]} me-2`} aria-hidden="true"></i>
+                              {UI_TAB_LABEL[utilityKey]}
+                            </Nav.Link>
+                          </Nav.Item>
+                        ))}
+                      </nav>
+                    </Collapse>
+                  </Nav.Item>
+                );
+              }
+
+              return (
+                <Nav.Item key={UI_TAB[item]}>
+                  <Nav.Link eventKey={String(UI_TAB[item])} className="text-start">
+                    <i className={`bi ${UI_TAB_ICON[item]} me-2`} aria-hidden="true"></i>
+                    {UI_TAB_LABEL[item]}
+                  </Nav.Link>
+                </Nav.Item>
+              );
+            });
+          })()}
         </Nav>
       </Stack>
 
