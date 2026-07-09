@@ -118,6 +118,25 @@ class AnimeSeriesManager {
         return !!(this.selectedSeries.length === 1 && (this.isSeriesSelected(currentYear, month) > -1));
     }
 
+    isCurrentOrFutureSeasonSelected(){
+        let currentYear = new Date().getFullYear();
+        let currentMonth = new Date().getMonth();
+        let month = Number(this.getStandardSeriesMonthByRandomMoth(currentMonth));
+
+        let selectedSeries = this.getSelectedSeries();
+        if(selectedSeries.length !== 1){
+            return false;
+        }
+        const selectedSeriesYearMoth = selectedSeries[0].split("-");
+        const selectedSeriesYear = Number(selectedSeriesYearMoth[0]);
+        const selectedSeriesMonth = Number(selectedSeriesYearMoth[1]);
+        if(selectedSeriesYear > Number(currentYear) || (selectedSeriesYear === Number(currentYear) && selectedSeriesMonth >= Number(month))){
+            return true;
+        }
+        return false;
+        
+    }
+
     getStandardSeriesMonthByRandomMoth(month){
         switch(Number(month)){
             case 0:

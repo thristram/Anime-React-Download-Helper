@@ -25,7 +25,8 @@ const TrackAnimeProgressComponent = () => {
         return Array.isArray(initialSeries) ? [...initialSeries] : [];
     });
 
-    const { refreshTick } = useContext(AppContext);
+    const { refreshTick, refreshAnimeList } = useContext(AppContext);
+    
     const { isReady: isAnimeDataReady } = useAnimeDataReady();
 
     useEffect(() => {
@@ -127,6 +128,11 @@ const TrackAnimeProgressComponent = () => {
         setActiveAccordionKey(key);
       };
 
+    const onCompleteAnimeAdd = () => {
+        refreshAnimeList();
+        setShowModal(false)
+    }
+
     const renderOngoingAnime = () => {
         const ongoingAnime = animeListManager.getFilteredAnimeList({
             series: selectedSeries,
@@ -135,7 +141,7 @@ const TrackAnimeProgressComponent = () => {
             interested: selectedInterestedStatus,
         });
 
-        if (!animeListManager.seriesManager.isCurrentSeasonSelected()) {
+        if (!animeListManager.seriesManager.isCurrentOrFutureSeasonSelected()) {
             return ongoingAnime.map(anime => (
                 <AnimeContentComponent
                     animeObject={anime}
@@ -308,7 +314,7 @@ const TrackAnimeProgressComponent = () => {
             <EditAnimeModalComponent
                 show={showModal}
                 animeId={modalAnimeId}
-                onHide={() => setShowModal(false)}
+                onHide={onCompleteAnimeAdd}
             />
         </div>
     );

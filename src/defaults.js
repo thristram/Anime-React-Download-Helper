@@ -13,12 +13,14 @@ const DEFAULT_NAS_STORAGE_PATH = {
     ATLANTA_MEDIA: "/Volumes/Movies/",
     MOVIE_4T: "/Volumes/Movie 4T/",
     EXTERNAL_HDD: "/Volumes/Data/",
+    NVME_SSD: "/Volumes/NVMEData/",
 };
 
 const DEFAULT_LOCAL_STORAGE_PATH = {
     NEW_ANIME: "/Users/thristram/Movies/新新番/",
     MOVIE_4T: "/Volumes/Movie 4T/",
     EXTERNAL_HDD: "/Volumes/Data/",
+    NVME_SSD: "/Volumes/NVMEData/",
 };
 
 const DEFAULT_SEASON_ID_LIST = getSeasonIdList();
