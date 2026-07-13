@@ -60,6 +60,11 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                                 <img src="tmdb.svg" alt="icon" style={{width: "18px"}}/>
                             </a>
                             }
+                            {animeObject.mikananiId &&
+                            <a className="btn btn-sm btn-outline-secondary" href={animeObject.downloadUrl} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
+                                <img src="mikan-pic.png" alt="icon" style={{width: "20px"}}/>
+                            </a>
+                            }
                             <a className="btn btn-outline-primary btn-sm" onClick={() => openModal(animeObject)} style={{marginTop: "-9px"}}>Edit</a>
                         </div>
                         <small className="d-inline-flex mb-3 me-2 px-2 py-1 fw-semibold border rounded-2 text-warning-emphasis bg-warning-subtle border-warning-subtle">

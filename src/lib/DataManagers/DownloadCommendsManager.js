@@ -15,12 +15,14 @@ class DownloadCommendsManager {
             "subtitle": ["ass", "ssa", "srt"],
             "video": ["mkv", "mp4", "avi", "rmvb"]
         }
-        this.outputPaths = ["/Volumes/Movie 4T/Incoming/", "/Users/thristram/Movies/新新番/", "/Volumes/SeattleMedia/Incoming/", "/Volumes/Data/Incoming/"]
+        this.outputPaths = ["/Volumes/Movie 4T/Incoming/", "/Users/thristram/Movies/新新番/", "/Volumes/SeattleMedia/Incoming/", "/Volumes/Data/Incoming/", "/Volumes/NVMEData/Incoming/"]
 
         this.downloadLib = "rclone"
         this.outputPathConfig = 0 // 1: Movie 4T, 2: Local, 3: SeattleMedia NAS, 4: Data HDD
         this.outputType = 1 // 1: download, 2: removeTC
         this.inputPath = ""
+
+
 
 
     }
