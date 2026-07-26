@@ -32,6 +32,7 @@ const DEFAULT_SUBTITLE_LIST = [
     {id: "拨雪寻春", label: "拨雪寻春", query: "boxuexunchun"},
     {id: "ANi", label: "ANi", query: "ani"},
     {id: "黑白字幕组", label: "黑白字幕组", query: "heibai"},
+    {id: "SweetSub", label: "SweetSub", query: "sweetsub"},
 ]
 
 const DEFAULT_REMOTE_PATH_PREFIX = "/Volumes/dav.mypikpak.com/"

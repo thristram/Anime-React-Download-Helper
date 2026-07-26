@@ -152,8 +152,8 @@ const TrackAnimeProgressComponent = () => {
         }
 
         let dayListFromNow = [];
-        for(let i = 0; i < 7; i++){
-            dayListFromNow.push((new Date().getDay() + i - 1) % 7);
+        for(let i = 6; i > -1; i--){
+            dayListFromNow.push((new Date().getDay() + i) % 7);
         }
         console.log("dayListFromNow", dayListFromNow)
 
