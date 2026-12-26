@@ -84,24 +84,27 @@ class AnimeListManager {
         };
     */
     async addAnimeFromFormData(formData){
-      let newAnime = new AnimeData();
-      newAnime.initAnimeFromFormData(formData);
+      const aksSubjectId = String(formData.aksSubjectId || '').trim();
+      if (!aksSubjectId) {
+        return { success: false, message: 'Please search and select an anime from AKS first' };
+      }
+      const mikananiId = keywordHelper.getMikananiIdFromUrl(formData.downloadUrl) || '';
       const remoteAnimeData = await httpClient.collectAnime({
-        bgmId: keywordHelper.getBgmIdFromUrl(formData.imgUrl),
-        mikananiId: keywordHelper.getMikananiIdFromUrl(formData.downloadUrl),
+        aksSubjectId,
+        mikananiId,
         subtitle: formData.subtitle,
       });
       if(remoteAnimeData.success){
+        const newAnime = new AnimeData({ id: aksSubjectId });
         newAnime.initFromRemoteAnimeData(remoteAnimeData.data);
+        newAnime.subtitle = formData.subtitle || '';
         newAnime.lastUpdate = new Date();
         this.animeData[newAnime.id] = newAnime;
-        this.animeList.push(newAnime.id);
+        if (!this.animeList.includes(newAnime.id)) {
+          this.animeList.push(newAnime.id);
+        }
 
-        // Remove bgmId from formData to avoid updating it
-        formData.bgmId = undefined;
         await this.updateAnimeFromFormData(newAnime.id, formData);
-
-        // Process anime progress to update the series list
         this.processAnimeProgress();
         return {success: true, data: newAnime};
       }
@@ -113,7 +116,7 @@ class AnimeListManager {
       if(anime){
         const response = await httpClient.updateAnimeCollection({
           animeId: anime.id,
-          mikananiId: keywordHelper.getMikananiIdFromUrl(formData.downloadUrl),
+          mikananiId: keywordHelper.getMikananiIdFromUrl(formData.downloadUrl) || '',
           subtitle: formData.subtitle,
           addtionalInfo: {
             tmdbId: formData.tmdbId,
@@ -127,7 +130,12 @@ class AnimeListManager {
 
         });
         if(response.success){
-          anime.initAnimeFromFormData(formData);
+          if (response.data) {
+            anime.initFromRemoteAnimeData(response.data);
+          } else {
+            anime.initAnimeFromFormData(formData);
+          }
+          anime.subtitle = formData.subtitle || anime.subtitle;
           this.processAnimeProgress();
           return {success: true, data: anime};
         }

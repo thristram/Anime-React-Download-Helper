@@ -9,11 +9,11 @@ class AnimeDownloadFile {
         this.size = 0
         this.modifiedAt = ""
         this.episodeNumber = 0
-        this.animeId = 0
+        this.animeId = ""
         this.isPreferred = false
         this.preferredFileName = ""
         this.preferredFolderPath = ""
-        this.episodeId = 0
+        this.episodeId = ""
         this.tasks = []
     }
 
@@ -26,13 +26,13 @@ class AnimeDownloadFile {
         this.size = remoteData.size
         this.modifiedAt = remoteData.modifiedAt
         this.episodeNumber = remoteData.episodeNumber
-        this.animeId = Number(remoteData.animeId) ?? 0
+        this.animeId = remoteData.animeId ? String(remoteData.animeId) : ""
         this.isPreferred = remoteData.isPreferred
         this.preferredFileName = remoteData.preferredFileName
         this.preferredFolderPath = remoteData.preferredFolderPath
         this.offset = remoteData.offset
         this.tasks = remoteData.tasks
-        this.episodeId = Number(remoteData.episodeId) ?? 0
+        this.episodeId = remoteData.episodeId ? String(remoteData.episodeId) : ""
         this.getFileSize();
     }
     

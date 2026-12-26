@@ -1,4 +1,3 @@
-import uniqueIdHelper from '../helpers/uniqueIdHelper.js';
 import httpClient from '../HTTPClient.js';
 import keywordHelper from '../helpers/keywordHelper.js';
 import AnimeEPManager from '../DataManagers/AnimeEPManager.js';
@@ -6,256 +5,225 @@ import CollectionManager from '../DataManagers/CollectionManager.js';
 
 class AnimeData {
     constructor(anime = {}) {
-        this.id = anime.id || crypto.randomUUID().substring(0, 8);
-        this.name = anime.name || ''
-        this.origionalName = anime.origionalName || ''
-        this.startDate = new Date(anime.startDate) || new Date()
-        this.totalEps = 0
-        this.imgUrl = anime.imgUrl || ''
-        this.lastUpdate = new Date(anime.lastUpdate) || new Date()
-        this.subtitle = anime.subtitle || ''
-        this.downloadUrl = anime.downloadUrl || ''
-        this.series = []
+        this.id = anime.id ? String(anime.id) : '';
+        this.workId = anime.workId || null;
+        this.name = anime.name || '';
+        this.origionalName = anime.origionalName || '';
+        this.startDate = anime.startDate ? new Date(anime.startDate) : new Date();
+        this.totalEps = 0;
+        this.imgUrl = anime.imgUrl || '';
+        this.lastUpdate = anime.lastUpdate ? new Date(anime.lastUpdate) : new Date();
+        this.subtitle = anime.subtitle || '';
+        this.downloadUrl = anime.downloadUrl || '';
+        this.series = [];
         this.episodesManager = new AnimeEPManager(this.id);
-        this.keyword = ""
-        this.bgmId = ""
-        this.tmdbId = ""
-        this.tmdbSeasonId = 1
-        this.tmdbEpisodeOffset = 0
-        this.preferredFileName = ''
-        this.preferredFolderPath = ''
-        this.nsfwFolder = false
-        this.tmdbOriginalName = ''
-        this.rating = 0
-        this.watchStatus = anime.watchStatus || 0; // 0: Not watched, 1: Completed, 2: Watching Every Week, 3: Watching but wait until the end, -1: Withdrawn
+        this.keyword = '';
+        this.tmdbId = '';
+        this.tmdbSeasonId = 1;
+        this.tmdbEpisodeOffset = 0;
+        this.mikananiId = '';
+        this.externalRefs = [];
+        this.externalLinks = {
+            bangumi: null,
+            tmdb: null,
+            mikanani: null,
+            mal: null,
+            anilist: null,
+        };
+        this.preferredFileName = '';
+        this.preferredFolderPath = '';
+        this.nsfwFolder = false;
+        this.tmdbOriginalName = '';
+        this.rating = 0;
+        this.watchStatus = anime.watchStatus || 0;
         this.interested = anime.interested || false;
         this.initinalized = false;
 
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
     }
-    initFromRemoteCollectionData(remoteData){
-        this.id = remoteData.contentId
-        this.interested = remoteData.interested
-        this.subtitle = remoteData.subtitle
-        this.mikananiId = remoteData.mikananiId
-        this.downloadUrl = `https://mikanani.me/Home/Bangumi/${this.mikananiId}`
+
+    initFromRemoteCollectionData(remoteData) {
+        this.id = String(remoteData.contentId);
+        this.interested = remoteData.interested;
+        this.subtitle = remoteData.subtitle;
         this.watchStatus = remoteData.watchStatus || 0;
-        this.lastUpdate = new Date(remoteData.lastUpdate) || new Date()
+        this.lastUpdate = remoteData.lastUpdate ? new Date(remoteData.lastUpdate) : new Date();
         this.episodesManager.setSavedEpRawData(remoteData.ep);
         this.episodesManager.setAnimeId(this.id);
     }
-    /*form data {
-            subtitle: formData.subtitle,
-            imgUrl: formData.imgUrl,
-            downloadUrl: formData.downloadUrl
-        };
-    */
-    initAnimeFromFormData(formData){
-        this.bgmId = keywordHelper.getBgmIdFromUrl(formData.imgUrl)
-        this.downloadUrl = formData.downloadUrl
-        this.mikananiId = keywordHelper.getMikananiIdFromUrl(this.downloadUrl)
-        this.subtitle = formData.subtitle
-        this.tmdbId = formData.tmdbId
-        this.tmdbSeasonId = formData.tmdbSeasonId
-        this.tmdbEpisodeOffset = formData.tmdbEpisodeOffset
-        this.preferredFileName = formData.preferredFileName
-        this.preferredFolderPath = formData.preferredFolderPath
-        this.nsfwFolder = formData.nsfwFolder
+
+    initAnimeFromFormData(formData) {
+        if (formData.aksSubjectId) {
+            this.id = String(formData.aksSubjectId);
+        }
+        this.downloadUrl = formData.downloadUrl || '';
+        const parsedMikanani = keywordHelper.getMikananiIdFromUrl(this.downloadUrl);
+        if (parsedMikanani) {
+            this.mikananiId = parsedMikanani;
+        }
+        this.subtitle = formData.subtitle || '';
+        this.tmdbId = formData.tmdbId || '';
+        this.tmdbSeasonId = formData.tmdbSeasonId ?? 1;
+        this.tmdbEpisodeOffset = formData.tmdbEpisodeOffset ?? 0;
+        this.preferredFileName = formData.preferredFileName || '';
+        this.preferredFolderPath = formData.preferredFolderPath || '';
+        this.nsfwFolder = Boolean(formData.nsfwFolder);
     }
 
-    initFromRemoteAnimeData(remoteData){
-        this.id = remoteData.id
-        this.name = remoteData.localizedName
-        this.origionalName = remoteData.originalName
-        this.bgmId = remoteData.bgmId || ''
-        this.tmdbId = (remoteData.tmdbId && parseInt(remoteData.tmdbId) && parseInt(remoteData.tmdbId) > 0) ? parseInt(remoteData.tmdbId) : '' || ''
-        this.tmdbSeasonId = remoteData.tmdbSeasonId || 1
-        this.tmdbEpisodeOffset = remoteData.tmdbEpisodeOffset || 0
-        this.preferredFileName = remoteData.preferredFileName || ''
-        this.preferredFolderPath = remoteData.preferredFolderPath || ''
-        this.nsfwFolder = remoteData.nsfwFolder || false
-        this.tmdbOriginalName = remoteData.tmdbOriginalName || ''
-        this.startDate = new Date(remoteData.date) || new Date()
-        this.totalEps = parseInt(remoteData.totalEpisodes) || 0
-        this.imgUrl = remoteData.images || ''
-        this.rating = remoteData.score || 0
+    initFromRemoteAnimeData(remoteData) {
+        this.id = String(remoteData.id || remoteData.aksSubjectId || this.id);
+        this.workId = remoteData.workId || null;
+        this.name = remoteData.localizedName || remoteData.displayName || '';
+        this.origionalName = remoteData.originalName || '';
+        this.externalRefs = Array.isArray(remoteData.externalRefs) ? remoteData.externalRefs : [];
+        this.externalLinks = {
+            bangumi: remoteData.externalLinks?.bangumi || null,
+            tmdb: remoteData.externalLinks?.tmdb || null,
+            mikanani: remoteData.externalLinks?.mikanani || null,
+            mal: remoteData.externalLinks?.mal || null,
+            anilist: remoteData.externalLinks?.anilist || null,
+        };
+        this.tmdbId = remoteData.tmdbId ? String(remoteData.tmdbId) : '';
+        this.tmdbSeasonId = remoteData.tmdbSeasonId ?? 1;
+        this.tmdbEpisodeOffset = remoteData.tmdbEpisodeOffset ?? 0;
+        this.mikananiId = remoteData.mikananiId ? String(remoteData.mikananiId) : '';
+        if (this.externalLinks.mikanani) {
+            this.downloadUrl = this.externalLinks.mikanani;
+        } else if (this.mikananiId) {
+            this.downloadUrl = `https://mikanani.me/Home/Bangumi/${this.mikananiId}`;
+        }
+        this.preferredFileName = remoteData.preferredFileName || '';
+        this.preferredFolderPath = remoteData.preferredFolderPath || '';
+        this.nsfwFolder = Boolean(remoteData.nsfwFolder);
+        this.tmdbOriginalName = remoteData.tmdbOriginalName || '';
+        this.startDate = remoteData.date ? new Date(remoteData.date) : (remoteData.airDate ? new Date(remoteData.airDate) : new Date());
+        this.totalEps = parseInt(remoteData.totalEpisodes, 10) || 0;
+        this.imgUrl = remoteData.images || '';
+        this.rating = remoteData.score || 0;
 
         this.initinalized = true;
         this.episodesManager.setAnimeId(this.id);
-        this.episodesManager.setRemoteEpRawData(remoteData.episodes);
+        this.episodesManager.setRemoteEpRawData(remoteData.episodes || []);
         this.episodesManager.processAnimeRemoteEpData();
-
 
         this.processAnimeSeriesData();
         this.processAnimeExternalDbData();
-
-        
-
     }
 
-
-    async updateWatchStatus(){
-        if(this.hasFinishedAir()){
-            switch(this.watchStatus){
-                case 0:
-                    this.watchStatus = 1;
-                    break;
-                case 1:
-                    this.watchStatus = 3;
-                    break;
-                case 3:
-                    this.watchStatus = -1;
-                    break;    
-                case -1:
-                    this.watchStatus = 0;
-                    break;
-                default:
-                    this.watchStatus = 0;
-                    break;
+    async updateWatchStatus() {
+        if (this.hasFinishedAir()) {
+            switch (this.watchStatus) {
+                case 0: this.watchStatus = 1; break;
+                case 1: this.watchStatus = 3; break;
+                case 3: this.watchStatus = -1; break;
+                case -1: this.watchStatus = 0; break;
+                default: this.watchStatus = 0; break;
             }
         } else {
-            switch(this.watchStatus){
-                case 0:
-                    this.watchStatus = 2;
-                    break;
-                case 1:
-                    this.watchStatus = -1;
-                    break;    
-                case 2:
-                    this.watchStatus = 3;
-                    break;
-                case 3:
-                    this.watchStatus = -1;
-                    break;    
-                case -1:
-                    this.watchStatus = 0;
-                    break;
+            switch (this.watchStatus) {
+                case 0: this.watchStatus = 2; break;
+                case 1: this.watchStatus = -1; break;
+                case 2: this.watchStatus = 3; break;
+                case 3: this.watchStatus = -1; break;
+                case -1: this.watchStatus = 0; break;
+                default: this.watchStatus = 0; break;
             }
         }
 
-
-        let collectionManager = new CollectionManager()
+        const collectionManager = new CollectionManager();
         collectionManager.buildUpdateAnimeWatchStatusCollectionItem(this.id, this.watchStatus);
         await collectionManager.updateRemoteCollectionStatus();
-        
     }
 
-    getDisplayName(){
+    getDisplayName() {
         return this.name ? this.name : this.origionalName;
     }
 
-    getRating(){
-        return this.rating ? this.rating.toFixed(1) : "N/A";
+    getRating() {
+        return this.rating ? Number(this.rating).toFixed(1) : 'N/A';
     }
 
-    hasTmdbReference(){
-        if(this.keyword){
-            return this.tmdbId && parseInt(this.tmdbId) && parseInt(this.tmdbId) > 0;
-        }
-        return this.tmdbId && parseInt(this.tmdbId) && parseInt(this.tmdbId) > 0;
-    }
-    getTmdbUrl(tmdbId){
-        const tmdbPrefix = "https://www.themoviedb.org/tv/";
-        return tmdbId ? `${tmdbPrefix}${tmdbId}` : this.tmdbId ? `${tmdbPrefix}${this.tmdbId}` : '';
+    hasTmdbReference() {
+        return Boolean(this.tmdbId && String(this.tmdbId).trim());
     }
 
-    getWatchStatusText(){
-        switch(this.watchStatus){
-            case 0:
-                return "Not Watched";
-            case 1:
-                return "Watched";
-            case 2:
-                return "Following";
-            case 3:
-                if(this.hasFinishedAir()){
-                    return "Watching";
-                } else {
-                    return "Waiting";
-                }
-            case -1:
-                return "Withdrawn";
-            default:
-                return "Not watched";
+    getTmdbUrl(tmdbId) {
+        if (tmdbId && String(tmdbId) !== String(this.tmdbId)) {
+            return `https://www.themoviedb.org/tv/${tmdbId}`;
         }
+        if (this.externalLinks?.tmdb) return this.externalLinks.tmdb;
+        return this.tmdbId ? `https://www.themoviedb.org/tv/${this.tmdbId}` : '';
     }
-    getWatchStatusColor(){
-        switch(this.watchStatus){
-            case 0:
-                return "outline-secondary";
-            case 1:
-                return "success";
-            case 2:
-                return "primary";
-            case 3:
-                if(this.hasFinishedAir()){
-                    return "primary";
-                } else {
-                    return "outline-primary";
-                }
-            case -1:
-                return "secondary";
-            default:
-                return "primary";
+
+    getBangumiUrl() {
+        return this.externalLinks?.bangumi || null;
+    }
+
+    getMikananiUrl() {
+        return this.externalLinks?.mikanani || this.downloadUrl || null;
+    }
+
+    getWatchStatusText() {
+        switch (this.watchStatus) {
+            case 0: return 'Not Watched';
+            case 1: return 'Watched';
+            case 2: return 'Following';
+            case 3: return this.hasFinishedAir() ? 'Watching' : 'Waiting';
+            case -1: return 'Withdrawn';
+            default: return 'Not watched';
         }
     }
 
-    async fetchAnimeKeywords(){
-        const keywords = await httpClient.getAnimeKeywords(this.id)
-        console.log(keywords)
-        return keywords
+    getWatchStatusColor() {
+        switch (this.watchStatus) {
+            case 0: return 'outline-secondary';
+            case 1: return 'success';
+            case 2: return 'primary';
+            case 3: return this.hasFinishedAir() ? 'primary' : 'outline-primary';
+            case -1: return 'secondary';
+            default: return 'primary';
+        }
     }
 
-    processAnimeExternalDbData(){
-        if(this.name){
-            this.keyword = keywordHelper.getKeywordFromName(this.getDisplayName())
-            // console.log(this.keyword)
+    async fetchAnimeKeywords() {
+        return await httpClient.getAnimeKeywords(this.id);
+    }
+
+    processAnimeExternalDbData() {
+        if (this.name || this.origionalName) {
+            this.keyword = keywordHelper.getKeywordFromName(this.getDisplayName());
         }
-        if(this.imgUrl){
-            this.bgmId = keywordHelper.getBgmIdFromUrl(this.imgUrl)
-        }
-        if(this.downloadUrl){
-            this.mikananiId = keywordHelper.getMikananiIdFromUrl(this.downloadUrl)
+        if (!this.mikananiId && this.downloadUrl) {
+            this.mikananiId = keywordHelper.getMikananiIdFromUrl(this.downloadUrl) || '';
         }
     }
-    
-    // Series Management
+
     processAnimeSeriesData() {
         const series = [];
         const crossSeason = Math.max(0, (this.getTotalEpisodes() - 4) / 13);
-          
         for (let i = 0; i < crossSeason; i++) {
             const date = new Date(this.startDate);
             date.setMonth(date.getMonth() + 3 * i);
-            const seriesRaw = {
-                year: new Date(date).getFullYear(),
-                month: new Date(date).getMonth(),
-            };
-            series.push(this.getSeriesDateYear(seriesRaw.year, seriesRaw.month));
+            series.push(this.getSeriesDateYear(date.getFullYear(), date.getMonth()));
         }
-          
         series.reverse();
-        this.series = series
+        this.series = series;
     }
 
-    getTotalEpisodes(){
+    getTotalEpisodes() {
         return this.episodesManager.getTotalEpisodes();
     }
 
     getSeriesDateYear(year, month) {
-        let series = {
-            year: parseInt(year),
-            month: parseInt(month)
-        };
-          
-        switch (parseInt(series.month)) {
+        const series = { year: parseInt(year, 10), month: parseInt(month, 10) };
+        switch (series.month) {
             case 0:
             case 1: series.month = 1; break;
             case 11:
-              series.year += 1;
-              series.month = 1;
-              break;
+                series.year += 1;
+                series.month = 1;
+                break;
             case 2:
             case 3:
             case 4: series.month = 4; break;
@@ -265,63 +233,62 @@ class AnimeData {
             case 8:
             case 9:
             case 10: series.month = 10; break;
+            default: break;
         }
-          
-        
-          
         return series;
     }
 
-    
-    async updateEpStatus(episodeId, status, remoteUpdate = true){
-        let updatedStatus = this.episodesManager.updateAnimeEpStatusByEpisodeId(episodeId, status);
-        if(remoteUpdate && updatedStatus !== false){
-            const collectionManager = new CollectionManager()
-            collectionManager.buildEpisodeDownloadCollectionItemByStatus(this.id, episodeId, updatedStatus);
+    async updateEpStatus(episodeId, status, remoteUpdate = true) {
+        const updatedStatus = this.episodesManager.updateAnimeEpStatusByEpisodeId(String(episodeId), status);
+        if (remoteUpdate && updatedStatus !== false) {
+            const collectionManager = new CollectionManager();
+            collectionManager.buildEpisodeDownloadCollectionItemByStatus(this.id, String(episodeId), updatedStatus);
             await collectionManager.updateRemoteCollectionStatus();
         }
     }
-    async updateInterestStatus(){
+
+    async updateInterestStatus() {
         this.interested = !this.interested;
-        this.lastUpdate = new Date()
-        let collectionManager = new CollectionManager()
+        this.lastUpdate = new Date();
+        const collectionManager = new CollectionManager();
         collectionManager.buildUpdateAnimeInterestCollectionItem(this.id, this.interested);
         await collectionManager.updateRemoteCollectionStatus();
-
     }
-    hasSeriesFilterItem(filterArray = []){
-        let seriesString = this.series.map(item => `${item.year}-${item.month}`);
-        for(let i in filterArray){
-            for(let j in seriesString){
-                if(filterArray[i] === seriesString[j]){
-                    return true;
-                }
+
+    hasSeriesFilterItem(filterArray = []) {
+        const seriesString = this.series.map((item) => `${item.year}-${item.month}`);
+        for (const f of filterArray) {
+            for (const s of seriesString) {
+                if (f === s) return true;
             }
         }
         return false;
     }
 
-    hasFinishedAir(){
+    hasFinishedAir() {
         const endAirDate = new Date(this.startDate).setDate(this.startDate.getDate() + 7 * (this.getTotalEpisodes() + 1));
-        const currentDate = new Date();
-        return currentDate > endAirDate;
+        return Date.now() > endAirDate;
     }
+
     getUpdateDateNumber() {
         return new Date(this.startDate || new Date()).getDay();
     }
-    isCompleted(){
+
+    isCompleted() {
         return this.episodesManager.isCompleted();
     }
-    
+
     exportNewAnimeFormData() {
         return {
-            bgmId: this.bgmId,
+            aksSubjectId: this.id,
             mikananiId: this.mikananiId,
             subtitle: this.subtitle,
-        }
+        };
     }
+
     exportSaveData() {
         const saveData = {
+            id: this.id,
             name: this.name,
             startDate: this.startDate.getTime(),
             imgUrl: this.imgUrl,
@@ -330,18 +297,11 @@ class AnimeData {
             downloadUrl: this.downloadUrl,
             ws: this.watchStatus,
             interst: this.interested,
-            bgmId: this.bgmId,
             ep: {},
-            
-        }
-        
-        this.savedData = saveData
-
-        return saveData
+        };
+        this.savedData = saveData;
+        return saveData;
     }
-
-
-
 }
 
 export default AnimeData;

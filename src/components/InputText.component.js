@@ -68,16 +68,7 @@ const InputTextComponent = ({animeObject}) => {
         setSelectedLib(selectedLib);
         downloadCommendsManager.downloadLib = selectedLib;
         generateOutputText(inputValue);
-
-        getAnimeFromBgmapi("Witch Watch");
     };
-
-    const getAnimeFromBgmapi = async (prompt) => {
-        const response = await fetch(`https://api.bgm.tv/search/subject/${encodeURIComponent(prompt)}?type=2`);
-        const data = await response.json();
-
-        return data;
-    }
 
     return (
         <div>

@@ -50,18 +50,18 @@ const AnimeContentComponent = ({animeObject, onModalOpen}) => {
                     <div className="col">
                         <div className="d-flex align-items-center gap-2">
                             <h3>{animeObject.getDisplayName()}</h3>
-                            {animeObject.bgmId &&
-                            <a className="btn btn-sm btn-outline-secondary" href={`https://bgm.tv/subject/${animeObject.bgmId}`} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
+                            {animeObject.getBangumiUrl() &&
+                            <a className="btn btn-sm btn-outline-secondary" href={animeObject.getBangumiUrl()} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
                                 <img src="01.gif" alt="icon" style={{width: "15px"}}/>
                             </a>
                             }
-                            {animeObject.tmdbId &&
-                            <a className="btn btn-sm btn-outline-secondary" href={ animeObject.getTmdbUrl() } target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
+                            {animeObject.hasTmdbReference() &&
+                            <a className="btn btn-sm btn-outline-secondary" href={animeObject.getTmdbUrl()} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
                                 <img src="tmdb.svg" alt="icon" style={{width: "18px"}}/>
                             </a>
                             }
-                            {animeObject.mikananiId &&
-                            <a className="btn btn-sm btn-outline-secondary" href={animeObject.downloadUrl} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
+                            {animeObject.getMikananiUrl() &&
+                            <a className="btn btn-sm btn-outline-secondary" href={animeObject.getMikananiUrl()} target="_blank" rel="noopener noreferrer" style={{marginTop: "-8px"}}>
                                 <img src="mikan-pic.png" alt="icon" style={{width: "20px"}}/>
                             </a>
                             }

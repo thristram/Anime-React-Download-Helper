@@ -55,7 +55,7 @@ const AnimeTorrentFileComponent = ({ fileId, updateDownloadCommands }) => {
     if(!fileObject) return null;
     let animeObject = animeListManager.getAnime(fileObject.animeId);
     if(!animeObject) return null;
-    let episodeObject = animeObject.episodesManager ? animeObject.episodesManager.getEpById(Number(fileObject.episodeId)) : null;
+    let episodeObject = animeObject.episodesManager ? animeObject.episodesManager.getEpById(fileObject.episodeId) : null;
     
     return (
         

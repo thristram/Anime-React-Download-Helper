@@ -1,39 +1,38 @@
 class AnimeEPData {
     constructor(id, localizedName, name, airDate, duration, sort, status) {
-        this.id = id || crypto.randomUUID().substring(0, 8);
-        this.name = localizedName || ''
-        this.origionalName = name || ''
-        this.airDate = airDate && new Date(airDate) || new Date()
-        this.duration = duration || 0
-        this.sort = sort || 0
-        this.sortId = 0
-        this.status = status || 0
+        this.id = id ? String(id) : '';
+        this.name = localizedName || '';
+        this.origionalName = name || '';
+        this.airDate = airDate ? new Date(airDate) : new Date();
+        this.duration = duration || 0;
+        this.sort = sort || 0;
+        this.sortId = 0;
+        this.status = status || 0;
         this.type = 0;
 
-        // Calcuated fields
-        this.availableDate = new Date()
-        this.baseStatus = 0
-        this.buttonStyle = ''
+        this.availableDate = new Date();
+        this.baseStatus = 0;
+        this.buttonStyle = '';
     }
 
-    initFromRemoteEpData(remoteEpData){
-
-        this.id = remoteEpData.id
-        this.name = remoteEpData.localizedName
-        this.origionalName = remoteEpData.name
-        this.airDate = new Date(remoteEpData.airdate)
-        this.duration = remoteEpData.duration
-        this.sort = remoteEpData.sort
-        this.status = remoteEpData.status
-        this.type = parseInt(remoteEpData.type)
+    initFromRemoteEpData(remoteEpData) {
+        this.id = String(remoteEpData.id);
+        this.name = remoteEpData.localizedName || remoteEpData.names?.zh || '';
+        this.origionalName = remoteEpData.name || remoteEpData.names?.original || '';
+        this.airDate = remoteEpData.airdate
+            ? new Date(remoteEpData.airdate)
+            : (remoteEpData.airDate ? new Date(remoteEpData.airDate) : new Date());
+        this.duration = remoteEpData.duration ?? remoteEpData.durationSec ?? 0;
+        this.sort = Number(remoteEpData.sort ?? 0);
+        this.status = remoteEpData.status || 0;
+        this.type = parseInt(remoteEpData.type, 10) || 0;
         this.processEpData();
-
     }
 
-    processEpData(){
-        this.availableDate = new Date(this.airDate).setDate(new Date(this.airDate).getDate() + 1)
-        this.baseStatus = 0
-        this.buttonStyle = ''
+    processEpData() {
+        this.availableDate = new Date(this.airDate).setDate(new Date(this.airDate).getDate() + 1);
+        this.baseStatus = 0;
+        this.buttonStyle = '';
 
         const currentDate = new Date();
         if (currentDate.getTime() <= this.airDate) {
@@ -45,43 +44,40 @@ class AnimeEPData {
         }
     }
 
-    updateDownloadStatus(downloadStatus){
-        if(downloadStatus){
+    updateDownloadStatus(downloadStatus) {
+        if (downloadStatus) {
             this.status = downloadStatus;
+        } else if (this.status === 1) {
+            this.status = 4;
+        } else if (this.status === 4) {
+            this.status = 0;
         } else {
-            if(this.status === 1){
-                this.status = 4;
-            } else if(this.status === 4){
-                this.status = 0;
-            } else {
-                this.status = 1;
-            }
+            this.status = 1;
         }
         return this.status;
     }
 
-    getStatus(){
+    getStatus() {
         return this.status;
     }
-    getDisplayName(){
-        let name = this.name ? this.name : (this.origionalName ? this.origionalName : `Episode ${this.sort}`);
-        let sortId = this.sortId ? ` (${this.sortId})` : '';
+
+    getDisplayName() {
+        const name = this.name ? this.name : (this.origionalName ? this.origionalName : `Episode ${this.sort}`);
+        const sortId = this.sortId ? ` (${this.sortId})` : '';
         return name + sortId;
     }
-    isCompleted(){
+
+    isCompleted() {
         return this.status === 1 || this.status === 4;
     }
 
-    isDownloaded(){
+    isDownloaded() {
         return this.status === 1 || this.status === 4;
     }
 
-
-    setSortId(sortId){
+    setSortId(sortId) {
         this.sortId = sortId;
     }
-
-
 }
 
 export default AnimeEPData;

@@ -33,7 +33,7 @@ class AnimeEPManager {
     // Getter Methods
 
     getEpById(id){
-        return this.ep[id] || null;
+        return this.ep[String(id)] || null;
     }
 
     getTotalEpisodes(){
