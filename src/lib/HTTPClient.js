@@ -66,7 +66,10 @@ class HTTPClient {
 
     async listDownloadFolder(pathList) {
         try {
-            const response = await this.axios.post('/api/downloads/scan', pathList);
+            // Local filesystem scanning runs in Next.js server-side Node API route.
+            const response = await axios.post('/api/downloads/scan', pathList, {
+                headers: { 'Content-Type': 'application/json' },
+            });
             return response.data.success && response.data.data ? response.data.data : [];
         } catch (error) {
             console.error('Error list download folder data:', error);
