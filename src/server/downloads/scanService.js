@@ -1,4 +1,6 @@
-import axios from 'axios';
+import aksClient from '../aks/aksClient.js';
+import { fetchAllKeywords, fetchPreferencesBulk } from '../aks/ahsServerClient.js';
+import { mapAksSubjectWithPreference } from '../aks/animeMapper.js';
 import keywordHelper from '../../lib/helpers/keywordHelper.js';
 import {
   appendZeroPadding,
@@ -25,26 +27,24 @@ function getDefaultAhsBaseUrl() {
 }
 
 async function defaultFetchKeywords(ahsBaseUrl) {
-  const response = await axios.get(`${ahsBaseUrl}/api/anime/keywords`, { timeout: 15000 });
-  return response.data?.success && Array.isArray(response.data.data) ? response.data.data : [];
+  return fetchAllKeywords({ ahsBaseUrl });
 }
 
 async function defaultFetchBulkAnime(ahsBaseUrl, animeIds) {
   const uniqueIds = [...new Set(animeIds.map((id) => String(id || '').trim()).filter(Boolean))];
   if (uniqueIds.length === 0) return [];
 
-  const results = [];
-  for (let i = 0; i < uniqueIds.length; i += 100) {
-    const chunk = uniqueIds.slice(i, i + 100);
-    const response = await axios.get(
-      `${ahsBaseUrl}/api/anime/bulk/${chunk.map(encodeURIComponent).join(',')}`,
-      { timeout: 30000 }
-    );
-    if (response.data?.success && Array.isArray(response.data.data)) {
-      results.push(...response.data.data);
-    }
-  }
-  return results;
+  const [batchResp, prefsById] = await Promise.all([
+    aksClient.batchSubjects(uniqueIds, { include: ['episodes', 'work'], refresh: 'snapshot' }),
+    fetchPreferencesBulk(uniqueIds, { ahsBaseUrl }).catch((err) => {
+      console.warn('Scan failed to fetch AHS preferences, continuing with defaults:', err.message);
+      return new Map();
+    }),
+  ]);
+  const items = batchResp?.data?.items || {};
+  return Object.entries(items)
+    .map(([canonicalId, subject]) => mapAksSubjectWithPreference(subject, prefsById.get(canonicalId) || null))
+    .filter(Boolean);
 }
 
 function buildPreferredFileNamePrefix(anime) {

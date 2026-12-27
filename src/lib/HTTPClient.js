@@ -15,7 +15,7 @@ class HTTPClient {
     }
 
     async searchAnime(query, limit = 12) {
-        const response = await this.axios.get('/api/anime/search', {
+        const response = await axios.get('/api/aks/search', {
             params: { q: query, limit },
         });
         return response.data?.success && Array.isArray(response.data.data) ? response.data.data : [];
@@ -23,8 +23,24 @@ class HTTPClient {
 
     async getBulkAnimeData(animeList) {
         if (!Array.isArray(animeList) || animeList.length === 0) return [];
-        const response = await this.axios.get(`/api/anime/bulk/${animeList.map(encodeURIComponent).join(',')}`);
-        return response.data.success && response.data.data ? response.data.data : [];
+        const response = await axios.post('/api/aks/subjects/batch', {
+            ids: animeList,
+        });
+        return response.data?.success && Array.isArray(response.data.data) ? response.data.data : [];
+    }
+
+    async getAnimeById(animeId) {
+        const response = await axios.get(`/api/aks/subjects/${encodeURIComponent(String(animeId))}`);
+        return response.data?.success ? response.data.data : null;
+    }
+
+    async upsertExternalMappings(animeId, { tmdbId, tmdbSeasonId, tmdbEpisodeOffset, mikananiId, format }) {
+        const response = await axios.put(
+            `/api/aks/subjects/${encodeURIComponent(String(animeId))}/mappings`,
+            { tmdbId, tmdbSeasonId, tmdbEpisodeOffset, mikananiId, format },
+            { headers: { 'Content-Type': 'application/json' } }
+        );
+        return response.data;
     }
 
     async getCustomerCollectionData() {
@@ -83,17 +99,27 @@ class HTTPClient {
 
     async collectAnime({ aksSubjectId, mikananiId, subtitle }) {
         try {
+            if (mikananiId && String(mikananiId).trim() !== '') {
+                await this.upsertExternalMappings(aksSubjectId, { mikananiId });
+            }
             const response = await this.axios.post('/api/collection/anime/add', {
                 aksSubjectId,
-                mikananiId,
-                subtitle,
+                preferredSubtitle: subtitle,
             });
-            return response.data;
+            if (!response.data?.success) {
+                return response.data;
+            }
+            const merged = await this.getAnimeById(aksSubjectId);
+            return {
+                success: true,
+                message: 'Collection updated successfully',
+                data: merged,
+            };
         } catch (error) {
             console.error('Error collecting anime:', error);
             return {
                 success: false,
-                message: error.response?.data?.message || 'Failed to collect anime',
+                message: error.response?.data?.message || error.message || 'Failed to collect anime',
                 data: null,
             };
         }
@@ -113,44 +139,59 @@ class HTTPClient {
         }
     }
 
-    async updateAnimeCollection({ animeId, mikananiId, subtitle, addtionalInfo }) {
-        const requestBody = [{
-            contentType: 2,
-            contentId: String(animeId),
-            refId: String(animeId),
-            customerId: 60000215,
-            statusType: 66,
-            status: subtitle ? 1 : 0,
-            context: subtitle ? subtitle : '',
-        }];
-        await this.updateBulkCollectionStatus(requestBody);
-        return await this.updateAdditionalAnimeData(animeId, {
-            ...addtionalInfo,
-            mikananiId,
-        });
+    async updateAnimeCollection({ animeId, mikananiId, subtitle, addtionalInfo = {} }) {
+        try {
+            const hasTmdb = addtionalInfo.tmdbId !== undefined && addtionalInfo.tmdbId !== null && String(addtionalInfo.tmdbId).trim() !== '';
+            const hasMikan = mikananiId !== undefined && mikananiId !== null && String(mikananiId).trim() !== '';
+            if (hasTmdb || hasMikan) {
+                await this.upsertExternalMappings(animeId, {
+                    tmdbId: addtionalInfo.tmdbId,
+                    tmdbSeasonId: addtionalInfo.tmdbSeasonId,
+                    tmdbEpisodeOffset: addtionalInfo.tmdbEpisodeOffset,
+                    format: addtionalInfo.format,
+                    mikananiId,
+                });
+            }
+
+            await this.updateAdditionalAnimeData(animeId, {
+                preferredFileName: addtionalInfo.preferredFileName,
+                preferredFolderPath: addtionalInfo.preferredFolderPath,
+                nsfwFolder: addtionalInfo.nsfwFolder,
+                preferredSubtitle: subtitle,
+                searchKeywords: addtionalInfo.searchKeywords,
+            });
+
+            const merged = await this.getAnimeById(animeId);
+            return {
+                success: true,
+                message: 'Success',
+                data: merged,
+            };
+        } catch (error) {
+            console.error('Error updating anime collection:', error);
+            return {
+                success: false,
+                message: error.response?.data?.message || error.message || 'Failed to update anime',
+                data: null,
+            };
+        }
     }
 
     async updateAdditionalAnimeData(animeId, {
-        tmdbId,
-        tmdbSeasonId,
-        mikananiId,
         preferredFileName,
         preferredFolderPath,
         nsfwFolder,
+        preferredSubtitle,
         searchKeywords,
-        tmdbEpisodeOffset,
     }) {
         const requestBody = {
-            tmdbId,
-            tmdbSeasonId,
-            mikananiId,
             preferredFileName,
             preferredFolderPath,
             nsfwFolder,
+            preferredSubtitle,
             searchKeywords,
-            tmdbEpisodeOffset,
         };
-        const response = await this.axios.post(`/api/anime/${encodeURIComponent(animeId)}/update`, requestBody);
+        const response = await this.axios.put(`/api/anime/${encodeURIComponent(animeId)}/preferences`, requestBody);
         return response.data;
     }
 

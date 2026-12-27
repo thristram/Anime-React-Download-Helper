@@ -121,6 +121,7 @@ class AnimeListManager {
           addtionalInfo: {
             tmdbId: formData.tmdbId,
             tmdbSeasonId: formData.tmdbSeasonId,
+            format: anime.format,
             preferredFileName: formData.preferredFileName,
             preferredFolderPath: formData.preferredFolderPath,
             nsfwFolder: formData.nsfwFolder,

@@ -46,7 +46,9 @@ class AnimeData {
     initFromRemoteCollectionData(remoteData) {
         this.id = String(remoteData.contentId);
         this.interested = remoteData.interested;
-        this.subtitle = remoteData.subtitle;
+        if (remoteData.subtitle) {
+            this.subtitle = remoteData.subtitle;
+        }
         this.watchStatus = remoteData.watchStatus || 0;
         this.lastUpdate = remoteData.lastUpdate ? new Date(remoteData.lastUpdate) : new Date();
         this.episodesManager.setSavedEpRawData(remoteData.ep);
@@ -74,6 +76,7 @@ class AnimeData {
     initFromRemoteAnimeData(remoteData) {
         this.id = String(remoteData.id || remoteData.aksSubjectId || this.id);
         this.workId = remoteData.workId || null;
+        this.format = remoteData.format || this.format || 'OTHER';
         this.name = remoteData.localizedName || remoteData.displayName || '';
         this.origionalName = remoteData.originalName || '';
         this.externalRefs = Array.isArray(remoteData.externalRefs) ? remoteData.externalRefs : [];
@@ -96,6 +99,11 @@ class AnimeData {
         this.preferredFileName = remoteData.preferredFileName || '';
         this.preferredFolderPath = remoteData.preferredFolderPath || '';
         this.nsfwFolder = Boolean(remoteData.nsfwFolder);
+        if (remoteData.preferredSubtitle !== undefined) {
+            this.subtitle = remoteData.preferredSubtitle || '';
+        } else if (remoteData.subtitle !== undefined) {
+            this.subtitle = remoteData.subtitle || '';
+        }
         this.tmdbOriginalName = remoteData.tmdbOriginalName || '';
         this.startDate = remoteData.date ? new Date(remoteData.date) : (remoteData.airDate ? new Date(remoteData.airDate) : new Date());
         this.totalEps = parseInt(remoteData.totalEpisodes, 10) || 0;
