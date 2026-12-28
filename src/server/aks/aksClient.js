@@ -11,31 +11,37 @@ export function getAksConfig() {
 export function createAksClient({ baseUrl, token, timeout = 30000, http = axios } = {}) {
   const resolved = getAksConfig();
   const root = (baseUrl || resolved.baseUrl).replace(/\/+$/, '');
-  const authToken = token !== undefined ? String(token).trim() : resolved.token;
-  const headers = { 'Content-Type': 'application/json' };
-  if (authToken) {
-    headers.Authorization = `Bearer ${authToken}`;
-  }
+  const defaultToken = token !== undefined ? String(token).trim() : resolved.token;
 
   const client = http.create
-    ? http.create({ baseURL: root, headers, timeout })
+    ? http.create({ baseURL: root, headers: { 'Content-Type': 'application/json' }, timeout })
     : http;
+
+  function reqConfig(bearerToken) {
+    const activeToken = String(bearerToken || defaultToken || '').trim();
+    if (!activeToken) return undefined;
+    return { headers: { Authorization: `Bearer ${activeToken}` } };
+  }
 
   return {
     baseUrl: root,
 
-    async searchSubjects(query, { limit = 15, fallback = 'live' } = {}) {
-      const resp = await client.post('/v1/search', {
-        query,
-        entityTypes: ['SUBJECT'],
-        mediaTypes: ['ANIME'],
-        fallback,
-        limit,
-      });
+    async searchSubjects(query, { limit = 15, fallback = 'live', bearerToken } = {}) {
+      const resp = await client.post(
+        '/v1/search',
+        {
+          query,
+          entityTypes: ['SUBJECT'],
+          mediaTypes: ['ANIME'],
+          fallback,
+          limit,
+        },
+        reqConfig(bearerToken)
+      );
       return resp.data;
     },
 
-    async batchSubjects(ids, { include = ['episodes', 'work'], refresh, chunkSize = DEFAULT_BATCH_SIZE } = {}) {
+    async batchSubjects(ids, { include = ['episodes', 'work'], refresh, chunkSize = DEFAULT_BATCH_SIZE, bearerToken } = {}) {
       const uniqueIds = [...new Set((ids || []).map((id) => String(id || '').trim()).filter(Boolean))];
       if (uniqueIds.length === 0) {
         return {
@@ -52,11 +58,15 @@ export function createAksClient({ baseUrl, token, timeout = 30000, http = axios 
 
       for (let i = 0; i < uniqueIds.length; i += chunkSize) {
         const chunk = uniqueIds.slice(i, i + chunkSize);
-        const resp = await client.post('/v1/subjects/batch', {
-          ids: chunk,
-          include,
-          refresh: effectiveRefresh,
-        });
+        const resp = await client.post(
+          '/v1/subjects/batch',
+          {
+            ids: chunk,
+            include,
+            refresh: effectiveRefresh,
+          },
+          reqConfig(bearerToken)
+        );
         lastMeta = resp.data?.meta || lastMeta;
         const payload = resp.data?.data || {};
         if (payload.items && typeof payload.items === 'object') {
@@ -80,29 +90,43 @@ export function createAksClient({ baseUrl, token, timeout = 30000, http = axios 
       };
     },
 
-    async getSubject(id, { include = ['episodes', 'work'], refresh = 'auto' } = {}) {
+    async getSubject(id, { include = ['episodes', 'work'], refresh = 'auto', bearerToken } = {}) {
       const params = {};
       if (Array.isArray(include) && include.length > 0) params.include = include.join(',');
       if (refresh) params.refresh = refresh;
-      const resp = await client.get(`/v1/subjects/${encodeURIComponent(String(id))}`, { params });
+      const resp = await client.get(`/v1/subjects/${encodeURIComponent(String(id))}`, {
+        params,
+        ...(reqConfig(bearerToken) || {}),
+      });
       return resp.data;
     },
 
-    async getEpisodes(id, { types = [], refresh = 'auto' } = {}) {
+    async getEpisodes(id, { types = [], refresh = 'auto', bearerToken } = {}) {
       const params = {};
       if (Array.isArray(types) && types.length > 0) params.types = types.join(',');
       if (refresh) params.refresh = refresh;
-      const resp = await client.get(`/v1/subjects/${encodeURIComponent(String(id))}/episodes`, { params });
+      const resp = await client.get(`/v1/subjects/${encodeURIComponent(String(id))}/episodes`, {
+        params,
+        ...(reqConfig(bearerToken) || {}),
+      });
       return resp.data;
     },
 
-    async upsertMapping(id, mapping) {
-      const resp = await client.put(`/v1/subjects/${encodeURIComponent(String(id))}/mappings`, mapping);
+    async upsertMapping(id, mapping, { bearerToken } = {}) {
+      const resp = await client.put(
+        `/v1/subjects/${encodeURIComponent(String(id))}/mappings`,
+        mapping,
+        reqConfig(bearerToken)
+      );
       return resp.data;
     },
 
-    async syncSubject(id, options = {}) {
-      const resp = await client.post(`/v1/subjects/${encodeURIComponent(String(id))}/sync`, options);
+    async syncSubject(id, options = {}, { bearerToken } = {}) {
+      const resp = await client.post(
+        `/v1/subjects/${encodeURIComponent(String(id))}/sync`,
+        options,
+        reqConfig(bearerToken)
+      );
       return resp.data;
     },
   };

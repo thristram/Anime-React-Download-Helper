@@ -2,16 +2,24 @@ import axios from 'axios';
 
 class HTTPClient {
     constructor() {
-        this.baseUrl = process.env.API_ENDPOINT || 'http://localhost:3008';
-        this.token = '';
+        // All browser traffic goes through same-origin Next.js BFF routes.
+        // No hardcoded Customer-Id or API bearer token ever lives in client JS.
         this.axios = axios.create({
-            baseURL: this.baseUrl,
+            baseURL: '/api/ahs',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${this.token}`,
-                'Customer-Id': 60000215,
             },
         });
+    }
+
+    async getAuthStatus() {
+        const response = await axios.get('/api/auth/me');
+        return response.data;
+    }
+
+    async signOut() {
+        const response = await axios.post('/api/auth/sign-out');
+        return response.data;
     }
 
     async searchAnime(query, limit = 12) {
@@ -45,7 +53,7 @@ class HTTPClient {
 
     async getCustomerCollectionData() {
         try {
-            const response = await this.axios.get('/api/collection');
+            const response = await this.axios.get('/collection');
             return response.data.success && response.data.data ? response.data.data : [];
         } catch (error) {
             console.error('Error getting customer collection data:', error);
@@ -59,7 +67,7 @@ class HTTPClient {
 
     async getAnimeKeywords(animeId) {
         try {
-            const response = await this.axios.get(`/api/anime/${encodeURIComponent(animeId)}/searchkeywords`);
+            const response = await this.axios.get(`/anime/${encodeURIComponent(animeId)}/searchkeywords`);
             return response.data.success && response.data.data ? response.data.data : [];
         } catch (error) {
             console.error('Error getting anime keywords:', error);
@@ -73,7 +81,7 @@ class HTTPClient {
 
     async listTorrentLink(rssUrl) {
         try {
-            const response = await this.axios.post('/api/downloads/torrent/mikanani', { rssUrl });
+            const response = await this.axios.post('/downloads/torrent/mikanani', { rssUrl });
             return response.data.success && response.data.data ? response.data.data : [];
         } catch (error) {
             console.error('Error list torrent link data:', error);
@@ -102,7 +110,7 @@ class HTTPClient {
             if (mikananiId && String(mikananiId).trim() !== '') {
                 await this.upsertExternalMappings(aksSubjectId, { mikananiId });
             }
-            const response = await this.axios.post('/api/collection/anime/add', {
+            const response = await this.axios.post('/collection/anime/add', {
                 aksSubjectId,
                 preferredSubtitle: subtitle,
             });
@@ -127,7 +135,7 @@ class HTTPClient {
 
     async deleteCollectedAnime(animeData) {
         try {
-            const response = await this.axios.delete('/api/collection/anime', { data: animeData });
+            const response = await this.axios.delete('/collection/anime', { data: animeData });
             return response.data;
         } catch (error) {
             console.error('Error deleting collected anime:', error);
@@ -191,7 +199,7 @@ class HTTPClient {
             preferredSubtitle,
             searchKeywords,
         };
-        const response = await this.axios.put(`/api/anime/${encodeURIComponent(animeId)}/preferences`, requestBody);
+        const response = await this.axios.put(`/anime/${encodeURIComponent(animeId)}/preferences`, requestBody);
         return response.data;
     }
 
@@ -211,7 +219,7 @@ class HTTPClient {
                 data: null,
             };
         }
-        const response = await this.axios.post('/api/collection/status', payload);
+        const response = await this.axios.post('/collection/status', payload);
         return response.data;
     }
 
@@ -230,7 +238,7 @@ class HTTPClient {
                 };
             }
         }
-        const response = await this.axios.post('/api/collection/status/bulk', normalized);
+        const response = await this.axios.post('/collection/status/bulk', normalized);
         return response.data;
     }
 

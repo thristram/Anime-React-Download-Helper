@@ -26,17 +26,17 @@ function getDefaultAhsBaseUrl() {
   return (process.env.AHS_API_BASE_URL || process.env.API_ENDPOINT || 'http://localhost:3008').replace(/\/+$/, '');
 }
 
-async function defaultFetchKeywords(ahsBaseUrl) {
-  return fetchAllKeywords({ ahsBaseUrl });
+async function defaultFetchKeywords(ahsBaseUrl, authHeaders = {}) {
+  return fetchAllKeywords({ ahsBaseUrl, authHeaders });
 }
 
-async function defaultFetchBulkAnime(ahsBaseUrl, animeIds) {
+async function defaultFetchBulkAnime(ahsBaseUrl, animeIds, { bearerToken, authHeaders = {} } = {}) {
   const uniqueIds = [...new Set(animeIds.map((id) => String(id || '').trim()).filter(Boolean))];
   if (uniqueIds.length === 0) return [];
 
   const [batchResp, prefsById] = await Promise.all([
-    aksClient.batchSubjects(uniqueIds, { include: ['episodes', 'work'], refresh: 'snapshot' }),
-    fetchPreferencesBulk(uniqueIds, { ahsBaseUrl }).catch((err) => {
+    aksClient.batchSubjects(uniqueIds, { include: ['episodes', 'work'], refresh: 'snapshot', bearerToken }),
+    fetchPreferencesBulk(uniqueIds, { ahsBaseUrl, authHeaders }).catch((err) => {
       console.warn('Scan failed to fetch AHS preferences, continuing with defaults:', err.message);
       return new Map();
     }),
@@ -140,8 +140,10 @@ export async function scanDownloadFolder(rawPathConfig = {}, options = {}) {
   }
 
   const ahsBaseUrl = (options.ahsBaseUrl || getDefaultAhsBaseUrl()).replace(/\/+$/, '');
-  const fetchKeywords = options.fetchKeywords || (() => defaultFetchKeywords(ahsBaseUrl));
-  const fetchBulkAnime = options.fetchBulkAnime || ((ids) => defaultFetchBulkAnime(ahsBaseUrl, ids));
+  const ahsAuthHeaders = options.ahsAuthHeaders || {};
+  const bearerToken = options.bearerToken;
+  const fetchKeywords = options.fetchKeywords || (() => defaultFetchKeywords(ahsBaseUrl, ahsAuthHeaders));
+  const fetchBulkAnime = options.fetchBulkAnime || ((ids) => defaultFetchBulkAnime(ahsBaseUrl, ids, { bearerToken, authHeaders: ahsAuthHeaders }));
 
   const [videoFiles, rawKeywords, pathExist] = await Promise.all([
     listVideoFiles(pathConfig.sourcePath),

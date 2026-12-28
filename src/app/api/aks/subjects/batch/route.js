@@ -1,13 +1,19 @@
 import { NextResponse } from 'next/server';
 import aksClient from '@/server/aks/aksClient';
-import { fetchPreferencesBulk } from '@/server/aks/ahsServerClient';
+import { buildAhsAuthHeaders, fetchPreferencesBulk } from '@/server/aks/ahsServerClient';
 import { mapAksSubjectWithPreference } from '@/server/aks/animeMapper';
+import { getServerAuthContext } from '@/server/auth/session';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
   try {
+    const auth = await getServerAuthContext();
+    if (auth.oidcEnabled && !auth.authenticated) {
+      return NextResponse.json({ success: false, code: 'AUTH_REQUIRED', message: 'Authentication required' }, { status: 401 });
+    }
+
     const body = await request.json().catch(() => ({}));
     const rawIds = Array.isArray(body?.ids) ? body.ids : [];
     const ids = [...new Set(rawIds.map((id) => String(id || '').trim()).filter(Boolean))];
@@ -24,10 +30,11 @@ export async function POST(request) {
 
     const include = Array.isArray(body?.include) ? body.include : ['episodes', 'work'];
     const refresh = body?.refresh;
+    const authHeaders = buildAhsAuthHeaders(auth);
 
     const [batchResp, prefsById] = await Promise.all([
-      aksClient.batchSubjects(ids, { include, refresh }),
-      fetchPreferencesBulk(ids).catch((err) => {
+      aksClient.batchSubjects(ids, { include, refresh, bearerToken: auth.bearerToken || undefined }),
+      fetchPreferencesBulk(ids, { authHeaders }).catch((err) => {
         console.warn('BFF failed to fetch AHS preferences, continuing with defaults:', err.message);
         return new Map();
       }),

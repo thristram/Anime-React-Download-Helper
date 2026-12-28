@@ -30,7 +30,13 @@ export default function Home() {
   const [requestMethod, setRequestMethod] = useState(0);
   const [requestMethodLabel, setRequestMethodLabel] = useState('');
   const [utilitiesOpen, setUtilitiesOpen] = useState(() => UTILITY_TABS.includes(Number(userSettingsManager.getSettingsByKey('selectedTabs'))));
-  const { updateCurrentTab, updateOutputText, currentTab } = useContext(AppContext);
+  const { updateCurrentTab, updateOutputText, currentTab, authState, signOut } = useContext(AppContext);
+  const [authError, setAuthError] = useState('');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setAuthError(params.get('authError') || '');
+  }, []);
 
   useEffect(() => {
     import('bootstrap/dist/js/bootstrap.bundle.min.js');
@@ -71,6 +77,36 @@ export default function Home() {
   const handleSwitchTab = (newTabValue) => {
     setRequestMethod(newTabValue);
   };
+
+  if (authState.loading) {
+    return (
+      <Container fluid as="main" className="d-flex align-items-center justify-content-center vh-100">
+        <div className="text-muted">Checking session...</div>
+      </Container>
+    );
+  }
+
+  if (authState.oidcEnabled && !authState.authenticated) {
+    return (
+      <Container fluid as="main" className="d-flex align-items-center justify-content-center vh-100">
+        <div className="card shadow-sm p-4" style={{ maxWidth: 420, width: '100%' }}>
+          <div className="d-flex align-items-center mb-3">
+            <i className="bi bi-film fs-3 me-2 text-primary" aria-hidden="true"></i>
+            <h4 className="mb-0">Anime Helper</h4>
+          </div>
+          <p className="text-muted small mb-3">Sign in with your OIDC account to access your collection and AKS.</p>
+          {authError && (
+            <div className="alert alert-danger py-2 small" role="alert">
+              Sign-in error: {authError}
+            </div>
+          )}
+          <a href="/api/auth/sign-in" className="btn btn-primary w-100">
+            Sign in
+          </a>
+        </div>
+      </Container>
+    );
+  }
 
   return (
     <Container fluid as="main" className="app-layout d-flex flex-nowrap p-0">
@@ -147,6 +183,21 @@ export default function Home() {
             });
           })()}
         </Nav>
+        <hr className="my-2" />
+        <div className="small">
+          {authState.oidcEnabled && authState.user ? (
+            <div className="d-flex align-items-center justify-content-between gap-2">
+              <span className="text-truncate text-muted" title={authState.user.email || authState.user.subject}>
+                {authState.user.name || authState.user.email || authState.user.subject}
+              </span>
+              <button type="button" className="btn btn-outline-secondary btn-sm py-0 px-2" onClick={signOut}>
+                Sign out
+              </button>
+            </div>
+          ) : (
+            <span className="text-muted">Local Dev Mode</span>
+          )}
+        </div>
       </Stack>
 
       <div className="b-example-vr" aria-hidden="true"></div>

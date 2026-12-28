@@ -1,17 +1,24 @@
 import { NextResponse } from 'next/server';
 import aksClient from '@/server/aks/aksClient';
+import { getServerAuthContext } from '@/server/auth/session';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function PUT(request, context) {
   try {
+    const auth = await getServerAuthContext();
+    if (auth.oidcEnabled && !auth.authenticated) {
+      return NextResponse.json({ success: false, code: 'AUTH_REQUIRED', message: 'Authentication required' }, { status: 401 });
+    }
+
     const params = await context.params;
     const id = String(params?.id || '').trim();
     if (!id) {
       return NextResponse.json({ success: false, message: 'Subject ID is required' }, { status: 400 });
     }
     const body = await request.json().catch(() => ({}));
+    const reqOpts = { bearerToken: auth.bearerToken || undefined };
     let externalRefs = null;
 
     if (body.tmdbId !== undefined && body.tmdbId !== null && String(body.tmdbId).trim() !== '') {
@@ -30,17 +37,21 @@ export async function PUT(request, context) {
         const offset = Number(body.tmdbEpisodeOffset);
         if (Number.isFinite(offset)) payload.episodeOffset = offset;
       }
-      const resp = await aksClient.upsertMapping(id, payload);
+      const resp = await aksClient.upsertMapping(id, payload, reqOpts);
       externalRefs = resp?.data?.externalRefs || externalRefs;
     }
 
     if (body.mikananiId !== undefined && body.mikananiId !== null && String(body.mikananiId).trim() !== '') {
-      const resp = await aksClient.upsertMapping(id, {
-        provider: 'mikanani',
-        entityType: 'bangumi',
-        externalId: String(body.mikananiId).trim(),
-        status: 'MANUAL_PINNED',
-      });
+      const resp = await aksClient.upsertMapping(
+        id,
+        {
+          provider: 'mikanani',
+          entityType: 'bangumi',
+          externalId: String(body.mikananiId).trim(),
+          status: 'MANUAL_PINNED',
+        },
+        reqOpts
+      );
       externalRefs = resp?.data?.externalRefs || externalRefs;
     }
 

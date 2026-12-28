@@ -6,6 +6,7 @@ import {
     startAnimeDataPreload,
     subscribeAnimeDataLoad,
 } from '@/lib/appBootstrap';
+import httpClient from '@/lib/HTTPClient';
 import userSettingsManager from '@/lib/DataManagers/UserSettingsManager';
 
 
@@ -16,21 +17,63 @@ export function AppProvider({ children }) {
     const [outputText, setOutputText] = useState("");
     const [currentTab, setCurrentTab] = useState(0);
     const [refreshTick, setRefreshTick] = useState(0);
-    const [tabHistory, setTabHistory] = useState([0]); // Initialize with current tab
+    const [tabHistory, setTabHistory] = useState([0]);
     const [animeDataLoad, setAnimeDataLoad] = useState(() => getAnimeDataLoadState());
-
-    
+    const [authState, setAuthState] = useState({
+        loading: true,
+        oidcEnabled: false,
+        authenticated: false,
+        user: null,
+    });
 
     useEffect(() => {
         const unsubscribe = subscribeAnimeDataLoad(setAnimeDataLoad);
-        startAnimeDataPreload();
-        return unsubscribe;
-        
+        let cancelled = false;
+
+        (async () => {
+            try {
+                const status = await httpClient.getAuthStatus();
+                if (cancelled) return;
+                const nextAuth = {
+                    loading: false,
+                    oidcEnabled: Boolean(status?.oidcEnabled),
+                    authenticated: Boolean(status?.authenticated),
+                    user: status?.user || null,
+                };
+                setAuthState(nextAuth);
+                if (!nextAuth.oidcEnabled || nextAuth.authenticated) {
+                    startAnimeDataPreload();
+                }
+            } catch {
+                if (cancelled) return;
+                setAuthState({
+                    loading: false,
+                    oidcEnabled: false,
+                    authenticated: true,
+                    user: null,
+                });
+                startAnimeDataPreload();
+            }
+        })();
+
+        return () => {
+            cancelled = true;
+            unsubscribe();
+        };
     }, []);
 
-  
+    const signOut = async () => {
+        await httpClient.signOut();
+        setAuthState((prev) => ({
+            ...prev,
+            authenticated: false,
+            user: null,
+        }));
+        window.location.href = '/';
+    };
+
     const updateIdForEdit = newValue => {
-        setAnimeIdForEdit(newValue); 
+        setAnimeIdForEdit(newValue);
     };
 
     const refreshAnimeList = () => {
@@ -40,25 +83,20 @@ export function AppProvider({ children }) {
     const updateOutputText = newValue => {
         setOutputText(newValue);
     };
+
     const updateCurrentTab = newValue => {
-        // Prevent setting the same tab as current (prevents loops)
         if (newValue === currentTab) {
             console.log(`Prevented loop: trying to set tab ${newValue} which is already current`);
             return;
         }
-        
+
         setCurrentTab(newValue);
-        
-        
         userSettingsManager.setLocalSettingsByKey('selectedTabs', newValue);
-        
-        // Update tab history, preventing consecutive duplicates
+
         setTabHistory(prevHistory => {
             const newHistory = [...prevHistory];
-            // Only add to history if it's different from the last tab
             if (newHistory[newHistory.length - 1] !== newValue) {
                 newHistory.push(newValue);
-                // Limit history size to prevent memory issues
                 if (newHistory.length > 10) {
                     newHistory.shift();
                 }
@@ -67,9 +105,8 @@ export function AppProvider({ children }) {
             return newHistory;
         });
     };
-    
+
     const getPreviousTab = () => {
-        // Return the second-to-last tab, or null if history is too short
         if (tabHistory.length < 2) {
             return null;
         }
@@ -87,12 +124,14 @@ export function AppProvider({ children }) {
         updateOutputText,
         currentTab,
         updateCurrentTab,
+        authState,
+        signOut,
         isAnimeDataReady: animeDataLoad.isReady,
         isAnimeDataLoading: animeDataLoad.isLoading,
         animeDataLoadError: animeDataLoad.error,
         animeDataLoadStatus: animeDataLoad.status,
     }
-  
+
     return (
       <AppContext.Provider value={animeDataProvider}>
         {children}

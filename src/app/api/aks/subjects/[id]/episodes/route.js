@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server';
 import aksClient from '@/server/aks/aksClient';
 import { mapAksEpisode } from '@/server/aks/animeMapper';
+import { getServerAuthContext } from '@/server/auth/session';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request, context) {
   try {
+    const auth = await getServerAuthContext();
+    if (auth.oidcEnabled && !auth.authenticated) {
+      return NextResponse.json({ success: false, code: 'AUTH_REQUIRED', message: 'Authentication required' }, { status: 401 });
+    }
+
     const params = await context.params;
     const id = String(params?.id || '').trim();
     if (!id) {
@@ -18,7 +24,11 @@ export async function GET(request, context) {
       : [];
     const refresh = searchParams.get('refresh') || 'auto';
 
-    const resp = await aksClient.getEpisodes(id, { types, refresh });
+    const resp = await aksClient.getEpisodes(id, {
+      types,
+      refresh,
+      bearerToken: auth.bearerToken || undefined,
+    });
     const rawEpisodes = resp?.data?.episodes || [];
     const data = rawEpisodes
       .map(mapAksEpisode)

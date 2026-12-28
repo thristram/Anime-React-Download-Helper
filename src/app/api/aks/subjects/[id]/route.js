@@ -1,13 +1,19 @@
 import { NextResponse } from 'next/server';
 import aksClient from '@/server/aks/aksClient';
-import { fetchPreference } from '@/server/aks/ahsServerClient';
+import { buildAhsAuthHeaders, fetchPreference } from '@/server/aks/ahsServerClient';
 import { mapAksSubjectWithPreference } from '@/server/aks/animeMapper';
+import { getServerAuthContext } from '@/server/auth/session';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request, context) {
   try {
+    const auth = await getServerAuthContext();
+    if (auth.oidcEnabled && !auth.authenticated) {
+      return NextResponse.json({ success: false, code: 'AUTH_REQUIRED', message: 'Authentication required' }, { status: 401 });
+    }
+
     const params = await context.params;
     const id = String(params?.id || '').trim();
     if (!id) {
@@ -18,10 +24,11 @@ export async function GET(request, context) {
       ? searchParams.get('include').split(',').map((s) => s.trim()).filter(Boolean)
       : ['episodes', 'work'];
     const refresh = searchParams.get('refresh') || 'auto';
+    const authHeaders = buildAhsAuthHeaders(auth);
 
     const [subjResp, pref] = await Promise.all([
-      aksClient.getSubject(id, { include, refresh }),
-      fetchPreference(id).catch((err) => {
+      aksClient.getSubject(id, { include, refresh, bearerToken: auth.bearerToken || undefined }),
+      fetchPreference(id, { authHeaders }).catch((err) => {
         console.warn('BFF failed to fetch single AHS preference, continuing with defaults:', err.message);
         return null;
       }),
