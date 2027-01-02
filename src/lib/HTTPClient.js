@@ -135,7 +135,11 @@ class HTTPClient {
 
     async deleteCollectedAnime(animeData) {
         try {
-            const response = await this.axios.delete('/collection/anime', { data: animeData });
+            // Soft-uncollect (statusType=65, status=0) so Cour/Trakt watch history is preserved
+            // and future Trakt syncs respect the tombstone instead of re-adding the anime.
+            const response = await this.axios.delete('/collection/anime', {
+                data: { mode: 'soft', ...animeData },
+            });
             return response.data;
         } catch (error) {
             console.error('Error deleting collected anime:', error);

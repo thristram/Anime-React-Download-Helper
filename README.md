@@ -4,13 +4,12 @@ A Next.js application for tracking anime progress, managing download commands, a
 
 ## Features
 
-- Track anime watching progress with episode-by-episode status
-- Manage anime collections with interest status and watch status
-- Organize anime by series (year/month)
-- Generate download commands for anime episodes
-- Edit anime metadata (subtitle, download URL, cover image)
-- Filter anime by series, completion status, and watch status
-- Support for multiple episode types (EP, OP, ED, PV, MAD, etc.)
+- Track anime watching progress and download progress with episode-by-episode status (`statusType=51` download state isolated from Cour's `statusType=52` watch state)
+- Manage anime collections (`statusType=65`) with interest status (`statusType=3`) and watch status (`statusType=50`)
+- Strict `collected === true` enforcement on load and soft-uncollect (`mode: "soft"`, `statusType=65, status=0`) on delete so watch history is preserved and Trakt sync never resurrects removed titles
+- Direct AKS-only canonical subject IDs (`aks_subj_*`, `aks_ep_*`) via server-side Next.js BFF routes (`/api/aks/*`, `/api/ahs/*`, `/api/downloads/scan`)
+- Generic OIDC authentication (`openid-client` PKCE + encrypted HttpOnly JWE cookies) with automatic fallback to Local Dev Mode when OIDC env vars are unset
+- Organize anime by series (year/month), generate download/rename commands, and edit personal preferences & AKS TMDB/Mikanani external mappings
 
 ## Tech Stack
 
@@ -71,6 +70,17 @@ pnpm dev
 ├── schema/               # YAML schema definitions
 └── public/               # Static assets
 ```
+
+## Architecture & Collection Contract
+
+- **Server-Side BFF Routes (`src/app/api/`)**:
+  - `/api/auth/*`: Generic OIDC sign-in/callback/sign-out/status (`openid-client` v6 PKCE + `jose` encrypted JWE cookies). Browser JS never holds raw bearer tokens or hardcoded `Customer-Id`.
+  - `/api/aks/*`: Server-side proxy to `Anime Knowledge Service` (search, batch subjects `<= 200`, subject detail joined with AHS `anime_preferences`, episodes, external mapping calibration).
+  - `/api/ahs/[...path]`: Authenticated server-side proxy forwarding caller JWT to `AnimeHostService`.
+  - `/api/downloads/scan`: Local Node.js filesystem download-folder scanner.
+- **Strict Collection Contract (`statusType=65`)**:
+  - `AnimeListManager.initAnimeFromRemoteCollectionData()` strictly requires `animeCollectionData.collected === true` (matching AHS `GET /api/collection` default filtering).
+  - Deleting an anime (`HTTPClient.deleteCollectedAnime`) sends `DELETE /api/collection/anime` with `{ mode: "soft", animeId }`, writing `statusType=65, status=0` so it immediately disappears from both ADH and Cour while preserving historical watch/download rows and acting as a tombstone against external Trakt sync re-collecting it.
 
 ## Application-level anime data preload
 

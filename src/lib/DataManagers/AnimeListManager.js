@@ -50,17 +50,27 @@ class AnimeListManager {
 
     // Data Management
     initAnimeFromRemoteCollectionData(remoteCollectionData) {
-      for(let i in remoteCollectionData){
-        let animeCollectionData = remoteCollectionData[i];
-        let anime = this.createAnimeObject(animeCollectionData.contentId);
+      if (!Array.isArray(remoteCollectionData)) {
+        return;
+      }
+      for (const animeCollectionData of remoteCollectionData) {
+        if (!animeCollectionData?.contentId || animeCollectionData.collected !== true) {
+          continue;
+        }
+        const anime = this.createAnimeObject(animeCollectionData.contentId);
         anime.initFromRemoteCollectionData(animeCollectionData);
       }
     }
     initFromRemoteAnimeData(remoteAnimeData) {
-      for(let i in remoteAnimeData){
-        let animeData = remoteAnimeData[i];
-        let anime = this.getAnime(animeData.id);
-        if(anime){
+      if (!Array.isArray(remoteAnimeData)) {
+        return;
+      }
+      for (const animeData of remoteAnimeData) {
+        if (!animeData?.id) {
+          continue;
+        }
+        const anime = this.getAnime(animeData.id);
+        if (anime) {
           anime.initFromRemoteAnimeData(animeData);
         }
       }
@@ -211,6 +221,9 @@ class AnimeListManager {
     }
 
     getAnime(id) {
+      if (id === undefined || id === null) {
+        return null;
+      }
       return this.animeData[id.toString()] || null;
     }
   
